@@ -1,0 +1,8 @@
+# cloned study subjects (large, re-creatable with 04_clone_repos.py)
+data/repos/
+# secrets
+.env
+# python
+__pycache__/
+.venv/
+*.part

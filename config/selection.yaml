@@ -1,0 +1,33 @@
+# Study parameters. Change here, never hard-code in scripts.
+# Every change after the pilot must be reported in the paper.
+
+window_start: 2025-05-01    # first PR merge date included
+window_end: 2026-03-31      # last PR merge date included
+cutoff_date: 2026-10-01     # history and fixes observed until this date
+followup_days: 180          # each PR gets exactly this follow-up for fixes
+                            # (window_end + followup_days must be <= cutoff_date)
+
+# Repository inclusion criteria
+min_stars: 100
+min_agent_prs: 10           # merged agent PRs in window
+min_human_prs: 10           # merged human PRs in window
+languages: [Python, TypeScript, JavaScript, Java, Go]
+require_releases: true      # at least one release or tag (RQ3 post-release)
+exclude_forks: true
+exclude_archived: true
+
+# Discovery (GitHub search returns max 1000 hits per query -> date slicing)
+discovery_slice_days: 14
+
+random_seed: 42
+
+# Bug-fix identification
+bug_labels_pattern: "(?i)(^|[^a-z])(bug|defect|regression|crash)([^a-z]|$)"
+fix_keywords: "(?i)\\b(fix(e[sd])?|bug|defect|crash|regression|fault|hotfix)\\b"
+fix_exclude: "(?i)\\bfix(es|ed)?\\s+(a\\s+|the\\s+)?(typo|lint|linter|linting|format|formatting|docs?|documentation|ci|build|tests?|style|spelling|readme|changelog|comment)"
+
+# SZZ
+source_extensions: [.py, .ts, .tsx, .js, .jsx, .mjs, .cjs, .java, .go, .kt,
+                    .rs, .c, .cc, .cpp, .h, .hpp, .cs, .rb, .php, .swift, .vue]
+exclude_path_pattern: "(^|/)(tests?|__tests__|spec|docs?|examples?|vendor|third_party|node_modules|dist|build)/|\\.(test|spec)\\.|_test\\.go$|(^|/)test_[^/]*\\.py$"
+szz_max_files: 50           # skip fix commits touching more source files (tangled changes)
