@@ -72,9 +72,20 @@ def update_funnel(steps):
 _session = None
 
 
+def _load_dotenv():
+    """Read KEY=VALUE lines from .env (git-ignored) into the environment."""
+    path = ROOT / ".env"
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip().strip('"'))
+
+
 def session():
     global _session
     if _session is None:
+        _load_dotenv()
         token = os.environ.get("GITHUB_TOKEN")
         if not token:
             sys.exit("Set the GITHUB_TOKEN environment variable first (see README).")
@@ -137,7 +148,12 @@ def graphql(query, variables=None, max_retries=8):
             continue
         if resp.status_code != 200:
             raise RuntimeError(f"GraphQL -> {resp.status_code}: {resp.text[:300]}")
-        body = resp.json()
+        try:
+            body = resp.json()
+        except ValueError:  # empty/HTML body when GitHub times out the query
+            print("  GraphQL returned a non-JSON body, retrying", file=sys.stderr)
+            time.sleep(5 * (attempt + 1))
+            continue
         errors = body.get("errors")
         if errors:
             if any(e.get("type") == "RATE_LIMITED" for e in errors):

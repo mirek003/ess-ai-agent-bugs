@@ -18,6 +18,10 @@ def main():
     clf = Classifier()
     bug_re = re.compile(cfg["bug_labels_pattern"])
 
+    # agent labels from the discovery source (AIDev); also used to measure agreement
+    disc = pd.read_csv(RAW / "discovery.csv")
+    reference = {(r, int(n)): a for r, n, a in zip(disc["repo"], disc["number"], disc["agent"])}
+
     pr_rows, commit_rows = [], []
     files = sorted((RAW / "prs").glob("*.jsonl"))
     if not files:
@@ -28,6 +32,9 @@ def main():
             for line in f:
                 pr = json.loads(line)
                 group, agent, signal = clf.classify(pr)
+                ref_agent = reference.get((repo, pr["number"]), "")
+                if ref_agent and group != "agent":
+                    group, agent, signal = "agent", ref_agent, "reference_only"
                 labels = [n["name"] for n in pr["labels"]["nodes"]]
                 issues = pr["closingIssuesReferences"]["nodes"]
                 bug_issues = [i for i in issues if any(bug_re.search(l["name"]) for l in i["labels"]["nodes"])]
@@ -40,6 +47,7 @@ def main():
                     "group": group,
                     "agent": agent,
                     "signal": signal,
+                    "reference_agent": ref_agent,
                     "author": (pr.get("author") or {}).get("login", ""),
                     "created_at": parse_ts(pr["createdAt"]),
                     "merged_at": merged_at,
@@ -92,6 +100,12 @@ def main():
     print(win.groupby(["group", "agent"]).size().to_string())
     print("\nSignals used for agent PRs:")
     print(win[win["group"] == "agent"].groupby(["agent", "signal"]).size().to_string())
+    # agreement of our signals with the reference labels (only PRs the reference covers)
+    covered = win[pd.to_datetime(win["merged_at"], utc=True) <= pd.to_datetime(disc["merged_at"], utc=True).max()]
+    ours = covered["signal"].ne("reference_only") & covered["group"].eq("agent")
+    ref = covered["reference_agent"].fillna("").ne("")
+    print(f"\nAgreement with reference labels (PRs up to the reference cutoff, n={len(covered)}):")
+    print(f"  both agent: {(ours & ref).sum()}, only ours: {(ours & ~ref).sum()}, only reference: {(~ours & ref).sum()}")
     print(f"\nSelected repositories: {int(counts['selected'].sum())} / {len(counts)}")
 
 

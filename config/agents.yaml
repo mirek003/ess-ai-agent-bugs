@@ -25,6 +25,18 @@ agents:
     author_logins: ["cursor"]
     branch_prefixes: ["cursor/"]
     search_queries: ["head:cursor"]
+  jules:              # Google Jules
+    author_logins: ["google-labs-jules"]
+    search_queries: ["author:app/google-labs-jules"]
+
+# Agent names used by the AIDev dataset -> names used here
+aidev_agent_names:
+  OpenAI_Codex: codex
+  Copilot: copilot
+  Devin: devin
+  Cursor: cursor
+  Claude_Code: claude_code
+  Google_Jules: jules
 
 # Non-AI automation, excluded from both groups.
 other_bots: [dependabot, renovate, github-actions, pre-commit-ci, mergify,

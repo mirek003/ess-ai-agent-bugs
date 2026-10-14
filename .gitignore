@@ -1,5 +1,7 @@
 # cloned study subjects (large, re-creatable with 04_clone_repos.py)
 data/repos/
+# AIDev dataset (pinned version, re-downloaded by 00_discover_aidev.py)
+data/raw/aidev/
 # secrets
 .env
 # python

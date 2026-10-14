@@ -1,0 +1,13 @@
+{
+  "01_candidate_repos": 4033,
+  "01_pre_not_fork": 3992,
+  "01_pre_language": 2304,
+  "01_pre_agent_prs>=10": 348,
+  "01_accessible": 343,
+  "01_not_fork": 343,
+  "01_not_archived": 331,
+  "01_stars>=100": 330,
+  "01_language": 317,
+  "01_issues_enabled": 314,
+  "01_has_release_or_tag": 287
+}

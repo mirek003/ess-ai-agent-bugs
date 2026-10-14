@@ -98,7 +98,7 @@ def main():
         if args.sample and args.limit:
             meta = meta.sample(n=min(args.limit, len(meta)), random_state=cfg["random_seed"])
         else:
-            meta = meta.sort_values("agent_prs_search", ascending=False)
+            meta = meta.sort_values("agent_prs_discovery", ascending=False)
         repos = meta["repo"].tolist()[: args.limit] if args.limit else meta["repo"].tolist()
 
     out_dir = RAW / "prs"
