@@ -52,9 +52,27 @@ Merged agent PRs in the window (from AIDev v4):
 | Issue tracker enabled | 314 |
 | Has a release or tag | **287** |
 
+## Pilot: 5 random repositories (PR collection and classification)
+
+Repositories: Azure/azure-sdk-for-js, nrwl/nx, gridaco/grida, pwa-builder/PWABuilder, swingerman/ha-dual-smart-thermostat.
+
+| Group (PRs merged in the window) | PRs |
+|---|---:|
+| Agent – Copilot | 154 |
+| Agent – Claude Code | 135 |
+| Agent – Codex | 25 |
+| Agent – Cursor | 4 |
+| Human | 3,823 |
+| Human, mentions AI (excluded from the control group) | 340 |
+| Other bots (Dependabot, …) | 42 |
+
+- **Agreement with AIDev:** 2,450 PRs fall within the AIDev time coverage. Our signals found every PR that AIDev labels as agent-authored (90 of 90). They also found 62 more agent PRs that AIDev does not contain. These 62 must be checked manually before treating them as correct.
+- About 8% of the "human" PRs mention an AI tool. This supports the threat that the control group is not AI-free, so those PRs are excluded.
+- All 5 repositories meet the "≥ 10 agent and ≥ 10 human PRs" criterion.
+
 ## Next steps (weeks 5–6)
 
-- Pilot on 5 random repositories (in progress): PR collection, SZZ, manual check of the agent signals.
+- Finish the pilot: clone the 5 repositories, run SZZ, manually check a sample of the agent signals.
 - Full PR collection, then the filter "≥ 10 agent and ≥ 10 human PRs".
 - SZZ for all selected repositories plus manual validation (50 links per group), then the first RQ1 results.
 

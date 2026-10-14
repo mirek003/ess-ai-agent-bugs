@@ -1,0 +1,6 @@
+repo,agent,bot,excluded,human,selected,default_branch,language,stars
+Azure/azure-sdk-for-js,103,0,231,1403,True,main,TypeScript,2302.0
+gridaco/grida,31,0,10,211,True,main,TypeScript,2673.0
+nrwl/nx,130,1,94,2123,True,master,TypeScript,29403.0
+pwa-builder/PWABuilder,19,29,3,52,True,main,TypeScript,3792.0
+swingerman/ha-dual-smart-thermostat,35,12,2,34,True,master,Python,237.0

@@ -9,5 +9,7 @@
   "01_stars>=100": 330,
   "01_language": 317,
   "01_issues_enabled": 314,
-  "01_has_release_or_tag": 287
+  "01_has_release_or_tag": 287,
+  "03_repos_collected": 5,
+  "03_agent>=10_and_human>=10": 5
 }
