@@ -1,14 +1,20 @@
 """Step 12: dataset overview, SZZ validation result and the pipeline figure for the paper.
 
-Input:  data/processed/*.csv, funnel.json, data/coding/szz_validation_sample.csv
-Output: results/dataset_key.json, results/szz_validation_key.json,
+The per-repository table lists, for every selected repository: language, stars,
+commits on the default branch in the window, merged PRs (all / agent / human),
+bug reports (bug-labelled issues closed by a merged PR in the window), bug-fix
+commits and the median days from reporting a bug to closing it (merge of the
+closing PR).
+
+Input:  data/processed/*.csv, funnel.json, data/coding/szz_validation_sample.csv, data/repos/*
+Output: results/dataset_key.json, results/szz_validation_key.json, results/repo_table.csv,
         results/figures/pipeline.png
 """
 import json
 
 import pandas as pd
 
-from common import DATA, PROCESSED, RESULTS, selection
+from common import DATA, PROCESSED, RAW, REPOS, RESULTS, git, parse_ts, repo_slug, selection
 
 
 def dataset_key(cfg):
@@ -39,6 +45,43 @@ def dataset_key(cfg):
         "valid_pairs": int(len(rq1_links.drop_duplicates(["repo", "fix_sha", "number"]))),
         "stars_median": float(sel[sel["selected"]]["stars"].median()),
     }
+
+
+def repo_table(cfg):
+    sel = pd.read_csv(PROCESSED / "repos_selected.csv")
+    sel = sel[sel["selected"]]
+    prs = pd.read_csv(PROCESSED / "prs.csv")
+    win = prs[prs["in_window"]]
+    fixes = pd.read_csv(PROCESSED / "fix_commits.csv")
+    fixes["day"] = pd.to_datetime(fixes["date"], utc=True).dt.date
+    fixes = fixes[(fixes["day"] >= cfg["window_start"]) & (fixes["day"] <= cfg["window_end"])]
+    bug_re = __import__("re").compile(cfg["bug_labels_pattern"])
+    rows = []
+    for _, r in sel.iterrows():
+        repo = r["repo"]
+        commits = git(REPOS / repo_slug(repo), "rev-list", "--count", "--first-parent", "origin/HEAD",
+                      f"--since={cfg['window_start']}", f"--until={cfg['window_end']}", check=False).strip()
+        # bug reports: bug-labelled issues closed by a PR merged in the window; closed = PR merge time
+        reports = {}
+        path = RAW / "prs" / f"{repo_slug(repo)}.jsonl"
+        for line in filter(None, path.read_text(encoding="utf-8").split("\n")):
+            pr = json.loads(line)
+            merged = parse_ts(pr["mergedAt"])
+            if not (cfg["window_start"] <= merged.date() <= cfg["window_end"]):
+                continue
+            for iss in pr["closingIssuesReferences"]["nodes"]:
+                if any(bug_re.search(l["name"]) for l in iss["labels"]["nodes"]):
+                    days = (merged - parse_ts(iss["createdAt"])).total_seconds() / 86400
+                    reports[iss["number"]] = min(days, reports.get(iss["number"], days))
+        w = win[win["repo"] == repo]
+        rows.append({"repo": repo, "language": r["language"], "stars": r["stars"],
+                     "commits_in_window": int(commits) if commits.isdigit() else None,
+                     "merged_prs": len(w), "agent_prs": int((w["group"] == "agent").sum()),
+                     "human_prs": int((w["group"] == "human").sum()),
+                     "bug_reports": len(reports),
+                     "median_days_to_close_bug": float(pd.Series(list(reports.values())).median()) if reports else None,
+                     "bug_fix_commits": int((fixes["repo"] == repo).sum())})
+    return pd.DataFrame(rows)
 
 
 def szz_validation():
@@ -104,6 +147,13 @@ def main():
     (RESULTS / "dataset_key.json").write_text(json.dumps(key, indent=2), encoding="utf-8")
     v = szz_validation()
     (RESULTS / "szz_validation_key.json").write_text(json.dumps(v, indent=2), encoding="utf-8")
+    table = repo_table(cfg)
+    table.to_csv(RESULTS / "repo_table.csv", index=False)
+    key.update({"commits_in_window": int(table["commits_in_window"].sum()),
+                "bug_reports": int(table["bug_reports"].sum()),
+                "median_days_to_close_bug": float(table["median_days_to_close_bug"].median()),
+                "languages_selected": table["language"].value_counts().to_dict()})
+    (RESULTS / "dataset_key.json").write_text(json.dumps(key, indent=2), encoding="utf-8")
     pipeline_figure()
     print(json.dumps(key, indent=2))
     print(json.dumps(v, indent=2))

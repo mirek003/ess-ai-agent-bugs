@@ -73,7 +73,7 @@ def collect_repo(full, g, out_dir, batch_size):
     path = out_dir / f"{repo_slug(full)}.jsonl"
     done = set()
     if path.exists():
-        done = {json.loads(line)["number"] for line in path.read_text(encoding="utf-8").splitlines()}
+        done = {json.loads(line)["number"] for line in path.read_text(encoding="utf-8").split("\n") if line.strip()}
     todo = sorted(set(g["number"]) - done)
     with open(path, "a", encoding="utf-8") as f:
         for j in range(0, len(todo), batch_size):

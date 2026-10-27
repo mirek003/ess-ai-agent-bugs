@@ -156,7 +156,7 @@ def graphql(query, variables=None, max_retries=8):
             continue
         errors = body.get("errors")
         if errors:
-            if any(e.get("type") == "RATE_LIMITED" for e in errors):
+            if any(e.get("type") in ("RATE_LIMITED", "RATE_LIMIT") for e in errors):
                 _wait_for_reset(resp)
                 continue
             if body.get("data") is None:

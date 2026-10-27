@@ -114,7 +114,10 @@ def main():
         out = out_dir / f"{repo_slug(full)}.jsonl"
         if out.exists() and not args.force:
             return f"[{i}/{len(repos)}] {full}: already collected, skipping"
-        prs = collect_repo(full, cfg)
+        try:
+            prs = collect_repo(full, cfg)
+        except RuntimeError as exc:  # repository the API cannot serve (e.g. huge PR bodies); reported, not fatal
+            return f"[{i}/{len(repos)}] {full}: FAILED ({str(exc)[:120]})"
         tmp = out.with_suffix(".part")
         with open(tmp, "w", encoding="utf-8") as f:
             for pr in prs:

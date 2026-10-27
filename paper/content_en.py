@@ -234,6 +234,13 @@ def write(P, k):
         f"{integer(n_agent_prs)} agent PRs and {integer(r1['human_prs'])} human PRs (Table 2). Agent PRs were "
         f"opened mainly by " + ", ".join(f"{AGENT_NAMES.get(a, a)} ({integer(n)})" for a, n in
                                           sorted(ds.get("agent_prs_by_agent", {}).items(), key=lambda kv: -kv[1])) + ".")
+    if ds.get("bug_reports"):
+        P.p(f"In the observation window, the repositories had {integer(ds['commits_in_window'])} commits on the "
+            f"default branch, {integer(ds['fix_commits'])} bug-fix commits and {integer(ds['bug_reports'])} bug "
+            f"reports (bug-labelled issues closed by a merged PR; median time from report to closing "
+            f"{num(ds['median_days_to_close_bug'], 1)} days per repository). The per-repository table (name, "
+            f"language, commits, PRs, agent PRs, bug reports, time to close) is part of the replication package "
+            f"(`results/repo_table.csv`).")
     P.table(["Group", "PRs", "Repos", "Bug-inducing", "Rate", "Median lines added", "Median days to fix"],
             agent_rows(k), "Merged PRs in the observation window and their bug-inducing rate (180-day follow-up).",
             "Table", widths=[3.2, 1.8, 1.6, 2.2, 1.6, 2.6, 2.6])
@@ -441,7 +448,7 @@ def rq1_answer(r1, rob, agent_sig, biggest):
           f"(OR = {num(biggest[1]['odds_ratio'])})")
     if no_cc:
         s += f", while without Claude Code PRs the OR is {num(no_cc['odds_ratio'])} ({pval(no_cc['p_value'])})"
-    sig_lower = [r for r in rob.values() if r["p_value"] < 0.05 and r["odds_ratio"] < 1]
+    sig_lower = [r for k_, r in rob.items() if not k_.startswith("Main") and r["p_value"] < 0.05 and r["odds_ratio"] < 1]
     if sig_lower:
         s += (f"; in {len(sig_lower)} robustness checks (" + ", ".join(
             {"Only pure agent PRs (no human commits)": "pure agent PRs", "Without Claude Code PRs": "without Claude Code",
@@ -492,9 +499,15 @@ def discussion_agents(pa, no_cc):
     worst = max(pa.items(), key=lambda kv: kv[1]["odds_ratio"])
     sig = {a: v for a, v in pa.items() if v["p_value"] < 0.05 and v["odds_ratio"] < 1}
     best = min((sig or pa).items(), key=lambda kv: kv[1]["odds_ratio"])
-    s = (f"The overall difference is driven mainly by {AGENT_NAMES.get(worst[0], worst[0])} "
-         f"(OR = {num(worst[1]['odds_ratio'])}), while {AGENT_NAMES.get(best[0], best[0])} PRs were not more "
-         f"bug-inducing than human PRs (OR = {num(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}).")
+    w, b = AGENT_NAMES.get(worst[0], worst[0]), AGENT_NAMES.get(best[0], best[0])
+    if worst[1]["p_value"] < 0.05 and worst[1]["odds_ratio"] > 1:
+        s = (f"The agents differ: {w} PRs were more often bug-inducing than human PRs (OR = "
+             f"{num(worst[1]['odds_ratio'])}, {pval(worst[1]['p_value'])}), while {b} PRs were less often "
+             f"bug-inducing (OR = {num(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}).")
+    else:
+        s = (f"No agent was significantly more bug-inducing than human developers; {w} had the highest odds "
+             f"(OR = {num(worst[1]['odds_ratio'])}, {pval(worst[1]['p_value'])}) and {b} the lowest "
+             f"(OR = {num(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}).")
     if worst[0] == "claude_code":
         s += (" Claude Code PRs are opened by developers who run the agent locally; they are larger and touch more "
               "files than Copilot or Codex PRs, which often solve small, well-specified issues.")
@@ -513,11 +526,12 @@ def conclusion(r1, r2, r3, agent_sig, direction, inten, biggest):
     gee = r1["gee"]
     s = (f"Agent PRs had {direction} odds of being bug-inducing than human PRs in the same repositories "
          f"({ci(gee)}{'' if agent_sig else ', not significant'}), with large differences between agents "
-         f"({AGENT_NAMES.get(biggest[0], biggest[0])} being the most bug-prone), and the share of agent PRs in a "
+         f"({AGENT_NAMES.get(biggest[0], biggest[0])} with the highest odds), and the share of agent PRs in a "
          f"repository was not related to its bug-fix density.")
     if r2:
-        s += (f" The types and severity of the introduced bugs were similar ({effect_v(r2['cramers_v'])} and "
-              f"{effect_d(r2['cliffs_delta'])} effects).")
+        ev_, ed_ = effect_v(r2["cramers_v"]), effect_d(r2["cliffs_delta"])
+        s += (f" The types and severity of the introduced bugs were similar "
+              f"({ev_ + ' effects' if ev_ == ed_ else ev_ + ' and ' + ed_ + ' effects'}).")
     if r3 and inten:
         s += (" Agent PRs were more often merged without any review and fewer of their defects were caught in "
               "review, and escaped bugs often reached a release before they were fixed.")

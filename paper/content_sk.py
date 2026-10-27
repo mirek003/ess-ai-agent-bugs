@@ -77,7 +77,7 @@ def write(P, k):
     pure = rob.get("Only pure agent PRs (no human commits)")
     cmh = next((v for kk, v in rob.items() if kk.startswith("CMH")), None)
     sig = gee["p_value"] < 0.05
-    sig_lower = [r for r in rob.values() if r["p_value"] < 0.05 and r["odds_ratio"] < 1]
+    sig_lower = [r for k_, r in rob.items() if not k_.startswith("Main") and r["p_value"] < 0.05 and r["odds_ratio"] < 1]
     higher = gee["odds_ratio"] > 1
     inten = {r["metric"]: r for r in r3.get("intensity", [])}
     esc = {r["group"]: r for r in r3.get("escape", [])}
@@ -244,6 +244,12 @@ def write(P, k):
         f"agent PR a {i_(r1['human_prs'])} ľudských PR (tabuľka 2). Agent PR vytvorili hlavne "
         + ", ".join(f"{A(a)} ({i_(n)})" for a, n in sorted(ds.get("agent_prs_by_agent", {}).items(), key=lambda kv: -kv[1]))
         + ".")
+    if ds.get("bug_reports"):
+        P.p(f"V sledovanom období mali repozitáre {i_(ds['commits_in_window'])} commitov na hlavnej vetve, "
+            f"{i_(ds['fix_commits'])} opravných commitov a {i_(ds['bug_reports'])} bug reportov (issues so štítkom bug "
+            f"uzavreté zlúčeným PR; medián času od nahlásenia po uzavretie {n2(ds['median_days_to_close_bug'], 1)} dňa "
+            f"v repozitári). Tabuľka po repozitároch (názov, jazyk, commity, PR, agent PR, bug reporty, čas do "
+            f"uzavretia) je súčasťou replikačného balíka (`results/repo_table.csv`).")
     P.table(["Skupina", "PR", "Repo", "Chybové", "Podiel", "Medián pridaných riadkov", "Medián dní do opravy"],
             agent_rows(k), "Zlúčené PR v sledovanom období a podiel chybových PR (180-dňové sledovanie).", "Tabuľka",
             widths=[3.2, 1.8, 1.6, 2.2, 1.6, 2.6, 2.6])
@@ -373,9 +379,14 @@ def write(P, k):
     # ------------------------------------------------------------------ 5
     P.h1("5  Diskusia")
     hc = inten.get("Human reviewer comments per PR", {})
-    P.p(f"**Agenti nie sú jedna skupina.** Celkový rozdiel spôsobuje hlavne {A(worst[0])} "
-        f"(OR = {n2(worst[1]['odds_ratio'])}), zatiaľ čo PR od {A(best[0])} neboli chybovejšie ako ľudské PR "
-        f"(OR = {n2(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}). "
+    P.p("**Agenti nie sú jedna skupina.** "
+        + (f"Agenti sa líšia: PR od {A(worst[0])} boli chybovejšie ako ľudské PR (OR = {n2(worst[1]['odds_ratio'])}, "
+           f"{pval(worst[1]['p_value'])}), zatiaľ čo PR od {A(best[0])} boli menej chybové "
+           f"(OR = {n2(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}). "
+           if worst[1]["p_value"] < 0.05 and worst[1]["odds_ratio"] > 1 else
+           f"Žiadny agent nebol významne chybovejší ako ľudskí vývojári; najvyššiu šancu mal {A(worst[0])} "
+           f"(OR = {n2(worst[1]['odds_ratio'])}, {pval(worst[1]['p_value'])}) a najnižšiu {A(best[0])} "
+           f"(OR = {n2(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}). ")
         + ("PR od Claude Code otvárajú vývojári, ktorí agenta spúšťajú lokálne. Sú väčšie a menia viac súborov ako PR "
            "od Copilota alebo Codexu, ktoré často riešia malé, dobre zadané úlohy. " if worst[0] == "claude_code" else "")
         + "Štúdie a pravidlá, ktoré berú „AI kód“ ako jednu kategóriu, tieto rozdiely skrývajú. Záleží na konkrétnom "
@@ -419,10 +430,11 @@ def write(P, k):
     concl = (f"Prepojili sme pull requesty od AI agentov s neskoršími opravami chýb v {r1['repos']} open-source "
              f"repozitároch. Agent PR mali {'vyššiu' if higher else 'nižšiu'} šancu zaviesť chybu ako ľudské PR v tých "
              f"istých repozitároch ({ci(gee)}{'' if sig else ', nevýznamné'}), s veľkými rozdielmi medzi agentmi "
-             f"(najchybovejší bol {A(worst[0])}). Podiel agent PR v repozitári nesúvisel s hustotou opráv chýb.")
+             f"(najvyššiu šancu mal {A(worst[0])}). Podiel agent PR v repozitári nesúvisel s hustotou opráv chýb.")
     if r2:
-        concl += (f" Typy a závažnosť zavedených chýb boli podobné ({ev(r2['cramers_v'])} a {ed(r2['cliffs_delta'])} "
-                  f"efekt).")
+        concl += (f" Typy a závažnosť zavedených chýb boli podobné ("
+                  + (f"{ev(r2['cramers_v'])} efekt" if ev(r2['cramers_v']) == ed(r2['cliffs_delta'])
+                     else f"{ev(r2['cramers_v'])} a {ed(r2['cliffs_delta'])} efekt") + ").")
     if inten:
         concl += (" Agent PR boli častejšie zlúčené bez review, menej ich chýb sa zachytilo v review a uniknuté "
                   "chyby sa často dostali do vydanej verzie.")

@@ -93,7 +93,7 @@ def fetch_issues(keys):
     cache_path = RAW / "issues.jsonl"
     cache = {}
     if cache_path.exists():
-        for line in cache_path.read_text(encoding="utf-8").splitlines():
+        for line in filter(None, cache_path.read_text(encoding="utf-8").split("\n")):
             d = json.loads(line)
             cache[(d["repo"], d["number"])] = d
     todo = sorted(k for k in keys if k not in cache)

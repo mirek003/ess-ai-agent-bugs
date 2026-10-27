@@ -10,10 +10,10 @@
   "01_language": 317,
   "01_issues_enabled": 314,
   "01_has_release_or_tag": 287,
-  "03_repos_collected": 115,
-  "03_agent>=10_and_human>=10": 88,
-  "06_rq1_prs": 33327,
-  "06_rq1_agent_prs": 10523,
-  "01b_size_cap_eligible": 220,
-  "01b_study_sample": 115
+  "03_repos_collected": 212,
+  "03_agent>=10_and_human>=10": 169,
+  "06_rq1_prs": 61120,
+  "06_rq1_agent_prs": 20662,
+  "01b_size_cap_eligible": 219,
+  "01b_study_sample": 220
 }

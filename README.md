@@ -38,7 +38,7 @@ Requirements: Python 3.11+, git 2.30+. Building the PDF needs Microsoft Word (th
 | 9 | `scripts/09_rq2_bug_types.py` | `results/rq2_*` – bug types and severity, manual coding sample |
 | 10 | `scripts/10_collect_reviews.py` | `data/raw/reviews/*.jsonl` – review comments |
 | 11 | `scripts/11_rq3_detection.py` | `results/rq3_*` – caught vs. escaped vs. post-release |
-| 12 | `scripts/12_overview.py` | `results/dataset_key.json`, SZZ precision, pipeline figure |
+| 12 | `scripts/12_overview.py` | `results/dataset_key.json`, `results/repo_table.csv` (per repository), SZZ precision, pipeline figure |
 | – | `paper/build_paper.py` | `paper/ESS_paper_EN.docx/.pdf`, `paper/ESS_clanok_SK.docx/.pdf` |
 
 Rules that are not code: `config/agents.yaml` (agent signals), `config/selection.yaml` (time window,

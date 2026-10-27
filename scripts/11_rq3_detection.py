@@ -160,7 +160,7 @@ def main():
     reviews, comment_rows = {}, []
     for path in sorted((RAW / "reviews").glob("*.jsonl")):
         repo = path.stem.replace("__", "/", 1)
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in filter(None, path.read_text(encoding="utf-8").split("\n")):
             pr = json.loads(line)
             feats, rows = pr_review_features(pr, clf)
             reviews[(repo, pr["number"])] = feats
