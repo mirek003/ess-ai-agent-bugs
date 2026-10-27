@@ -1,0 +1,1042 @@
+repo,fix_sha,inducing_pr,group,agent,fix_url,inducing_pr_url,message,fix_pr_title,issue_titles,labels,files,bug_type,severity,manual_type,manual_severity,note
+papermark/papermark,3e3ab9abbd711e6ddfb1de0865816f36fea5615b,2004,agent,cursor,https://github.com/papermark/papermark/commit/3e3ab9abbd711e6ddfb1de0865816f36fea5615b,https://github.com/papermark/papermark/pull/2004,"fix(qa): restore working Excel template download for question import
+
+Source: 5e67b837a3294d20da636501267d3b67632327dc",,,,components/datarooms/dataroom-document-card.tsx|components/datarooms/download-progress-modal.tsx|components/documents/folder-card.tsx|components/view/viewer-not-found.tsx|components/viewer-upload-component.tsx|components/viewer-upload-zone.tsx|lib/utils/download-document.ts|locales/de/dataroom.json|locales/de/viewer.json|locales/en/dataroom.json|locales/en/viewer.json|locales/es/dataroom.json|locales/es/viewer.json|locales/fr/dataroom.json|locales/fr/viewer.json|locales/it/dataroom.json|locales/it/viewer.json|locales/ja/dataroom.json|locales/ja/viewer.json|locales/nl/dataroom.json|locales/nl/viewer.json|locales/pt-BR/dataroom.json|locales/pt-BR/viewer.json|pages/404.tsx|pages/api/teams/[teamId]/datarooms/[id]/download/[jobId].ts|pages/api/teams/[teamId]/datarooms/[id]/download/bulk.ts|pages/api/teams/[teamId]/datarooms/[id]/download/jobs.ts|pages/view/[linkId]/d/[documentId].tsx|pages/view/[linkId]/downloads.tsx|pages/view/[linkId]/embed.tsx,functional/logic,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+cartography-cncf/cartography,ffa71bd509b3435b24d08aed363db38c886d59d3,1998,agent,codex,https://github.com/cartography-cncf/cartography/commit/ffa71bd509b3435b24d08aed363db38c886d59d3,https://github.com/cartography-cncf/cartography/pull/1998,"fix(aws): handle account-instance IAM Identity Center permission set errors (#2543)
+
+### Type of change
+<!-- Mark the relevant option with an ""x"" -->
+- [x] Bug fix (non-breaking change that fixes an issue)
+
+
+
+### Summary
+Some AWS accounts return a different `ValidationException` message for
+`ListPermissionSets` when IAM Identity Center is account-scoped. This
+caused the sync to raise instead of skipping permission-set sync for
+unsupported instances.
+
+This change extends `_is_permission_set_sync_unsupported_error` to also
+detect the `""not supported for account instances of IAM Identity
+Center""` message variant and adds a unit test covering that case.
+
+
+### Related issues or links
+- None.
+
+
+### How was this tested?
+- Added
+`test_is_permission_set_sync_unsupported_error_for_account_instance_message`.
+
+
+
+### Checklist
+
+#### General
+- [ ] I have read the [contributing
+guidelines](https://cartography-cncf.github.io/cartography/dev/developer-guide.html).
+- [ ] The linter passes locally (`make lint`).
+- [x] I have added/updated tests that prove my fix is effective or my
+feature works.
+
+#### Proof of functionality
+<!-- Provide at least one of the following to help reviewers verify your
+changes: -->
+- [ ] Screenshot showing the graph before and after changes.
+- [x] New or updated unit/integration tests.
+
+#### If you are adding or modifying a synced entity
+- [ ] Included Cartography sync logs from a real environment
+demonstrating successful synchronization of the new/modified entity.
+Logs should show:
+  - The sync job starting and completing without errors
+  - The number of nodes/relationships created or updated
+  - Example:
+    ```
+INFO:cartography.intel.aws.ec2:Loading 42 EC2 instances for region
+us-east-1
+    INFO:cartography.intel.aws.ec2:Synced EC2 instances in 3.21 seconds
+    ```
+
+#### If you are changing a node or relationship
+- [ ] Updated the [schema
+documentation](https://github.com/cartography-cncf/cartography/tree/master/docs/root/modules).
+- [ ] Updated the [sche",fix(aws): handle account-instance IAM Identity Center permission set errors,,,cartography/intel/aws/identitycenter.py|tests/unit/cartography/intel/aws/test_identitycenter.py,concurrency,S2,edge case / validation,S2,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,29f449aeaec73eb9c3c8670fa84ab89e0d5cc1e6,2484,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/29f449aeaec73eb9c3c8670fa84ab89e0d5cc1e6,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2484,"fix(backend,sync): launch hardening for durable errors and writes (#2763)
+
+* fix(backend): gate dev routes and unify sync error envelopes
+
+Stop verifyIsDev from calling next after a production 403, require
+delete-all to match the session user, map Sync proxy failures to real
+HTTP statuses (never 600), and make unknown mutation errors non-retryable.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* fix(sync): self-heal stranded creates and end mongo sessions
+
+Include create in the stale-command retry sweep with a real create retry
+path, always endSession after backend transactions, and start trials with
+a conditional update so concurrent clicks cannot extend the window.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* refactor(sync): extract shared provider write auth ladder
+
+Pull resolveAccessToken and runProviderWrite out of the duplicated
+catch blocks in provider-command executors so create/update/delete (and
+shared fetch paths) classify auth and transient failures in one place.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* test(backend,sync): clean users between tests and refresh baselines
+
+Delete USER collection rows in cleanupCollections, replace fixed 300ms
+SSE absence waits with waitForNoEvent, and record current suite timings.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* refactor(sync): finish provider write ladder adoption
+
+Route remaining provider try/catch ladders through runProviderWrite and
+import AccessTokenSource from its owning module instead of re-exporting it.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* refactor(backend): simplify sync command submit failure helper
+
+Collapse the redundant detail argument and dual throw paths into one
+PROVIDER_FAILURE mapping keyed by Sync client error kind.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* fix(sync): reproject on create retry and fix series align types
+
+Always reproject ","fix(backend,sync): launch hardening for durable errors and writes",,,docs/backend/backend-error-handling.md|docs/development/performance-baselines.md|e2e/onboarding/first-run.spec.ts|packages/backend/src/__tests__/drivers/base.driver.ts|packages/backend/src/__tests__/helpers/mock.db.setup.ts|packages/backend/src/auth/middleware/auth.middleware.test.ts|packages/backend/src/auth/middleware/auth.middleware.ts|packages/backend/src/auth/services/google/google.auth.service.ts|packages/backend/src/billing/services/billing.service.ts|packages/backend/src/calendar/controllers/calendar.controller.ts|packages/backend/src/common/errors/generic/generic.errors.ts|packages/backend/src/common/services/sync-service/sync-proxy-error.test.ts|packages/backend/src/common/services/sync-service/sync-proxy-error.ts|packages/backend/src/common/services/sync-service/sync-service.client.ts|packages/backend/src/event/controllers/event.controller.test.ts|packages/backend/src/event/controllers/event.controller.ts|packages/backend/src/event/event.error.ts|packages/backend/src/servers/sse/sse.server.test.ts|packages/backend/src/user/controllers/user.controller.ts|packages/backend/src/user/services/user.service.ts|packages/sync/src/app.ts|packages/sync/src/domain/calendar-import.service.db.test.ts|packages/sync/src/domain/calendar-import.service.ts|packages/sync/src/domain/calendar-list-sync.service.ts|packages/sync/src/domain/calendar-pull.service.ts|packages/sync/src/domain/calendar-repair.service.ts|packages/sync/src/domain/cloud-command.service.ts|packages/sync/src/domain/provider-command.service.db.test.ts|packages/sync/src/domain/provider-command.service.ts|packages/sync/src/domain/provider-write-ladder.test.ts,concurrency,S4,edge case / validation,S2,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,0a5cc2b999972500b9c0e928fb08804b4bff2051,2017,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/0a5cc2b999972500b9c0e928fb08804b4bff2051,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2017,"fix(backend): stop duplicating the first day of recurring Google events (#2077)
+
+* fix(backend): stop duplicating the first day of recurring Google events
+
+* refactor(scripts): extract anchorMs helper in the recurring-series repair migration
+
+* fix(backend): preserve TS narrowing on series in the thisAndFollowing guard",fix(backend): stop duplicating the first day of recurring Google events,,,packages/backend/src/event/classes/compass.event.generator.test.ts|packages/backend/src/event/classes/compass.event.parser.test.ts|packages/backend/src/event/classes/compass.event.parser.ts|packages/backend/src/event/event.repository.ts|packages/backend/src/event/google-event-sync.service.ts|packages/backend/src/event/services/event.service.test.ts|packages/backend/src/event/services/recur/util/recur.util.test.ts|packages/backend/src/event/services/recur/util/recur.util.ts|packages/backend/src/sync/services/event-propagation/__tests__/compass-to-google-this-event/base.test.ts|packages/backend/src/sync/services/event-propagation/__tests__/compass-to-google.all-event.test.ts|packages/backend/src/sync/services/event-propagation/__tests__/compass-to-google.this-and-following-event.test.ts|packages/backend/src/sync/services/event-propagation/__tests__/google-to-compass.event-propagation.test.ts|packages/scripts/src/__tests__/integration/2025.10.13T14.22.21.migrate-sync-watch-data.test.ts|packages/scripts/src/__tests__/integration/2025.10.16T12.26.00.migrate-calendarlist-to-calendar.test.ts|packages/scripts/src/commands/migrate.ts|packages/scripts/src/common/cli.types.ts|packages/scripts/src/migrations/2026.07.10T21.00.00.calendar-record-migration.test.ts|packages/scripts/src/migrations/2026.07.10T21.30.00.event-record-backfill.test.ts|packages/scripts/src/migrations/2026.07.13T12.00.00.recurring-series-first-occurrence-repair.test.ts|packages/scripts/src/migrations/2026.07.13T12.00.00.recurring-series-first-occurrence-repair.ts|packages/web/src/events/queries/event.view-model.test.ts|packages/web/src/events/queries/event.view-model.ts|team/archive/google-subcalendar-project/08-web-calendar-experience.md|team/archive/google-subcalendar-project/master-doc.md,UI/UX,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+cartography-cncf/cartography,44938ff52c1c6744b8884c35b61d79f27188b6e2,3110,agent,claude_code,https://github.com/cartography-cncf/cartography/commit/44938ff52c1c6744b8884c35b61d79f27188b6e2,https://github.com/cartography-cncf/cartography/pull/3110,"fix(snowflake): support inherited grants and correct collection setup (#3271)
+
+### Type of change
+
+- [x] Bug fix (non-breaking change that fixes an issue)
+- [x] New feature (non-breaking change that adds functionality)
+- [x] Documentation update
+
+### Summary
+
+Fix Snowflake collection for case-sensitive object names and
+asynchronous SQL responses. Quote REST identifiers before URL encoding
+and support `statementStatusUrl` responses. Validate polling,
+pagination, and every HTTP redirect against the configured account
+origin before sending another request or accepting its data.
+
+Inherited grant rows can omit an individual object name, so the existing
+object-grant transform did not represent them in the graph. Preserve
+these grants as `SnowflakeInheritedGrant` records linked to their
+principal and account/database/schema container. Store the object type
+separately: inherited SELECT on TABLEs inside a database is not ordinary
+SELECT on the database or VIEWs. Complete ACCOUNT_USAGE reads can now
+clean up revoked direct and inherited grants. Incomplete reads still
+preserve previous graph state; direct, inherited, and role-assignment
+cleanup have independent completeness flags. Malformed inherited rows
+warn and are skipped without aborting valid collection or retaining
+revoked direct privileges.
+
+Keep an explicit grant projection without requiring SHOW COLUMNS
+metadata access. Query the inherited-grant columns first. Handle only
+structured missing-column errors: omit the optional fields when
+`IS_INHERITED` is absent, or derive scope from
+`INHERITED_FROM_ACCOUNT`/database/schema when an account exposes source
+fields instead of the documented `INHERITED_FROM` enum. Unexpected
+failures propagate rather than silently discarding inherited-grant
+information or triggering a per-role API walk.
+
+Replace unsupported account-scoped ordinary setup grants with
+per-database grants for existing and future schemas, tables, event
+tables, views, materialized views, external tables, Iceberg t",fix(snowflake): support inherited grants and correct collection setup,,,cartography/intel/snowflake/__init__.py|cartography/intel/snowflake/account_usage.py|cartography/intel/snowflake/grants.py|cartography/intel/snowflake/inherited_grants.py|cartography/intel/snowflake/util.py|cartography/models/snowflake/inherited_grant.py|docs/root/modules/snowflake/config.md|tests/integration/cartography/intel/snowflake/test_grants.py|tests/unit/cartography/intel/snowflake/test_account_usage.py|tests/unit/cartography/intel/snowflake/test_inherited_grants.py|tests/unit/cartography/intel/snowflake/test_util.py,memory/resource,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,e139f08f0529379b98f386938f01e6da483df538,4805,agent,claude_code,https://github.com/firecrawl/firecrawl/commit/e139f08f0529379b98f386938f01e6da483df538,https://github.com/firecrawl/firecrawl/pull/4805,"fix(json): stop repairing extractions cut off at the output token limit (#4810)
+
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",fix(json): stop repairing extractions cut off at the output token limit,,,apps/api/src/controllers/auth.ts|apps/api/src/scraper/scrapeURL/transformers/llmExtract-output-limit.test.ts|apps/api/src/scraper/scrapeURL/transformers/llmExtract.ts,API misuse / type error,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+cartography-cncf/cartography,09155e33d7bf7885d7fc879191f1aa07c677c40c,2742,agent,codex,https://github.com/cartography-cncf/cartography/commit/09155e33d7bf7885d7fc879191f1aa07c677c40c,https://github.com/cartography-cncf/cartography/pull/2742,"fix(gcp): resolve Cloud Run service image digests (#2751)
+
+### Type of change
+- [x] Bug fix (non-breaking change that fixes an issue)
+- [ ] New feature (non-breaking change that adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing
+functionality to change)
+- [ ] Refactoring (no functional changes)
+- [ ] Documentation update
+- [ ] Other (please describe):
+
+
+### Summary
+Goal: Cloud Run service containers whose service template only exposes a
+tag should still link to the canonical container image node that
+Cartography already loaded from Artifact Registry.
+
+`GCPCloudRunServiceContainer` creates `HAS_IMAGE` relationships by
+matching `image_digest` to image nodes such as
+`GCPArtifactRegistryImage`. In some Cloud Run v2 responses,
+`service.template.containers[]` contains tag-only image refs, while
+`latestReadyRevision` contains the digest-pinned refs for the deployed
+revision. Without that digest, the service container is still loaded but
+no `HAS_IMAGE` relationship is created, so downstream `RESOLVED_IMAGE`
+analysis cannot connect the running Cloud Run container to the GAR
+image.
+
+This updates Cloud Run service container sync to fetch the latest ready
+revision only for services with tag-only template images, then use the
+revision image reference to populate `image_digest` while preserving the
+provider-reported service template `image`. Existing model behavior then
+handles the rest automatically:
+
+```cypher
+(:GCPCloudRunServiceContainer:Container)
+  -[:HAS_IMAGE]->
+(:GCPArtifactRegistryImage:Image)
+```
+
+and `resolved_image_analysis` can create the concrete `RESOLVED_IMAGE`
+edge as usual.
+
+
+### Related issues or links
+- Fixes #
+
+
+### Breaking changes
+None.
+
+
+### How was this tested?
+- `uv run --frozen pytest -vv
+tests/integration/cartography/intel/gcp/test_cloudrun.py`
+- `uv run --frozen pre-commit run --all-files --show-diff-on-failure`
+
+
+### Checklist
+
+#### General
+- [x] I have read the [contributing
+guidelines](https://cartography-cncf.gith",fix(gcp): resolve Cloud Run service image digests,,,cartography/intel/gcp/cloudrun/service.py|cartography/intel/gcp/cloudrun/util.py|tests/data/gcp/cloudrun.py|tests/integration/cartography/intel/gcp/test_cloudrun.py,configuration/build,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+samanhappy/mcphub,be40426bd741599abc8a44f29efb586dbb13c5d7,842,human,,https://github.com/samanhappy/mcphub/commit/be40426bd741599abc8a44f29efb586dbb13c5d7,https://github.com/samanhappy/mcphub/pull/842,"feat: enhance session management with improved transport rehydration and error handling (#907)
+
+Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <62310815+github-advanced-security[bot]@users.noreply.github.com>",feat: enhance session management with improved transport rehydration and error handling,[SESSION REBUILD] silently drops client requests when auto-rebuild force-registers transport,bug,.github/agents/tdd-development.agent.md|src/services/sseService.test.ts|src/services/sseService.ts|tests/integration/sse-service-real-client.test.ts,security,S1,functional/logic,S1,"LLM-assisted coding (Claude), blind to group"
+the-open-agent/openagent,b57cf3d9398ab7cc7432c8d28839bc587c40dfb7,1894,agent,copilot,https://github.com/the-open-agent/openagent/commit/b57cf3d9398ab7cc7432c8d28839bc587c40dfb7,https://github.com/the-open-agent/openagent/pull/1894,fix: remove initTemplates() in init stage,,,,object/init.go|object/init_template.go,functional/logic,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,f6cadcf0f87e6729b6702e4be5df7de108c9dd06,2017,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/f6cadcf0f87e6729b6702e4be5df7de108c9dd06,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2017,"fix(web): keep promoted recurring edits at the moved time (#2807)
+
+Toast All/Following promotions were shifting the already-saved
+occurrence a second time, which could drop it from the week cache
+until refetch.
+
+Co-authored-by: Cursor Agent <cursoragent@cursor.com>
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>",fix(web): keep promoted recurring edits at the moved time,,,packages/web/src/events/mutations/useEventMutations.test.tsx|packages/web/src/events/recurrence/projectRecurringEdit.test.ts|packages/web/src/events/recurrence/projectRecurringEdit.ts,functional/logic,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+microsoft/vscode-pull-request-github,c013cd9ccaa4492bd4822649b58a2a5aea05c1f4,8595,human,,https://github.com/microsoft/vscode-pull-request-github/commit/c013cd9ccaa4492bd4822649b58a2a5aea05c1f4,https://github.com/microsoft/vscode-pull-request-github/pull/8595,"fix: address npm audit security vulnerabilities (#8602)
+
+* chore: address npm audit security vulnerabilities
+
+Co-authored-by: rzhao271 <7199958+rzhao271@users.noreply.github.com>
+
+* fix: address npm audit security vulnerabilities
+
+Co-authored-by: rzhao271 <7199958+rzhao271@users.noreply.github.com>
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: rzhao271 <7199958+rzhao271@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",fix: address npm audit security vulnerabilities,,,package-lock.json|package.json|src/@types/vscode.proposed.chatSessionsProvider.d.ts,security,S1,dependency,S2,"LLM-assisted coding (Claude), blind to group"
+giselles-ai/giselle,501af641342464622a2e88d11f40ae26107caff9,2391,agent,cursor,https://github.com/giselles-ai/giselle/commit/501af641342464622a2e88d11f40ae26107caff9,https://github.com/giselles-ai/giselle/pull/2391,"Merge pull request #2469 from giselles-ai/fix/gpt-5.2-parameter
+
+fix: support GPT-5.2, 5.1 reasoning effort parameters","fix: support GPT-5.2, 5.1 reasoning effort parameters",,Review effort 2/5,internal-packages/workflow-designer-ui/src/editor/properties-panel/text-generation-node-properties-panel/model/model-defaults.ts|internal-packages/workflow-designer-ui/src/editor/properties-panel/text-generation-node-properties-panel/model/openai.tsx|packages/language-model-registry/src/openai.ts|packages/language-model/src/openai.ts,API misuse / type error,S2,API misuse / type error,S2,"LLM-assisted coding (Claude), blind to group"
+inboundemail/inbound,a8091ea986dce3d9d572b906e2ad8371d414010c,37,human,,https://github.com/inboundemail/inbound/commit/a8091ea986dce3d9d572b906e2ad8371d414010c,https://github.com/inboundemail/inbound/pull/37,Merge pull request #155 from inboundemail/fix/e2-api-migration-guard-onboarding,fix: add missing e2 API endpoints for guard and onboarding,,,app/(main)/onboarding/page.tsx|app/actions/feedback.ts|app/api/deprecated/route.ts|app/api/e2/[[...slugs]]/route.ts|app/api/e2/guard/check.ts|app/api/e2/guard/create.ts|app/api/e2/guard/delete.ts|app/api/e2/guard/generate.ts|app/api/e2/guard/get.ts|app/api/e2/guard/list.ts|app/api/e2/guard/update.ts|app/api/e2/onboarding/check-reply.ts|app/api/e2/onboarding/demo.ts|app/onboarding-demo/page.tsx|emails/magic-link-email.tsx|features/domains/hooks/useDomainV2Hooks.ts|features/emails/hooks/useScheduledEmailsHooks.ts|lib/auth/auth.ts,configuration/build,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,011ebee93fb8eef67a6d07d5aab15cab053cd0f6,1841,agent,claude_code,https://github.com/firecrawl/firecrawl/commit/011ebee93fb8eef67a6d07d5aab15cab053cd0f6,https://github.com/firecrawl/firecrawl/pull/1841,fix(js-sdk/v2/search): result mapping (#2004),fix(js-sdk/v2/search): result mapping,,,apps/js-sdk/firecrawl/package.json|apps/js-sdk/firecrawl/src/v2/methods/search.ts|apps/js-sdk/firecrawl/src/v2/types.ts,configuration/build,S3,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+browser-use/browser-use,4106186b3dd745f6bee1f54e3e28c45d286488d5,4042,human,,https://github.com/browser-use/browser-use/commit/4106186b3dd745f6bee1f54e3e28c45d286488d5,https://github.com/browser-use/browser-use/pull/4042,"fix: prevent compaction hallucination (#4403)
+
+
+
+<!-- This is an auto-generated description by cubic. -->
+## Summary by cubic
+Prevents agents from claiming completion based on compacted memory.
+Tightens prompts and `done()` guidance so final messages only report
+work verified in the current session.
+
+- **Bug Fixes**
+- Added a caution note in `<compacted_memory>` marking it as unverified
+and not to be reported as done.
+- Strengthened compaction summary prompt: only mark steps completed with
+explicit confirmation; otherwise mark as IN-PROGRESS; never infer.
+- Updated `done()` action and `DoneAction.text` to only allow reporting
+actions/data from this session, forbid claiming prior-session steps, and
+require stating uncertainty when not verified.
+- Increased default `compact_every_n_steps` from 15 to 25 to reduce
+exposure to unverified summaries.
+
+<sup>Written for commit cb75bf846ad166047387d1998598ba1bd3301490.
+Summary will update on new commits.</sup>
+
+<!-- End of auto-generated description by cubic. -->",fix: prevent compaction hallucination,,,browser_use/agent/message_manager/service.py|browser_use/agent/views.py|browser_use/tools/service.py|browser_use/tools/views.py,memory/resource,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+papermark/papermark,3909a13084bec4e3fab57f3254fc4057b300c5c5,1665,human,,https://github.com/papermark/papermark/commit/3909a13084bec4e3fab57f3254fc4057b300c5c5,https://github.com/papermark/papermark/pull/1665,"Merge pull request #1695 from AshishViradiya153/353/downloadDoc
+
+Bug: Added proxy route to handle serverside download",Bug: Added proxy route to handle serverside download,,,components/documents/add-document-modal.tsx|lib/files/get-file.ts|pages/api/file/s3/get-presigned-get-url-proxy.ts,security,S1,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,3d1d2ca37daf55ab9e5bde380a6fc8ae3504bd21,3470,human,,https://github.com/firecrawl/firecrawl/commit/3d1d2ca37daf55ab9e5bde380a6fc8ae3504bd21,https://github.com/firecrawl/firecrawl/pull/3470,"fix(api/monitoring): prevent double webhook send and backfill deliver… (#3618)
+
+* fix(api/monitoring): prevent double webhook send and backfill delivery status from webhook_logs
+
+* Update apps/api/src/services/monitoring/runner.ts
+
+Co-authored-by: cubic-dev-ai[bot] <191113872+cubic-dev-ai[bot]@users.noreply.github.com>
+
+---------
+
+Co-authored-by: cubic-dev-ai[bot] <191113872+cubic-dev-ai[bot]@users.noreply.github.com>",fix(api/monitoring): prevent double webhook send and backfill deliver…,,,apps/api/src/controllers/v2/monitor.ts|apps/api/src/services/monitoring/runner.ts|apps/api/src/services/webhook/logs.ts,functional/logic,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+crewAIInc/crewAI,3d771f03fac9fc2ccbd49f072fcad1421f2a9886,3618,human,,https://github.com/crewAIInc/crewAI/commit/3d771f03fac9fc2ccbd49f072fcad1421f2a9886,https://github.com/crewAIInc/crewAI/pull/3618,"fix: ensure bedrock client handles stop sequences properly
+
+Co-authored-by: Greyson LaLonde <greyson.r.lalonde@gmail.com>",fix: ensure bedrock client handles stop sequences properly,[BUG] CrewAI only supports certain Bedrock models,bug,lib/crewai/src/crewai/llms/providers/bedrock/completion.py,edge case / validation,S2,API misuse / type error,S2,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,843c041396df91fbf36e9206b4da3b812a9b3e35,31390,human,,https://github.com/nrwl/nx/commit/843c041396df91fbf36e9206b4da3b812a9b3e35,https://github.com/nrwl/nx/pull/31390,"fix(js): improve typescript plugin performance (#33425)
+
+- Fix for a bug with the external project references cache
+- Add more caching for repeated operations
+- Skip tsconfig files processing based on which targets should be
+inferred
+
+Fixes #33076",fix(js): improve typescript plugin performance,@nx/js optimistic typescript build/typecheck caching,type: bug|scope: js|outdated,packages/js/src/plugins/typescript/plugin.ts,performance,S2,performance,S2,"LLM-assisted coding (Claude), blind to group"
+the-open-agent/openagent,94571aacda2ac7e4500a7b942c53520d91560069,2380,human,,https://github.com/the-open-agent/openagent/commit/94571aacda2ac7e4500a7b942c53520d91560069,https://github.com/the-open-agent/openagent/pull/2380,"fix: close pentest findings on authz, secret leaks and uploads",,,,authz/authz.go|controllers/account.go|controllers/record.go|controllers/record_chain.go|controllers/resource.go|controllers/session.go|controllers/signin.go|controllers/site.go|controllers/storage_provider.go|controllers/system_info.go|controllers/tool.go|controllers/usage.go|controllers/visitor.go|i18n/locales/en/data.json|i18n/locales/zh/data.json|main.go|object/merge_agent_tools.go|object/provider.go|object/session.go|object/tool.go|routers/authz_filter.go|routers/body_limit_filter.go|util/redact.go|web/src/ManagementPage.js,security,S2,security,S1,"LLM-assisted coding (Claude), blind to group"
+openai/openai-agents-python,4b8744903a62138c862be50689f275c21774fc2a,2284,agent,codex,https://github.com/openai/openai-agents-python/commit/4b8744903a62138c862be50689f275c21774fc2a,https://github.com/openai/openai-agents-python/pull/2284,fix: #3304 skip corrupt items during pop (#3305),fix: #3304 skip corrupt items during pop,Session pop_item can report empty after dropping corrupt newest item,bug|feature:extensions|feature:sessions,src/agents/extensions/memory/async_sqlite_session.py|src/agents/extensions/memory/dapr_session.py|src/agents/extensions/memory/redis_session.py|src/agents/extensions/memory/sqlalchemy_session.py|src/agents/memory/sqlite_session.py|tests/extensions/memory/test_async_sqlite_session.py|tests/extensions/memory/test_dapr_session.py|tests/extensions/memory/test_redis_session.py|tests/extensions/memory/test_sqlalchemy_session.py|tests/memory/test_session.py,memory/resource,S1,edge case / validation,S2,"LLM-assisted coding (Claude), blind to group"
+gofiber/fiber,e5e93e6812bc327d321ad61a32c24e157074d51e,4024,human,,https://github.com/gofiber/fiber/commit/e5e93e6812bc327d321ad61a32c24e157074d51e,https://github.com/gofiber/fiber/pull/4024,"Merge pull request #4312 from gofiber/fix-autocertmanager-mtls-client-ca-bypass
+
+🐛 bug: enforce CertClientFile for AutoCertManager TLS",🐛 bug: enforce CertClientFile for AutoCertManager TLS,,☢️ Bug|v3|codex,listen.go|listen_test.go,configuration/build,S2,security,S1,"LLM-assisted coding (Claude), blind to group"
+cartography-cncf/cartography,fd88a15b7a5d42d636a131e1b36f41c90922261f,2409,agent,codex,https://github.com/cartography-cncf/cartography/commit/fd88a15b7a5d42d636a131e1b36f41c90922261f,https://github.com/cartography-cncf/cartography/pull/2409,"fix(aws): fetch IAM tags once per sync, not per region (#2728)
+
+### Type of change
+- [x] Bug fix (non-breaking change that fixes an issue)
+
+
+### Summary
+
+`cartography.intel.aws.resourcegroupstaggingapi.sync()` calls
+`get_role_tags` / `get_user_tags` from inside the regional loop. IAM is
+a global service, so every role and user is listed N times per sync (~17
+with the default region set), making AWS tagging a major bottleneck and
+causing boto3 sessions to time out on large accounts.
+
+This PR lifts the IAM tag fetch out of the regional loop:
+
+- `sync()` calls `get_role_tags` / `get_user_tags` exactly once per
+sync, before iterating regions, and loads their tags with
+`region=""global""`.
+- `get_tags()` no longer special-cases `iam:role` / `iam:user`; it only
+handles regional resource types.
+- A small `_load_resource_type_tags()` helper deduplicates the
+transform/load loop shared by the IAM (global) and regional paths.
+
+This addresses the perf root cause shared by both linked issues. Two
+related asks are intentionally left to follow-up PRs because they are
+more invasive:
+
+- #1094 ask 2: drop `region` from the `AWSTag` node model (data-model
+migration).
+- #1137 ask 2: region-aware MATCH so tags attach to the correct regional
+resource when names collide across regions.
+
+
+### Related issues or links
+
+- Refs #1094
+- Refs #1137
+
+
+### How was this tested?
+
+- `make test_lint` passes.
+- `pytest
+tests/unit/cartography/intel/aws/test_resourcegroupstaggingapi.py` — 11
+passed, including:
+- `test_get_tags_does_not_call_iam` (replaces the old
+`test_get_tags_includes_iam_users_and_roles`): asserts `get_tags()` no
+longer touches the IAM helpers.
+- `test_sync_fetches_iam_tags_once_across_regions`: runs `sync()` with
+`[""us-east-1"", ""us-west-2"", ""eu-west-1""]` and asserts each IAM helper is
+called exactly once and IAM tags are loaded with `region=""global""`.
+- `pytest
+tests/integration/cartography/intel/aws/test_resourcegroupstaggingapi.py`
+— existing EC2-tag integration test still passes (pr","fix(aws): fetch IAM tags once per sync, not per region",,,cartography/intel/aws/resourcegroupstaggingapi.py|tests/unit/cartography/intel/aws/test_resourcegroupstaggingapi.py,memory/resource,S3,performance,S3,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,4bbcad982206c3b9a49d0d3dca6fe4eb4ecb8f87,3996,human,,https://github.com/firecrawl/firecrawl/commit/4bbcad982206c3b9a49d0d3dca6fe4eb4ecb8f87,https://github.com/firecrawl/firecrawl/pull/3996,fix(api): forward all highlight shadow requests (#4036),fix(api): forward all highlight shadow requests,,,apps/api/src/config.ts|apps/api/src/search/highlight-model.ts|apps/api/src/search/highlights-shadow.test.ts|apps/api/src/search/highlights-shadow.ts|apps/api/src/search/highlights.test.ts|apps/api/src/search/highlights.ts,performance,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+liam-hq/liam,427720ff592e28ccdfc1ba482f6bfb53fa91eb8f,2237,agent,claude_code,https://github.com/liam-hq/liam/commit/427720ff592e28ccdfc1ba482f6bfb53fa91eb8f,https://github.com/liam-hq/liam/pull/2237,"Merge pull request #2638 from liam-hq/devin/1737516367-fix-langgraph-conditional-edges
+
+fix: correct LangGraph conditional edges in Mermaid diagram",fix: correct LangGraph conditional edges in Mermaid diagram,,,frontend/internal-packages/agent/src/chat/workflow/README.md|frontend/internal-packages/agent/src/deepModeling.ts,edge case / validation,S2,functional/logic,S3,"LLM-assisted coding (Claude), blind to group"
+vitejs/vite-plugin-react,4c4879b0c1080b536ac6521a7030691a06469b3a,521,human,,https://github.com/vitejs/vite-plugin-react/commit/4c4879b0c1080b536ac6521a7030691a06469b3a,https://github.com/vitejs/vite-plugin-react/pull/521,"fix(rsc): fix CSS HMR with `?url` (#776)
+
+Co-authored-by: Claude <noreply@anthropic.com>",fix(rsc): fix CSS HMR with `?url`,HMR for CSS imported with `?url` is not working,trigger: preview|plugin: rsc,packages/plugin-rsc/e2e/basic.test.ts|packages/plugin-rsc/examples/basic/src/routes/css-queries/client.tsx|packages/plugin-rsc/examples/basic/src/routes/style-client/client-url.css|packages/plugin-rsc/examples/basic/src/routes/style-client/client.tsx|packages/plugin-rsc/examples/basic/src/routes/style-server/server-url.css|packages/plugin-rsc/examples/basic/src/routes/style-server/server.tsx|packages/plugin-rsc/src/plugin.ts,configuration/build,S2,configuration/build,S3,"LLM-assisted coding (Claude), blind to group"
+giselles-ai/giselle,40cc65c481f4bd9975c78cd0444bfd1695b710b2,2479,human,,https://github.com/giselles-ai/giselle/commit/40cc65c481f4bd9975c78cd0444bfd1695b710b2,https://github.com/giselles-ai/giselle/pull/2479,"Merge pull request #2559 from giselles-ai/fix/task-started-at-format
+
+fix: Use LocalDateTime component for task startedAt display",fix: Use LocalDateTime component for task startedAt display,,Review effort 2/5,apps/studio.giselles.ai/app/(main)/tasks/page.tsx,UI/UX,S2,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+browser-use/browser-use,1ecbca54f9863fcfdf5992980972c0031b519a7e,2870,human,,https://github.com/browser-use/browser-use/commit/1ecbca54f9863fcfdf5992980972c0031b519a7e,https://github.com/browser-use/browser-use/pull/2870,"fix-windowsVirtualKeyCode (#2871)
+
+Auto-generated PR for: fix-windowsVirtualKeyCode
+    
+<!-- This is an auto-generated description by cubic. -->
+---
+
+## Summary by cubic
+Fixes Windows virtual key code handling for simulated typing to match
+Chrome DevTools behavior. Prevents wrong characters (e.g., !, @,
+uppercase) and improves reliability of text input on Windows.
+
+- **Bug Fixes**
+- Added _get_char_modifiers_and_vk to map characters to modifiers,
+windowsVirtualKeyCode, and base key (covers shifted symbols, uppercase,
+digits, and specials).
+- Updated typing flow: keyDown (base key + VK + modifiers) → small delay
+→ char (text) → keyUp (base key + VK + modifiers).
+- Made text clearing more reliable: JS value reset with input/change
+events, then triple-click + Delete, then platform-aware Cmd/Ctrl+A +
+Delete.
+
+<!-- End of auto-generated description by cubic. -->",fix-windowsVirtualKeyCode,,,browser_use/browser/watchdogs/default_action_watchdog.py,API misuse / type error,S3,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,e4f2d399ad8224474893aaf6a0e735decbea8c70,33217,agent,claude_code,https://github.com/nrwl/nx/commit/e4f2d399ad8224474893aaf6a0e735decbea8c70,https://github.com/nrwl/nx/pull/33217,"fix(core): skip writing deps cache if already up-to-date (#34582)
+
+## Current Behavior
+Frequent write cache calls during tasks hashing results in delays
+
+## Expected Behavior
+Cache is validated but only written when changed
+
+## AI Summary
+This pull request introduces an optimization to the project graph cache
+writing logic, reducing unnecessary disk writes when serving repeated
+requests with unchanged graphs. The main change is the addition of a
+mechanism to track the cache file's modification time and only write to
+disk if the file has been externally modified or not written yet by the
+current process.
+
+Optimizations to cache writing:
+
+* Added `writeCacheIfStale` function in `nx-deps-cache.ts` to prevent
+redundant cache writes by checking the cache file's modification time
+before writing. This function is now used in the daemon's graph
+recomputation logic, replacing the previous unconditional write.
+[[1]](diffhunk://#diff-82bd1a5a7b7320ffc3233470f191782c054bf69a696dc16001d2c4b1d0b04963R285-R312)
+[[2]](diffhunk://#diff-d5bf3c66e62cac1884a071bf07fd1991320a3e62b07bfc03af3b9557b714c892L17-R17)
+[[3]](diffhunk://#diff-d5bf3c66e62cac1884a071bf07fd1991320a3e62b07bfc03af3b9557b714c892L136-R149)
+* Introduced `lastWrittenCacheMtimeMs` variable to track the last
+successful write's modification time, updated after each cache write.
+[[1]](diffhunk://#diff-82bd1a5a7b7320ffc3233470f191782c054bf69a696dc16001d2c4b1d0b04963R202-R208)
+[[2]](diffhunk://#diff-82bd1a5a7b7320ffc3233470f191782c054bf69a696dc16001d2c4b1d0b04963R256-R261)
+
+Codebase updates:
+
+* Updated imports in `nx-deps-cache.ts` to include `statSync` for file
+modification time checks.
+
+## Related Issue(s)
+<!-- Please link the issue being fixed so it gets closed when this is
+merged. -->
+
+Fixes #",fix(core): skip writing deps cache if already up-to-date,,,packages/nx/src/daemon/server/project-graph-incremental-recomputation.ts|packages/nx/src/project-graph/nx-deps-cache.ts,performance,S2,performance,S3,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,ad7d90b903ac144610dfa5a0b7d281f3eb0f0aed,2754,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/ad7d90b903ac144610dfa5a0b7d281f3eb0f0aed,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2754,"fix: surface first-import failures and stop retrying dead oauth grants
+
+* fix(sync): stop burning retries on dead oauth grants
+
+Classify token-endpoint 400/401 and permanent refresh errors as revoked,
+remint calendar-list 401s in-process, cap consecutive refreshFailed, and
+re-derive connection health when jobs retry or dead-letter so first import
+failures surface as delayed instead of an empty calendar.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* fix(web): show first-import failure and calendar health banner
+
+Surface first-import loading copy and a retry overlay when initialImport
+fails, and add a persistent week/day banner for reconnect, import failure,
+and delayed sync instead of leaving users on an empty calendar.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* fix(web): announce calendar health errors as alerts
+
+Correct the EventGrid overlay test syntax and use role=alert for
+reconnect and first-import-failed banners so screen readers treat
+them as errors rather than polite status.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* fix(sync): keep failed jobs overdue from the first error
+
+Do not let a just-stamped lastErrorAt hide a terminal fail behind the
+two-minute delayed threshold. Failed work uses the older of runAfter
+and lastErrorAt so a dead-lettered first import flips to delayed.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+* fix(sync): cap refreshFailed on consecutive token failures
+
+Drop refreshFailed jobs only when refreshFailureCount hits the cap, not
+when mixed job retries reach 3. Re-derive connection health after a job
+settles so a recovered import is not stuck on delayed.
+
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Cursor Agent <cursoragent@cursor.com>
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>",fix: surface first-import failures and stop retrying dead oauth grants,,,packages/sync/src/app.ts|packages/sync/src/credentials/credential-custody.service.db.test.ts|packages/sync/src/credentials/credential-custody.service.ts|packages/sync/src/credentials/refresh-failure.constants.ts|packages/sync/src/domain/calendar-list-sync.service.ts|packages/sync/src/domain/connection-state-refresh.service.db.test.ts|packages/sync/src/domain/connection-state-refresh.service.ts|packages/sync/src/domain/discover-calendars-with-auth-retry.test.ts|packages/sync/src/domain/discover-calendars-with-auth-retry.ts|packages/sync/src/domain/job-last-error.ts|packages/sync/src/domain/sync-job-dispatch.service.db.test.ts|packages/sync/src/domain/sync-job-dispatch.service.ts|packages/sync/src/domain/sync-job-worker.service.db.test.ts|packages/sync/src/domain/sync-job-worker.service.ts|packages/sync/src/providers/google/google-auth.adapter.test.ts|packages/sync/src/providers/google/google-auth.adapter.ts|packages/sync/src/providers/google/google-calendar.adapter.test.ts|packages/sync/src/providers/google/google-calendar.adapter.ts|packages/sync/src/providers/provider-calendar.port.ts|packages/sync/src/storage/contracts/credential.contracts.ts|packages/sync/src/storage/contracts/job.contracts.ts|packages/sync/src/storage/repositories/credential.repository.ts|packages/sync/src/storage/repositories/job.repository.db.test.ts|packages/sync/src/storage/repositories/job.repository.ts|packages/web/src/auth/google/hooks/useConnectGoogle/useConnectGoogle.util.test.ts|packages/web/src/auth/google/hooks/useConnectGoogle/useConnectGoogle.util.ts|packages/web/src/components/CalendarConnectionBanner/CalendarConnectionBanner.test.tsx|packages/web/src/components/CalendarConnectionBanner/CalendarConnectionBanner.tsx|packages/web/src/components/CalendarConnectionBanner/CalendarConnectionBannerGate.tsx|packages/web/src/grid/components/EventGrid.test.tsx,edge case / validation,S2,edge case / validation,S2,"LLM-assisted coding (Claude), blind to group"
+crewAIInc/crewAI,58413b663a95afa6661a2bb1693011053cc6e994,3394,human,,https://github.com/crewAIInc/crewAI/commit/58413b663a95afa6661a2bb1693011053cc6e994,https://github.com/crewAIInc/crewAI/pull/3394,"chore: fix ruff linting issues in rag module
+
+linting, list embedding handling, and test update",chore: fix ruff linting issues in rag module,,,src/crewai/rag/__init__.py|src/crewai/rag/config/optional_imports/__init__.py|src/crewai/rag/config/optional_imports/base.py|src/crewai/rag/config/optional_imports/protocols.py|src/crewai/rag/config/optional_imports/providers.py|src/crewai/rag/config/types.py|src/crewai/rag/config/utils.py|src/crewai/rag/embeddings/__init__.py|src/crewai/rag/embeddings/configurator.py|src/crewai/rag/embeddings/types.py|src/crewai/rag/factory.py|src/crewai/rag/qdrant/__init__.py|src/crewai/rag/qdrant/config.py|src/crewai/rag/qdrant/types.py|src/crewai/rag/qdrant/utils.py|src/crewai/rag/storage/__init__.py|src/crewai/rag/types.py|tests/rag/config/test_factory.py,functional/logic,S2,configuration/build,S4,"LLM-assisted coding (Claude), blind to group"
+polkadot-cloud/polkadot-cloud-apps,29b1170c9a025b80c6d6145ffdd8c00b506013c7,2933,human,,https://github.com/polkadot-cloud/polkadot-cloud-apps/commit/29b1170c9a025b80c6d6145ffdd8c00b506013c7,https://github.com/polkadot-cloud/polkadot-cloud-apps/pull/2933,chore: hot fix,,,,packages/app/src/library/CallToAction/index.tsx,functional/logic,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+getsentry/toolkit,f8c7e8c98646dc99bc398b8f30ba2ae6ebc23fde,1205,agent,codex,https://github.com/getsentry/toolkit/commit/f8c7e8c98646dc99bc398b8f30ba2ae6ebc23fde,https://github.com/getsentry/toolkit/pull/1205,"fix(api) Don't fanout across regions for GET /organizations (#1175)
+
+Earlier this year `GET /api/0/organizations/` had a control silo
+implementation added. This endpoint lets avoid multi-region fanouts as
+we can get all the necessary information from a single request.
+
+Refs getsentry/sentry#118963",fix(api) Don't fanout across regions for GET /organizations,,,package.json|packages/mcp-cloudflare/package.json|packages/mcp-cloudflare/src/server/lib/mcp-handler.ts|packages/mcp-core/package.json|packages/mcp-core/src/api-client/client.test.ts|packages/mcp-core/src/api-client/client.ts|packages/mcp-core/src/api-client/schema.ts|packages/mcp-core/src/tools/catalog-runtime/availability.ts|packages/mcp-core/src/tools/catalog/find-organizations.test.ts|packages/mcp-core/src/tools/catalog/find-organizations.ts|packages/mcp-server/src/index.ts|packages/mcp-test-client/src/mcp-url.ts,functional/logic,S2,performance,S2,"LLM-assisted coding (Claude), blind to group"
+giselles-ai/giselle,96e7ed64227fdab06e2417cf003d3b5474d91756,1212,human,,https://github.com/giselles-ai/giselle/commit/96e7ed64227fdab06e2417cf003d3b5474d91756,https://github.com/giselles-ai/giselle/pull/1212,"Merge pull request #1364 from giselles-ai/codex/update-v2nodecanvas-onnodeschange-logic
+
+Fix node deletion cleanup",Fix node deletion cleanup,[Bug] Connected Input Port Persists After Node Deletion (flag: layoutV2),codex|Review effort 3/5|bug|help wanted,internal-packages/workflow-designer-ui/src/editor/v2/components/v2-container.tsx,memory/resource,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,6b39d1263edc3bf3a8a43a3898b86a4e2d9b8c00,2049,human,,https://github.com/firecrawl/firecrawl/commit/6b39d1263edc3bf3a8a43a3898b86a4e2d9b8c00,https://github.com/firecrawl/firecrawl/pull/2049,fix(api/v0/scrape): populate credits_billed field (#2066),fix(api/v0/scrape): populate credits_billed field,,,apps/api/src/controllers/v0/scrape.ts,memory/resource,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+katspaugh/wavesurfer.js,b4132e5e4f086f8cd37c9c7a6bee48b996bd8fc8,4349,agent,copilot,https://github.com/katspaugh/wavesurfer.js/commit/b4132e5e4f086f8cd37c9c7a6bee48b996bd8fc8,https://github.com/katspaugh/wavesurfer.js/pull/4349,"fix(Record): revert default mediaRecorderTimeslice to undefined (#4369)
+
+A 200ms default timeslice (#4349) makes MediaRecorder write WebM as a live
+stream without a duration, so record-end blobs reported an unknown/Infinity
+duration (regression from 7.x). Restore the 7.x default and document the
+trade-off on the option: set mediaRecorderTimeslice to get
+record-data-available during recording.
+
+Fixes https://github.com/katspaugh/wavesurfer.js/discussions/4368
+
+
+Claude-Session: https://claude.ai/code/session_015NySSQ6gBgkDNLxYzoJUbt
+
+Co-authored-by: Claude <noreply@anthropic.com>",fix(Record): revert default mediaRecorderTimeslice to undefined,,,src/plugins/record.ts,edge case / validation,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+microsoft/vscode-pull-request-github,c45e36d875f0aa616b12dbb45bdbfa3623384e14,7071,human,,https://github.com/microsoft/vscode-pull-request-github/commit/c45e36d875f0aa616b12dbb45bdbfa3623384e14,https://github.com/microsoft/vscode-pull-request-github/pull/7071,"Coding Agent: Unclear which PR the number indicator refers to (#7203)
+
+Fixes #7169",Coding Agent: Unclear which PR the number indicator refers to,Coding Agent: Unclear which PR the number indicator refers to,bug|verified|polish|padawan,src/common/uri.ts|src/github/copilotPrWatcher.ts|src/github/copilotRemoteAgent.ts|src/view/prStatusDecorationProvider.ts|src/view/prsTreeDataProvider.ts|src/view/treeNodes/categoryNode.ts,functional/logic,S2,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+swingerman/ha-dual-smart-thermostat,fb8e2768d838241ed7d80c3dafd822aaf77a2185,428,agent,copilot,https://github.com/swingerman/ha-dual-smart-thermostat/commit/fb8e2768d838241ed7d80c3dafd822aaf77a2185,https://github.com/swingerman/ha-dual-smart-thermostat/pull/428,"Fix critical options flow persistence bug and add E2E tests (#437)
+
+- Fix options flow not persisting changes (was only reading entry.data, not entry.options)
+- Add _get_current_config() to merge data+options with mappingproxy handling
+- Strip transient flags from storage with _clean_config_for_storage()
+- Fix feature toggles to check actual config state instead of transient flags
+- Add E2E persistence tests for heater_cooler, simple_heater, ac_only system types
+
+Tests: 78 passing (4 new E2E tests)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-authored-by: = <=>
+Co-authored-by: Claude <noreply@anthropic.com>",Fix critical options flow persistence bug and add E2E tests,,,.claude/settings.local.json|DEBUG_FAN_PERSISTENCE.md|README.md|config/configuration.yaml|custom_components/dual_smart_thermostat/config_flow.py|custom_components/dual_smart_thermostat/feature_steps/fan.py|custom_components/dual_smart_thermostat/feature_steps/humidity.py|custom_components/dual_smart_thermostat/hvac_device/cooler_fan_device.py|custom_components/dual_smart_thermostat/options_flow.py|custom_components/dual_smart_thermostat/schemas.py|custom_components/dual_smart_thermostat/translations/en.json|specs/001-develop-config-and/HOUSEKEEPING.md|specs/001-develop-config-and/OPTIONS_FLOW_BUG_FIX.md|specs/001-develop-config-and/github-issues-update.md|specs/001-develop-config-and/github-sync-status.md|specs/001-develop-config-and/tasks.md|tests/config_flow/test_config_flow.py|tests/config_flow/test_e2e_ac_only_persistence.py|tests/config_flow/test_e2e_heater_cooler_persistence.py|tests/config_flow/test_e2e_simple_heater_persistence.py|tests/config_flow/test_fan_boolean_false_persistence.py|tests/config_flow/test_fan_mode_persistence_bug.py|tests/config_flow/test_heater_cooler_flow.py|tests/config_flow/test_options_flow_feature_persistence.py|tests/config_flow/test_real_options_flow_bug.py|tests/features/test_heater_cooler_with_fan.py|tests/features/test_heater_cooler_with_humidity.py|tests/unit/test_heater_cooler_schema.py,configuration/build,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,681b5928ac159d10e405c539cfb6f575bddf01ea,35204,human,,https://github.com/nrwl/nx/commit/681b5928ac159d10e405c539cfb6f575bddf01ea,https://github.com/nrwl/nx/pull/35204,"fix(core): exclude NX_CLOUD_ env vars from daemon env reflection (#35961)
+
+## Current Behavior
+
+Nx Cloud distributed-execution workers each open their own connection to
+the Nx daemon and send their full (filtered) process environment with
+messages like `GET_ESTIMATED_TASK_TIMINGS`. Per-worker Nx Cloud vars
+(`NX_CLOUD_WORKER_ID`, `NX_CLOUD_WORKER_INDEX`, `NX_CLOUD_EXECUTION_ID`,
+`NX_CLOUD_ORCHESTRATOR_SOCKET`) are not excluded from the env the daemon
+reflects, so they differ from the env the daemon was started with — and
+differ between workers. Every worker that talks to the daemon rewrites
+the daemon env and invalidates the project-graph cache, forcing a full
+graph recompute on each worker message (`Graph recompute necessary due
+to env variable refresh`). The daemon also does not log which keys
+changed, so the churn is hard to diagnose.
+
+## Expected Behavior
+
+`NX_CLOUD_`-prefixed vars are excluded from the env reflected by the
+daemon (they cannot affect the project graph), so connecting workers no
+longer trigger graph recomputes. The daemon also logs the changed env
+keys when a refresh does occur, to make future env-driven recompute
+churn diagnosable.
+
+## Related Issue(s)
+
+Surfaced via staging DTE agent logs (no GitHub issue).
+
+<!-- polygraph-session-start -->
+---
+[View session information
+↗](https://snapshot.app.trypolygraph.com/orgs/69cdc268b6aa527e4129c2b4/sessions/nx-cloud-dte-debug-aee8e394)
+<!-- polygraph-session-end -->",fix(core): exclude NX_CLOUD_ env vars from daemon env reflection,,polygraph,packages/nx/src/daemon/client/daemon-environment.ts|packages/nx/src/daemon/server/server.ts,configuration/build,S2,configuration/build,S2,"LLM-assisted coding (Claude), blind to group"
+liam-hq/liam,a62b95e7f9f86ba9034f827aef38ad329142f73f,2592,agent,claude_code,https://github.com/liam-hq/liam/commit/a62b95e7f9f86ba9034f827aef38ad329142f73f,https://github.com/liam-hq/liam/pull/2592,"Merge pull request #3140 from liam-hq/claude/issue-3116-20250824-1308
+
+Fix: Fix import path from internal package structure to public API",Fix: Fix import path from internal package structure to public API,Fix import path from internal package structure to public API,bug|claude-create-pr|refactor,frontend/apps/app/components/SessionDetailPage/components/Chat/components/TimelineItem/components/QueryResultMessage/QueryResultMessage.stories.tsx|frontend/apps/app/components/SessionDetailPage/components/Chat/components/TimelineItem/components/QueryResultMessage/QueryResultMessage.tsx,configuration/build,S2,configuration/build,S2,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,fda8d0fc963684bed78f69569c1a890eec1ee5f5,36263,human,,https://github.com/nrwl/nx/commit/fda8d0fc963684bed78f69569c1a890eec1ee5f5,https://github.com/nrwl/nx/pull/36263,"fix(core): make tui cloud icon visible on light terminal themes (#36495)
+
+## Current Behavior
+
+The Nx Cloud icon in the TUI status bar (left of the task counts) is
+effectively invisible on a light-theme terminal.
+
+The icon was written as `U+2601` followed by **VS16** (`U+FE0F`), the
+*emoji* variation selector:
+
+```rust
+let mut icon_style = Style::default().fg(THEME.secondary_fg);
+...
+spans.push(Span::styled(""☁\u{fe0f} "", icon_style));
+```
+
+VS16 instructs the terminal to draw the glyph from its **color emoji
+font**, which ignores the SGR foreground color. So the
+`fg(THEME.secondary_fg)` on that span never took effect, and the
+terminal painted the Apple/Noto cloud instead — a near-white glyph with
+a pale gray outline. Fine on a dark background, invisible on white.
+
+The theme system was working correctly the whole time; the color just
+never reached the glyph.
+
+## Expected Behavior
+
+The icon renders in `THEME.secondary_fg` as originally intended —
+`Color::DarkGray` on the light theme, `Color::Gray` on the dark theme —
+so it stays legible in both.
+
+The fix swaps VS16 for **VS15** (`U+FE0E`, text presentation), so the
+terminal draws a monochrome glyph from the text font, which honors the
+foreground color:
+
+```rust
+spans.push(Span::styled(""☁\u{fe0e} "", icon_style));
+```
+
+The color itself is deliberately unchanged. Bumping the icon to
+`THEME.primary_fg` for extra weight was tried and rejected in favor of
+the icon matching the gray of the counts it prefixes, consistent with
+the existing ""deliberately quiet"" design note on `status_line()`.
+
+### Layout impact
+
+The icon narrows from two cells to one. No layout work was needed — the
+status bar derives its widths from `status_line.width()` and had no
+hardcoded icon widths, so this flowed through automatically. Only two
+width assertions and the affected snapshots changed. Total row width is
+unchanged; the freed cell becomes padding.
+
+The regenerated snapshots no longer carry the `Hidden by multi-width
+symbols: [(2, "" "")]` trailer ",fix(core): make tui cloud icon visible on light terminal themes,,polygraph,packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__cloud_enabled_alone_shows_the_icon.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__cloud_link_rides_on_the_counts.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__cloud_message_never_crowds_out_the_pane_essentials.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__cloud_message_shares_the_single_line.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__confirmed_filter_takes_the_middle_slot_over_the_cloud_message.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__narrow_width_with_cloud_wraps_to_two_lines.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__pane_status_message_takes_the_middle_slot_over_cloud.snap|packages/nx/src/native/tui/components/snapshots/nx__native__tui__components__status_bar__tests__two_line_layout_squeezed_into_one_row_drops_the_cloud_message.snap|packages/nx/src/native/tui/components/status_bar.rs,UI/UX,S4,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,7a70a600a413a5417609e8dd809c5898c49830b7,3342,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/7a70a600a413a5417609e8dd809c5898c49830b7,https://github.com/KeepSoftwareSimple/compass-calendar/pull/3342,"fix(web): ignore welcome faq double-clicks (#3749)
+
+Co-authored-by: Cursor Agent <cursoragent@cursor.com>
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>",fix(web): ignore welcome faq double-clicks,[agent] activation v1 WP-06: welcome FAQ double-click guard,agent-automerge|web|agent-ready|activation-v1,packages/web/src/components/WelcomeModal/WelcomeFaqList.tsx|packages/web/src/components/WelcomeModal/WelcomeModal.test.tsx|packages/web/src/components/WelcomeModal/useFaqDisclosure.ts,functional/logic,S2,UI/UX,S3,"LLM-assisted coding (Claude), blind to group"
+getsentry/toolkit,3dc7caee9251af2593fad2b727c7d0751038e4a2,733,agent,claude_code,https://github.com/getsentry/toolkit/commit/3dc7caee9251af2593fad2b727c7d0751038e4a2,https://github.com/getsentry/toolkit/pull/733,"fix(resource): Extract query params from AI conversation URLs (#998)
+
+- Parse `project`, `spanId`, `start`, and `end` query params from AI
+conversation URLs (e.g.
+`https://sentry.sentry.io/explore/conversations/slack%3A.../?project=4510944073809921&spanId=...&start=...&end=...`)
+- Thread the project ID through `get_sentry_resource` →
+`get_ai_conversation_details` so the Snuba query scopes to the correct
+project instead of scanning all projects (`-1`)
+- Decode URL-encoded conversation IDs (e.g. `slack%3A...` → `slack:...`)
+- Follows the existing pattern used by profile URLs for query param
+extraction
+
+---------
+
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+Co-authored-by: sentry-junior[bot] <264270552+sentry-junior[bot]@users.noreply.github.com>",fix(resource): Extract query params from AI conversation URLs,,,packages/mcp-core/src/internal/url-helpers.test.ts|packages/mcp-core/src/internal/url-helpers.ts|packages/mcp-core/src/tools/get-ai-conversation-details.ts|packages/mcp-core/src/tools/get-profile-details.ts|packages/mcp-core/src/tools/get-profile.ts|packages/mcp-core/src/tools/get-sentry-resource-resolve.test.ts|packages/mcp-core/src/tools/get-sentry-resource.ts,memory/resource,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+samanhappy/mcphub,9736999699be6eca4022e55c997a17c583c53b48,770,agent,codex,https://github.com/samanhappy/mcphub/commit/9736999699be6eca4022e55c997a17c583c53b48,https://github.com/samanhappy/mcphub/pull/770,"fix(routes): stop the shared /api rate limiter from counting public auth routes (#1152)
+
+Co-authored-by: charlie <charlie@cteam.com.tw>",fix(routes): stop the shared /api rate limiter from counting public auth routes,,,src/routes/index.ts|tests/routes/index.test.ts,configuration/build,S2,configuration/build,S2,"LLM-assisted coding (Claude), blind to group"
+translate/translate,922b453e649624941f929098262a229a4777b5c8,5948,agent,copilot,https://github.com/translate/translate/commit/922b453e649624941f929098262a229a4777b5c8,https://github.com/translate/translate/pull/5948,chore: fix callback type annotation,chore: fix callback type annotation,,,pyproject.toml|translate/storage/base.py|translate/storage/placeables/base.py|translate/storage/placeables/general.py|translate/storage/placeables/parse.py|translate/storage/placeables/strelem.py|translate/storage/placeables/terminology.py|translate/tools/podebug.py,functional/logic,S2,API misuse / type error,S4,"LLM-assisted coding (Claude), blind to group"
+giselles-ai/giselle,04b46219e6e866914ea488b814d90c76920f7719,868,human,,https://github.com/giselles-ai/giselle/commit/04b46219e6e866914ea488b814d90c76920f7719,https://github.com/giselles-ai/giselle/pull/868,"Merge pull request #941 from giselles-ai/fix/remove-duplicate-variable-handling
+
+fix: remove duplicate variable handling in resolveGitHubActionInputs",fix: remove duplicate variable handling in resolveGitHubActionInputs,,,packages/giselle-engine/src/core/operations/execute-action.ts,API misuse / type error,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+papermark/papermark,01e485498a48a2e8e52dde8f3ddbaffab0b78a52,2014,agent,cursor,https://github.com/papermark/papermark/commit/01e485498a48a2e8e52dde8f3ddbaffab0b78a52,https://github.com/papermark/papermark/pull/2014,"Merge pull request #2024 from mfts/fix/link-layout
+
+feat: update link table to make it fit better on all screens",feat: update link table to make it fit better on all screens,,,components/links/links-table.tsx,UI/UX,S2,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,ac1a1f57351b8fa5ba0dbef30ee07196230bc402,1906,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/ac1a1f57351b8fa5ba0dbef30ee07196230bc402,https://github.com/KeepSoftwareSimple/compass-calendar/pull/1906,"fix(web): pin the header's nav arrows to a fixed position (#2223)
+
+The prev/next arrows used to sit after the variable-width date title, so
+they shifted horizontally with every date change and made repeat clicking
+unreliable. Moves them before the title so nothing precedes them, and
+replaces the header's today button (conditionally hidden, and itself a
+source of layout shift) with a ""This Week""/""Today (date)"" row in the
+existing Day/Week dropdown, discoverable via the same ""t"" shortcut.
+
+Co-authored-by: Claude Sonnet 5 <noreply@anthropic.com>",fix(web): pin the header's nav arrows to a fixed position,,,packages/web/src/components/CalendarHeader/CalendarHeader.tsx|packages/web/src/components/SelectView/SelectView.test.tsx|packages/web/src/components/SelectView/SelectView.tsx|packages/web/src/views/Day/components/Header/Header.tsx|packages/web/src/views/Week/components/Header/Header.tsx|packages/web/src/views/Week/components/TodayButton/TodayButton.tsx,UI/UX,S2,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,5fbdca965a27199eb1535acdd8a40700c7742280,35834,human,,https://github.com/nrwl/nx/commit/5fbdca965a27199eb1535acdd8a40700c7742280,https://github.com/nrwl/nx/pull/35834,"fix(core): prefer module.registerHooks to avoid DEP0205 deprecation warning (#36081)
+
+## Current Behavior
+
+To support TypeScript NodeNext-style relative imports under Node's
+native type
+stripping, Nx registers a small ESM resolution hook that rewrites
+`.js`/`.mjs`/`.cjs` specifiers to their `.ts`/`.mts`/`.cts` sources. It
+did this
+with `module.register()`.
+
+`module.register()` is runtime-deprecated on Node 25.9+ / 26+ (DEP0205),
+so
+loading a `.ts` config emitted a warning. For example, building a
+project with a
+TypeScript webpack config:
+
+```
+> webpack-cli build
+
+(node:839660) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+```
+
+The build still succeeded; the warning was just noise.
+
+## Expected Behavior
+
+Nx now prefers `module.registerHooks()` (added in Node 22.15.0 /
+23.5.0), which
+runs the resolve hook synchronously in-thread and is not deprecated. No
+more
+`DEP0205` warning on Node 22.15+ / 24 / 26.
+
+It falls back to `module.register()` only on older supported runtimes
+that lack
+`registerHooks` — Node `22.12.0`–`22.14.x` (within the current
+`^22.12.0`
+support floor, and CI-tested at `22.13.0`). On those versions
+`module.register()`
+is not yet deprecated, so the fallback stays silent.
+
+Implementation notes:
+
+- Added `nodeNextEsmResolveHook`, a synchronous in-thread twin of the
+existing
+  inlined `data:`-module resolver (`NODENEXT_ESM_RESOLVER_SOURCE`). With
+`registerHooks`, `nextResolve` throws synchronously rather than
+rejecting a
+  promise, so the hook uses plain try/catch instead of `await`.
+- The existing `isTsTranspilerPreloaded()` skip is kept for both paths
+so
+  resolver coverage doesn't vary by Node version.
+- The inlined `data:` source is retained for the fallback and marked as
+such.
+- Added unit tests mirroring all existing resolver cases against the new
+  synchronous hook.
+
+The third-party ESM loader registration in `forceReg",fix(core): prefer module.registerHooks to avoid DEP0205 deprecation warning,,,packages/nx/src/plugins/js/utils/register.spec.ts|packages/nx/src/plugins/js/utils/register.ts,concurrency,S3,API misuse / type error,S4,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,7990930cd097d45f02afee9ad6f28e435fed4204,31288,human,,https://github.com/nrwl/nx/commit/7990930cd097d45f02afee9ad6f28e435fed4204,https://github.com/nrwl/nx/pull/31288,"docs(misc): set up redirect rules for recipes and fix broken nx-api redirects (#31426)
+
+The Algolia sitemap notified on some 404s, so this PR addresses those
+that were either not handled or handled improperly.
+
+Two fixes:
+- Add missing redirects for `/recipes` that have changed
+- Update `/nx-api` redirects to account for sub-paths like
+`/tecnologies/react/next`
+
+The crawler results for 404 is at:
+https://dashboard.algolia.com/apps/PCTGM1JTQL/crawler/crawler/867fee54-cdee-47cc-893d-297cb8edb0ff/monitoring/list?status=SKIPPED&reason=http_not_found&readable=HTTP%20Not%20Found%20%28404%29
+
+---
+
+Finding the redirects and validating them on canary.nx.dev were both
+done with AI assistance. The verification script is attached here:
+https://linear.app/nxdev/issue/NXC-2628/create-a-test-for-verifying-the-redirect-rules",docs(misc): set up redirect rules for recipes and fix broken nx-api redirects,,,nx-dev/nx-dev/redirect-rules.js,edge case / validation,S2,configuration/build,S3,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,40404731dc45b5d3cc6c3b2d2ca0e6637a86b0aa,2302,human,,https://github.com/firecrawl/firecrawl/commit/40404731dc45b5d3cc6c3b2d2ca0e6637a86b0aa,https://github.com/firecrawl/firecrawl/pull/2302,fix(nuq): fix group types and prefetch query,,,,apps/api/src/controllers/v1/crawl.ts|apps/api/src/services/worker/nuq.ts,functional/logic,S2,API misuse / type error,S2,"LLM-assisted coding (Claude), blind to group"
+getsentry/toolkit,9a369f67ce911b7255976c4b2a2d47ac4c51afd3,852,human,,https://github.com/getsentry/toolkit/commit/9a369f67ce911b7255976c4b2a2d47ac4c51afd3,https://github.com/getsentry/toolkit/pull/852,"fix(cloudflare): embed llms.txt homepage in SPA shell (#1241)
+
+The SPA shell at `mcp.sentry.dev` previously returned an empty `#root`,
+so no-JS browsers and HTML scrapers (WebFetch, curl, etc.) saw only the
+page title.
+
+## What changed
+- Extracted the shared content-only homepage body into
+`packages/mcp-cloudflare/src/homepage-content.ts`
+- `/llms.txt` and `Accept: text/markdown` on `/` both use that source
+- Vite injects the same body into `#root` at build time as a static HTML
+fallback
+- JS clients hide `#static-home` before paint, then React replaces
+`#root` as before
+
+## Why this shape
+A pure `<noscript>` block is easy for scrapers to drop. Putting the
+content in the document body (and hiding it when JS runs) keeps no-JS
+rendering and still gives HTML extractors real text.
+
+## Verification
+- `pnpm --filter @sentry/mcp-cloudflare exec vitest run
+src/homepage-content.test.ts src/server/app.test.ts
+src/server/routes/__tests__/static.test.ts`
+- Inspected `dist/client/index.html` for the injected homepage body
+
+<!-- junior-request-attribution:start -->
+Requested by **David Cramer**.
+<!-- junior-request-attribution:end -->
+
+<!-- junior-session-footer:start -->
+<!-- junior-conversation-id:slack%3AC08J1NSPU6S%3A1786505109.278919 -->
+
+--
+
+[View Junior
+Session](https://junior-prod.sentry.dev/conversations/slack%3AC08J1NSPU6S%3A1786505109.278919)
+[[Sentry]](https://sentry.sentry.io/explore/conversations/slack%3AC08J1NSPU6S%3A1786505109.278919/?project=4510944073809921)
+
+<!-- junior-session-footer:end -->
+
+Co-authored-by: sentry-junior[bot] <264270552+sentry-junior[bot]@users.noreply.github.com>
+Co-authored-by: David Cramer <david@sentry.io>",fix(cloudflare): embed llms.txt homepage in SPA shell,,,packages/mcp-cloudflare/index.html|packages/mcp-cloudflare/src/homepage-content.test.ts|packages/mcp-cloudflare/src/homepage-content.ts|packages/mcp-cloudflare/src/server/app.ts|packages/mcp-cloudflare/vite.config.ts,configuration/build,S2,UI/UX,S3,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,36e83fa5feb1d7f3be2acfe1d2b340cda838b62f,1123,agent,copilot,https://github.com/KeepSoftwareSimple/compass-calendar/commit/36e83fa5feb1d7f3be2acfe1d2b340cda838b62f,https://github.com/KeepSoftwareSimple/compass-calendar/pull/1123,:bug: fix(user-delete): run user data deletion as an atomic operation (#1275),:bug: fix(user-delete): run user data deletion as an atomic operation,Clean up stale user watch data after Google Calendar access is revoked,backend,packages/backend/src/calendar/services/calendar.service.ts|packages/backend/src/event/services/event.service.ts|packages/backend/src/priority/services/priority.service.ts|packages/backend/src/sync/services/sync.service.ts|packages/backend/src/user/services/user.service.test.ts|packages/backend/src/user/services/user.service.ts,memory/resource,S2,concurrency,S2,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,a8344daced63fe4880354dc958f8c344f08e8e28,1633,agent,codex,https://github.com/KeepSoftwareSimple/compass-calendar/commit/a8344daced63fe4880354dc958f8c344f08e8e28,https://github.com/KeepSoftwareSimple/compass-calendar/pull/1633,"fix(sync): preserve iCalUID across sparse provider upserts (#2596)
+
+* fix(sync): preserve iCalUID across sparse provider upserts
+
+Stop live pulls from wiping a backfilled correlation key by merging
+providerMetadata atomically on upsert, and store iCalUID at Compass
+create time when Google returns it so new events are not born null.
+
+* style: fix biome import and format issues from main
+
+Unblock CI lint on the preserve-iCalUID branch by applying the
+organizeImports/format fixes left behind by the otel logging land.",fix(sync): preserve iCalUID across sparse provider upserts,,,packages/backend/src/common/middleware/http.logger.middleware.ts|packages/core/src/logger/otel-logs.ts|packages/core/src/logger/otel.transport.ts|packages/core/src/logger/posthog-exception.transport.ts|packages/sync/src/app.ts|packages/sync/src/domain/provider-command.service.db.test.ts|packages/sync/src/domain/provider-command.service.ts|packages/sync/src/domain/provider-metadata.test.ts|packages/sync/src/domain/provider-metadata.ts|packages/sync/src/domain/provider-page-applier.db.test.ts|packages/sync/src/domain/provider-page-applier.ts|packages/sync/src/providers/google/google-event-writer.adapter.test.ts|packages/sync/src/providers/google/google-event-writer.adapter.ts|packages/sync/src/providers/provider-event-writer.port.ts|packages/sync/src/storage/repositories/event.repository.db.test.ts|packages/sync/src/storage/repositories/event.repository.ts,concurrency,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+nrwl/nx,27b1f82ef45d5456ff77e01bb4a31889bb94bc82,36493,human,,https://github.com/nrwl/nx/commit/27b1f82ef45d5456ff77e01bb4a31889bb94bc82,https://github.com/nrwl/nx/pull/36493,"fix(core): skip Nx Console and AI agents checks in CI and speed up e2e browser and port helpers (#37119)
+
+> Stacked on #35964 (`e2e-shared-base-workspace`). Merge that first;
+this PR then retargets to `master`.
+
+This PR has 4 commits, each reviewable on its own:
+
+1. `fix(core)`: skip the Nx Console and AI agents checks when their
+result can't be shown
+2. `chore(repo)`: split `runE2ETests` into `shouldRunCypressTests` and
+`shouldRunPlaywrightTests`
+3. `chore(repo)`: stop waiting a fixed 5s for e2e ports to close
+4. `chore(repo)`: log how long `killPort` takes to close a port
+
+## Current Behavior
+
+**Nx Console / AI agents checks**
+
+Every new daemon primes the Nx Console and AI agents status caches in
+the background. Both install `nx@latest` into a temp dir (~2s of
+package-manager work).
+
+- The CLI also asks the daemon for the Nx Console status on every
+command, even without a TTY, where the prompt can never show.
+- The daemon restarts on every lockfile change (`LOCK_FILES_CHANGED`),
+so any flow that installs packages (e.g. generators that add
+dependencies) pays for another `nx@latest` install running next to the
+next command.
+- The ""Your AI agent configuration is outdated"" hint prints in CI too.
+
+**e2e helpers**
+
+- `runE2ETests()` without an argument prepares **both** Cypress and
+Playwright. 60 calls used that form, but none needs both browsers. The
+module federation v2 suites (vite/rsbuild/rspack) only `serve` and need
+neither, yet paid ~30s for the first `cypress verify` on a fresh
+machine.
+- `killPort` always sleeps 5s after killing a port before checking it.
+- None of these steps log how long they take, so slow e2e runs can't be
+broken down from CI logs.
+
+## Expected Behavior
+
+**Nx Console / AI agents checks**
+
+- CLI: only asks for the Nx Console status when there is a TTY and it is
+not CI.
+- Daemon: skips priming the Nx Console and AI agents caches in CI (it
+inherits `CI` from the client that spawned it).
+- Task runner: skips the ""AI agent configuration is outdat",fix(core): skip Nx Console and AI agents checks in CI and speed up e2e browser and port helpers,,polygraph,e2e/angular/src/cypress-component-tests-app.test.ts|e2e/angular/src/cypress-component-tests-buildable.test.ts|e2e/angular/src/cypress-component-tests-implicit-dep.test.ts|e2e/angular/src/cypress-component-tests-lib.test.ts|e2e/angular/src/cypress-component-tests-zone-projects.test.ts|e2e/angular/src/module-federation-lib.test.ts|e2e/angular/src/module-federation-ssr.test.ts|e2e/angular/src/module-federation.rspack.test.ts|e2e/angular/src/projects-build-and-test.test.ts|e2e/cypress/src/cypress-legacy.test.ts|e2e/cypress/src/cypress.test.ts|e2e/docker/src/docker.test.ts|e2e/expo/src/expo-legacy.test.ts|e2e/expo/src/expo.test.ts|e2e/module-federation/src/rsbuild.test.ts|e2e/module-federation/src/rspack.test.ts|e2e/module-federation/src/vite.test.ts|e2e/next/src/next-appdir.test.ts|e2e/next/src/next-component-tests.test.ts|e2e/next/src/next-e2e-and-snapshots.test.ts|e2e/next/src/next-playwright.test.ts|e2e/next/src/utils.ts|e2e/nx/src/workspace-legacy.test.ts|e2e/nx/src/workspace.test.ts|e2e/react-native/src/react-native-legacy.test.ts|e2e/react-native/src/react-native.test.ts|e2e/react/src/cypress-component-tests.test.ts|e2e/react/src/module-federation/core-rspack-basic-host-remote-generation.test.ts|e2e/react/src/module-federation/core-rspack-basic-playwright.test.ts|e2e/react/src/module-federation/core-webpack-basic-host-remote-generation.test.ts,performance,S2,performance,S3,"LLM-assisted coding (Claude), blind to group"
+gofiber/fiber,069e97ee85e6836f7e34ff9e3a73628cc3e74dc1,4570,agent,claude_code,https://github.com/gofiber/fiber/commit/069e97ee85e6836f7e34ff9e3a73628cc3e74dc1,https://github.com/gofiber/fiber/pull/4570,"Merge pull request #4630 from evgenyponomarev/codex/unify-cookie-samesite
+
+🐛 bug: unify cookie SameSite handling",🐛 bug: unify cookie SameSite handling,,☢️ Bug|v3,constants.go|docs/middleware/session.md|docs/whats_new.md|internal/cookie/samesite.go|internal/cookie/samesite_test.go|middleware/session/config.go|middleware/session/config_test.go|middleware/session/session.go|middleware/session/session_test.go|res.go,configuration/build,S2,security,S2,"LLM-assisted coding (Claude), blind to group"
+giselles-ai/giselle,9ed65ccceb30c6dfc101b64d57b9f4615edc8b80,1386,human,,https://github.com/giselles-ai/giselle/commit/9ed65ccceb30c6dfc101b64d57b9f4615edc8b80,https://github.com/giselles-ai/giselle/pull/1386,"Merge pull request #2052 from giselles-ai/fix-default-edge-flag-true
+
+fix(flags): default undefined edge flag to true instead of false",fix(flags): default undefined edge flag to true instead of false,,Review effort 1/5,apps/studio.giselles.ai/flags.ts,configuration/build,S2,configuration/build,S2,"LLM-assisted coding (Claude), blind to group"
+papermark/papermark,53701a02ca743cd72d57e556dd2346f6471635ce,2010,agent,cursor,https://github.com/papermark/papermark/commit/53701a02ca743cd72d57e556dd2346f6471635ce,https://github.com/papermark/papermark/pull/2010,"Merge pull request #2141 from mfts/fix/landing
+
+feat: verify page to match login",feat: verify page to match login,,,app/(auth)/auth/email/[[...params]]/page-client.tsx,UI/UX,S1,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+microsoft/vscode-pull-request-github,c0d60208d14250de19993d87be3259d7c3538089,8922,human,,https://github.com/microsoft/vscode-pull-request-github/commit/c0d60208d14250de19993d87be3259d7c3538089,https://github.com/microsoft/vscode-pull-request-github/pull/8922,"Open PR links from chat without a workspace (#8933)
+
+* Initial plan
+
+* Open PR links without a workspace
+
+Co-authored-by: alexr00 <38270282+alexr00@users.noreply.github.com>
+
+* Rename
+
+* Fix merge loss
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: alexr00 <38270282+alexr00@users.noreply.github.com>",Open PR links from chat without a workspace,,,src/extension.ts|src/github/externalUriOpener.ts|src/github/folderRepositoryManagerResolver.ts|src/github/overviewRestorer.ts|src/test/github/externalUriOpener.test.ts|src/test/uriHandler.test.ts|src/uriHandler.ts,edge case / validation,S2,edge case / validation,S3,"LLM-assisted coding (Claude), blind to group"
+the-open-agent/openagent,dede33a1dde05e163a663354482b635464af09fa,1370,human,,https://github.com/the-open-agent/openagent/commit/dede33a1dde05e163a663354482b635464af09fa,https://github.com/the-open-agent/openagent/pull/1370,fix: adjust linear-gradient colors of app icon (#1396),fix: adjust linear-gradient colors of app icon,,,web/src/component/AppRouteManager.js,UI/UX,S4,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+samanhappy/mcphub,063b081297e41a52974452b2319e576c168ccdf5,325,human,,https://github.com/samanhappy/mcphub/commit/063b081297e41a52974452b2319e576c168ccdf5,https://github.com/samanhappy/mcphub/pull/325,"Add PostgreSQL-backed data storage support (#444)
+
+Co-authored-by: samanhappy <samanhappy@gmail.com>",Add PostgreSQL-backed data storage support,我想把它部署在容器运行平台，但是我没有办法把/app/mcp_settings.json映射出来,bug,.env.example|README.fr.md|README.md|README.zh.md|docker-compose.db.yml|docs/configuration/database-configuration.mdx|docs/docs.json|docs/zh/configuration/database-configuration.mdx|frontend/src/contexts/ServerContext.tsx|mcp_settings.json|src/config/DaoConfigService.ts|src/controllers/authController.ts|src/controllers/groupController.ts|src/controllers/openApiController.ts|src/controllers/serverController.ts|src/controllers/userController.ts|src/dao/DaoFactory.ts|src/dao/DatabaseDaoFactory.ts|src/dao/GroupDaoDbImpl.ts|src/dao/ServerDaoDbImpl.ts|src/dao/SystemConfigDaoDbImpl.ts|src/dao/UserConfigDaoDbImpl.ts|src/dao/UserDaoDbImpl.ts|src/dao/index.ts|src/db/entities/Group.ts|src/db/entities/Server.ts|src/db/entities/SystemConfig.ts|src/db/entities/User.ts|src/db/entities/UserConfig.ts|src/db/entities/index.ts,API misuse / type error,S2,configuration/build,S2,"LLM-assisted coding (Claude), blind to group"
+papermark/papermark,eea6b9d5b6d2df3e0b103efaf2f0f4f5977c06ab,2077,agent,cursor,https://github.com/papermark/papermark/commit/eea6b9d5b6d2df3e0b103efaf2f0f4f5977c06ab,https://github.com/papermark/papermark/pull/2077,"feat(branding): fixed-height preview window with sticky save actions
+
+Source: a06cc70e7e30aa813422117e2cca81eca91d075a",,,,components/layouts/breadcrumb.tsx|pages/branding.tsx|pages/datarooms/[id]/branding/index.tsx,functional/logic,S2,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+liam-hq/liam,44d2799f0b3368ab12dec41cb047dbb995e8a467,2817,agent,claude_code,https://github.com/liam-hq/liam/commit/44d2799f0b3368ab12dec41cb047dbb995e8a467,https://github.com/liam-hq/liam/pull/2817,"Merge pull request #2876 from liam-hq/fix/extract-artifact-constants
+
+🔧 Extract hardcoded strings to shared constants in Artifact component",🔧 Extract hardcoded strings to shared constants in Artifact component,,,frontend/apps/app/components/SessionDetailPage/components/Output/components/Artifact/Artifact.stories.tsx|frontend/apps/app/components/SessionDetailPage/components/Output/components/Artifact/Artifact.tsx|frontend/apps/app/components/SessionDetailPage/components/Output/components/Artifact/utils.ts|frontend/apps/app/components/SessionDetailPage/components/Output/components/Artifact/utils/formatArtifactToMarkdown.ts,functional/logic,S2,functional/logic,S4,"LLM-assisted coding (Claude), blind to group"
+BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot,38613722b36b38de15027532644672be1d374b8a,240,human,,https://github.com/BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot/commit/38613722b36b38de15027532644672be1d374b8a,https://github.com/BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot/pull/240,"Merge pull request #2274 from SayonaraQ/fix/tickets-timezone
+
+Fix ticket timestamps: render in local timezone",Fix ticket timestamps: render in local timezone,,,app/handlers/tickets.py,UI/UX,S2,UI/UX,S3,"LLM-assisted coding (Claude), blind to group"
+pyth-network/pyth-crosschain,25b7353d0527ff99f5fb1e5b5862a2dd530c1cf2,3365,human,,https://github.com/pyth-network/pyth-crosschain/commit/25b7353d0527ff99f5fb1e5b5862a2dd530c1cf2,https://github.com/pyth-network/pyth-crosschain/pull/3365,"fix(dev-hub): address remaining P2 review findings
+
+- Pin all GitHub Action third-party refs to full commit SHAs
+- Move ${{ }} expressions to env: vars to prevent shell injection
+- Create shared LLM_FILES config (single source of truth for manifest,
+  sitemap, and token counter)
+- Re-run token counter after Action content updates
+- Return 410 Gone from deprecated /llms-full.txt endpoint
+- Add sitemap reference to robots.txt
+- Standardize all routes to module-level const CONTENT
+- Fix SKILL.md sed pattern in Action after CONTENT rename
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",,,,.github/workflows/update-llms-txt.yml|apps/developer-hub/scripts/count-llm-tokens.ts|apps/developer-hub/src/app/llms-full.txt/route.ts|apps/developer-hub/src/app/llms-manifest.json/route.ts|apps/developer-hub/src/app/robots.ts|apps/developer-hub/src/app/sitemap.ts|apps/developer-hub/src/data/llm-files.ts|apps/developer-hub/src/data/llm-token-counts.json,security,S2,security,S2,"LLM-assisted coding (Claude), blind to group"
+firecrawl/firecrawl,1fe4fe75fb80477940b772bb9c86c53119f7d95e,3606,human,,https://github.com/firecrawl/firecrawl/commit/1fe4fe75fb80477940b772bb9c86c53119f7d95e,https://github.com/firecrawl/firecrawl/pull/3606,fix(api/gcs-jobs): use less calls to GCS upon write,,,,apps/api/src/lib/gcs-jobs.ts,functional/logic,S2,performance,S3,"LLM-assisted coding (Claude), blind to group"
+PriorLabs/TabPFN,9cc8a0b9f436188a5bcae327102853b91ca90ec8,767,human,,https://github.com/PriorLabs/TabPFN/commit/9cc8a0b9f436188a5bcae327102853b91ca90ec8,https://github.com/PriorLabs/TabPFN/pull/767,Fix crash for user-specified categoricals that are all-Nan during fit (#1002),Fix crash for user-specified categoricals that are all-Nan during fit,,,changelog/1002.fixed.md|src/tabpfn/preprocessing/modality_detection.py|tests/test_preprocessing/test_data_cleaning.py,edge case / validation,S1,edge case / validation,S1,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,9b2427a26c869aed674fa07cecf0d1ffc13b5f9a,2017,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/9b2427a26c869aed674fa07cecf0d1ffc13b5f9a,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2017,"fix(web): render recurring-event edits and deletes optimistically (#2412)
+
+Two recurring-event bugs, plus a scope addition surfaced while fixing them:
+
+- Single->recurring conversions vanished from the grid until a slow provider-sync round trip (backend replaceThis never materialized instances; client had no way to expand a series on its own).
+- ""Delete this and following"" left ghost instances in inactive query cache entries until a hard refresh (settle-time invalidation only refetched active queries).
+- Scope addition: anonymous/local mode never rendered recurring events at all; fixing case 1 required building expansion anyway, so local mode now supports recurrence end-to-end.
+
+Includes a dedicated /simplify pass and two independent-review passes (one on the initial implementation, one re-reviewing the fix commit) with all confirmed findings fixed and re-verified. Full validation: type-check, backend (832 tests), web (1370 tests, 5 pre-existing unrelated DayCalendarGrid failures reproduced on a clean main checkout), lint, and manual browser verification of both bug repros.",fix(web): render recurring-event edits and deletes optimistically,,,packages/backend/src/event/classes/compass.event.generator.test.ts|packages/backend/src/event/classes/compass.event.generator.ts|packages/backend/src/event/services/event.service.db.test.ts|packages/backend/src/event/services/recur/util/recur.util.test.ts|packages/backend/src/event/services/recur/util/recur.util.ts|packages/web/src/common/utils/sync/local-event-sync.util.test.ts|packages/web/src/common/utils/sync/local-event-sync.util.ts|packages/web/src/events/mutations/useEventMutations.test.tsx|packages/web/src/events/mutations/useEventMutations.ts|packages/web/src/events/queries/event.query.local.ts|packages/web/src/events/recurrence/expandLocalEventRecords.ts|packages/web/src/events/recurrence/projectRecurringEdit.test.ts|packages/web/src/events/recurrence/projectRecurringEdit.ts|packages/web/src/events/repositories/local.event.repository.test.ts|packages/web/src/events/repositories/local.event.repository.ts|packages/web/src/events/types/local-event.record.ts|packages/web/src/views/Forms/EventForm/DateControlsSection/RecurrenceSection/RecurrenceSection.test.tsx|packages/web/src/views/Forms/EventForm/DateControlsSection/RecurrenceSection/RecurrenceSection.tsx|packages/web/src/views/Forms/EventForm/DateControlsSection/RecurrenceSection/RecurrenceSectionView.tsx|packages/web/src/views/Forms/EventForm/DateControlsSection/RecurrenceSection/createRecurrenceSection.tsx,performance,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,c970bf41e8135730a6fd942713930261412e89f2,3581,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/c970bf41e8135730a6fd942713930261412e89f2,https://github.com/KeepSoftwareSimple/compass-calendar/pull/3581,"fix(web): call compass a keyboard calendar on mobile (#3898)
+
+Lead the phone intro with ""keyboard calendar"" and ""built for the
+keyboard"" so the pitch matches the product, not desktop-first wording.
+
+Co-authored-by: Cursor Agent <cursoragent@cursor.com>
+Co-authored-by: Tyler Dane <tyler-dane@users.noreply.github.com>",fix(web): call compass a keyboard calendar on mobile,,agent-automerge,packages/web/src/components/MobileGate/MobileGate.test.tsx|packages/web/src/components/MobileGate/MobileGate.tsx,functional/logic,S4,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,ec007bfe84ce405660e16be8c5a1746b4bd75871,2751,agent,cursor,https://github.com/KeepSoftwareSimple/compass-calendar/commit/ec007bfe84ce405660e16be8c5a1746b4bd75871,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2751,"fix(web): keep series base rows cached so edit-all rebases onto the series (#3586)
+
+A scope-""all"" edit made from an occurrence rebases the occurrence's dates
+onto the cached series base before submitting. Sync appends that base row
+to every range list, but fetchDayEvents filtered list rows by the visible
+window, and a base whose first occurrence predates the window never
+survived. With no base in cache the rebase silently sent the occurrence's
+absolute dates as the series start: sync moved the master to them and
+shifted every instance by the same distance at the provider, which hid a
+yearly birthday series entirely.
+
+Keep series base rows in the normalized cache (the grid already skips
+them), and refuse a remote scope-""all"" edit with an error toast when the
+base is still missing, before any mutation is queued so the narrow write
+is not coalesced away.
+
+Fixes #3584
+
+Co-authored-by: Claude Fable 5.1 <noreply@anthropic.com>",fix(web): keep series base rows cached so edit-all rebases onto the series,Edit-all from an occurrence moves the whole series to that occurrence's date,agent-automerge,packages/web/src/events/mutations/useEventMutations.test.tsx|packages/web/src/events/mutations/useEventMutations.ts|packages/web/src/events/queries/day.event.query.test.ts|packages/web/src/events/queries/day.event.query.ts,edge case / validation,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+liam-hq/liam,fa58ff859488baad7911f73f5ff0634763427071,2588,human,,https://github.com/liam-hq/liam/commit/fa58ff859488baad7911f73f5ff0634763427071,https://github.com/liam-hq/liam/pull/2588,"Merge pull request #2758 from liam-hq/refactor/diabled-review-comment
+
+🔥 Remove quick fix functionality and review comment UI toggle",🔥 Remove quick fix functionality and review comment UI toggle,,,frontend/apps/app/components/SessionDetailPage/SessionDetailPageClient.tsx|frontend/apps/app/components/SessionDetailPage/components/Output/Output.tsx|frontend/apps/app/components/SessionDetailPage/components/Output/components/SchemaUpdates/SchemaUpdates.module.css|frontend/apps/app/components/SessionDetailPage/components/Output/components/SchemaUpdates/SchemaUpdates.tsx,API misuse / type error,S2,functional/logic,S3,"LLM-assisted coding (Claude), blind to group"
+getsentry/toolkit,5cefae0e9db0d65a4778368eba85b44478358e7f,733,agent,claude_code,https://github.com/getsentry/toolkit/commit/5cefae0e9db0d65a4778368eba85b44478358e7f,https://github.com/getsentry/toolkit/pull/733,"fix(profile): split V1 and V2 profile sample schemas (#909)
+
+## Summary
+
+Fixes the ZodError surfaced in
+[MCP-SERVER-FRN](https://sentry.sentry.io/issues/7420869276/) when
+parsing Sentry's transaction profile responses:
+
+```
+Failed to validate keys: profile.samples.<array>.thread_id,
+profile.samples.<array>.timestamp, transaction.active_thread_id
+```
+
+Sentry's profiling service (vroom) emits two distinct sample shapes, but
+the previous `ProfileSampleSchema` only accepted the V2 one:
+
+| | V1 transaction profile | V2 continuous profile chunk |
+| --- | --- | --- |
+| `Sample.thread_id` | `uint64` (number) | `string` |
+| time field | `elapsed_since_start_ns` (uint64 ns) | `timestamp`
+(seconds, float) |
+| `Transaction.active_thread_id` | `uint64` (number) | n/a |
+
+Rather than make one permissive schema accept both, this PR splits them
+into discriminated schemas that each describe exactly one wire format —
+an unexpected V1 payload can't silently match V2 and vice versa.
+
+### Changes
+
+- `schema.ts`
+- New `ProfileChunkSampleSchema` (V2): strict `thread_id: string`,
+required `timestamp: number`. Used by `ProfileChunkSchema`.
+- New `TransactionProfileSampleSchema` (V1): `thread_id: string | number
+→ string` via `.transform(String)`, **required**
+`elapsed_since_start_ns: number`. No `timestamp` field — vroom's V1 wire
+format never has one. Used by `TransactionProfileSchema`.
+- `TransactionProfileSchema.profile` no longer reuses
+`ProfileChunkSchema.shape.profile`; it gets its own `profile` object
+wired to `TransactionProfileSampleSchema`.
+- `TransactionProfileSchema.transaction.active_thread_id` accepts
+`string | number` and normalizes to `string`.
+  - Factored shared `ProfileThreadMetadataSchema`.
+- `types.ts` – removed `ProfileSample`, added `ProfileChunkSample` and
+`TransactionProfileSample` (derived via `z.infer`).
+- `formatter.ts`
+- `ProfileSampleData` is now a narrow structural type (`{ stack_id;
+thread_id }`) so both V1 and V2 samples flow through the shared
+sample/frames ",fix(profile): split V1 and V2 profile sample schemas,,,packages/mcp-core/src/api-client/schema.test.ts|packages/mcp-core/src/api-client/schema.ts|packages/mcp-core/src/api-client/types.ts|packages/mcp-core/src/tools/get-profile-details.test.ts|packages/mcp-core/src/tools/get-sentry-resource.test.ts|packages/mcp-core/src/tools/profile/formatter.test.ts|packages/mcp-core/src/tools/profile/formatter.ts|packages/mcp-server-mocks/src/fixtures/transaction-profile-v1.json|packages/mcp-server-mocks/src/index.ts|packages/mcp-server-mocks/src/payloads.ts,concurrency,S2,API misuse / type error,S2,"LLM-assisted coding (Claude), blind to group"
+KeepSoftwareSimple/compass-calendar,4cfefd289c174a76fb1324e7b7f48952f95564fa,2616,agent,claude_code,https://github.com/KeepSoftwareSimple/compass-calendar/commit/4cfefd289c174a76fb1324e7b7f48952f95564fa,https://github.com/KeepSoftwareSimple/compass-calendar/pull/2616,"fix(web): ask about the series after a nudge burst, not per keystroke (#3880)
+
+Nudging a recurring occurrence with Shift+Arrow raised ""Apply to series?""
+on the first press, mid-burst, and each later press superseded that ask -
+recording the instance as declined and leaving a toast bound to a stale
+pre-image, so promoting it shifted siblings by the wrong delta.
+
+A replace can now begin its ask deferred. Deferred asks start `pending`
+(no toast), and a further replace on the same occurrence merges into the
+live ask: the pre-burst `original` is kept so a promotion projects the
+full delta, the newest `input` wins, and no decline is recorded. Releasing
+Shift - or losing window focus, so a dropped keyup cannot strand the ask -
+settles it to `ready` and shows one toast for the final position.
+
+Only the three keyboard nudge call sites pass the flag; the form, drag,
+and undo paths keep asking immediately.
+
+
+Claude-Session: https://claude.ai/code/session_01VSXc7G4mKiAndqQnABTR2f
+
+Co-authored-by: Claude <noreply@anthropic.com>","fix(web): ask about the series after a nudge burst, not per keystroke",,agent-automerge,docs/acceptance/recurring-events.md|docs/acceptance/shortcuts.md|packages/web/src/events/mutations/useEventMutations.test.tsx|packages/web/src/events/mutations/useEventMutations.ts|packages/web/src/events/mutations/useUpdateEvent.ts|packages/web/src/events/recurrence/RecurrenceScopeOpportunityHost.test.tsx|packages/web/src/events/recurrence/RecurrenceScopeOpportunityHost.tsx|packages/web/src/events/recurrence/recurrence-scope-opportunity.store.test.ts|packages/web/src/events/recurrence/recurrence-scope-opportunity.store.ts|packages/web/src/grid/shortcuts/useGridEventEditShortcuts.ts|packages/web/src/shortcuts/recurrence/useRecurrenceScopeKeys.ts|packages/web/src/views/Week/hooks/shortcuts/useWeekShortcutOwner.test.tsx,UI/UX,S2,UI/UX,S3,"LLM-assisted coding (Claude), blind to group"
+papermark/papermark,fd7d01771a5cc9c8fac1163ea4764d757e679ac0,1988,agent,cursor,https://github.com/papermark/papermark/commit/fd7d01771a5cc9c8fac1163ea4764d757e679ac0,https://github.com/papermark/papermark/pull/1988,"Merge pull request #2120 from mfts/cursor/notion-internal-links-07fa
+
+fix: notion link rerendering",fix: notion link rerendering,,,components/view/viewer/notion-page.tsx|lib/notion/utils.ts,performance,S2,performance,S3,"LLM-assisted coding (Claude), blind to group"
+katspaugh/wavesurfer.js,1dfadbac12c32fa44b99da3cbef150b1fc25caa3,4254,human,,https://github.com/katspaugh/wavesurfer.js/commit/1dfadbac12c32fa44b99da3cbef150b1fc25caa3,https://github.com/katspaugh/wavesurfer.js/pull/4254,"fix(Hover): use WaveSurfer duration for hover time formatting (#4309)
+
+* Initial plan
+
+* fix(Hover): use wavesurfer duration for hover labels
+
+Agent-Logs-Url: https://github.com/katspaugh/wavesurfer.js/sessions/5880a5a8-efc9-4857-9a4e-3383852f423f
+
+Co-authored-by: katspaugh <381895+katspaugh@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: katspaugh <381895+katspaugh@users.noreply.github.com>",fix(Hover): use WaveSurfer duration for hover time formatting,Hover Plugin - formatTimeCallback,bug,src/__tests__/hover.test.ts|src/plugins/hover.ts,UI/UX,S2,UI/UX,S3,"LLM-assisted coding (Claude), blind to group"
+samanhappy/mcphub,a5f8c940d20fba7e970b004ec7e106abbcc69a1a,381,agent,copilot,https://github.com/samanhappy/mcphub/commit/a5f8c940d20fba7e970b004ec7e106abbcc69a1a,https://github.com/samanhappy/mcphub/pull/381,fix: adjust header font size for server statistics on dashboard (#652),fix: adjust header font size for server statistics on dashboard,,,frontend/src/pages/Dashboard.tsx,UI/UX,S4,UI/UX,S4,"LLM-assisted coding (Claude), blind to group"
+openai/openai-agents-python,f2ae64c16779b82f934bf16bbf458acf3c454237,4005,human,,https://github.com/openai/openai-agents-python/commit/f2ae64c16779b82f934bf16bbf458acf3c454237,https://github.com/openai/openai-agents-python/pull/4005,fix(core): preserve tool identity during asynchronous enablement (#5136),fix(core): preserve tool identity during asynchronous enablement,,feature:core,src/agents/agent.py|tests/test_agent_tool_enablement_snapshot.py,concurrency,S2,concurrency,S2,"LLM-assisted coding (Claude), blind to group"
+vitejs/vite-plugin-react,0ba0d71bc92822946f327760691db3d6f7d87106,687,human,,https://github.com/vitejs/vite-plugin-react/commit/0ba0d71bc92822946f327760691db3d6f7d87106,https://github.com/vitejs/vite-plugin-react/pull/687,fix(rsc/cjs): add `__filename` and `__dirname` (#908),fix(rsc/cjs): add `__filename` and `__dirname`,,,packages/plugin-rsc/src/plugins/cjs.ts|packages/plugin-rsc/src/transforms/cjs.test.ts|packages/plugin-rsc/src/transforms/cjs.ts|packages/plugin-rsc/src/transforms/fixtures/cjs/entry.mjs|packages/plugin-rsc/src/transforms/fixtures/cjs/globals.cjs,configuration/build,S2,configuration/build,S2,"LLM-assisted coding (Claude), blind to group"
+papermark/papermark,70e67b0885db13a823d7e3cf26188852c69f62ca,2040,agent,cursor,https://github.com/papermark/papermark/commit/70e67b0885db13a823d7e3cf26188852c69f62ca,https://github.com/papermark/papermark/pull/2040,"Merge pull request #2042 from mfts/fix/ai-gen
+
+fix: ai dataroom generation",fix: ai dataroom generation,,,pages/api/teams/[teamId]/datarooms/generate-ai-structure.ts,performance,S2,functional/logic,S2,"LLM-assisted coding (Claude), blind to group"
+openai/openai-agents-python,f8ba94d41638030c103957e9d6f13aed85d925fa,2225,human,,https://github.com/openai/openai-agents-python/commit/f8ba94d41638030c103957e9d6f13aed85d925fa,https://github.com/openai/openai-agents-python/pull/2225,fix(realtime): treat None audio.input/audio.output as unset (#3254),fix(realtime): treat None audio.input/audio.output as unset,,bug|feature:realtime,src/agents/realtime/openai_realtime.py|tests/realtime/test_openai_realtime.py,API misuse / type error,S2,edge case / validation,S2,"LLM-assisted coding (Claude), blind to group"

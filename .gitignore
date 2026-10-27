@@ -8,3 +8,18 @@ data/raw/aidev/
 __pycache__/
 .venv/
 *.part
+# large intermediate data (re-creatable with the pipeline; archived separately)
+data/raw/prs/
+data/raw/reviews/
+data/raw/issues.jsonl
+data/processed/szz_links.csv
+data/processed/rq1_links.csv
+data/processed/rq2_bugs.csv
+data/processed/pr_commits.csv
+# local logs and backups
+data/*.log
+data/pilot_backup/
+data/run31/
+.venv_old_broken/
+Claude History.txt
+paper/~$*

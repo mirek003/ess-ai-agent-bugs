@@ -1,0 +1,49 @@
+{
+  "window_start": "2025-05-01",
+  "window_end": "2026-03-31",
+  "cutoff_date": "2026-10-01",
+  "followup_days": 180,
+  "repos_collected": 90,
+  "repos_selected": 66,
+  "languages": {
+    "TypeScript": 27,
+    "Python": 21,
+    "Go": 6,
+    "Java": 3,
+    "JavaScript": 1
+  },
+  "prs_by_group": {
+    "human": 19924,
+    "agent": 5263,
+    "bot": 3523,
+    "excluded": 1558
+  },
+  "agent_prs_by_agent": {
+    "codex": 1649,
+    "copilot": 1503,
+    "claude_code": 1138,
+    "devin": 631,
+    "cursor": 342
+  },
+  "agent_signals": {
+    "author": 2140,
+    "branch": 1911,
+    "body": 778,
+    "commit": 434
+  },
+  "excluded_share_of_human": 0.07252583558327902,
+  "fix_commits": 14950,
+  "fix_by_source": {
+    "keyword": 12531,
+    "label": 2419
+  },
+  "fix_by_status": {
+    "ok": 10487,
+    "no_deleted_source_lines": 4419,
+    "too_many_files": 44
+  },
+  "szz_line_links": 273433,
+  "valid_links": 110737,
+  "valid_pairs": 13340,
+  "stars_median": 1415.5
+}

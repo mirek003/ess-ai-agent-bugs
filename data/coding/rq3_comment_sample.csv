@@ -1,0 +1,1061 @@
+repo,number,kind,where,body,rule_defect,manual_defect
+liam-hq/liam,3290,human,conversation,"?  Looks like the merge-queue lint is failing: 
+https://github.com/liam-hq/liam/actions/runs/17429106405/job/49483069826 🤔 
+
+@MH4GF Any ideas?
+",True,1
+machinewrapped/llm-subtrans,340,ai_bot,inline,"![high](https://www.gstatic.com/codereviewagent/high-priority.svg)
+
+The test coverage for `SubtitleValidator.ValidateBatch` could be improved. The `ValidateBatch` method is also responsible for validating the translated lines themselves (by calling `ValidateTranslations`), but there are no tests for this. 
+
+It seems there might be a bug in `SubtitleValidator.ValidateBatch` where it doesn't collect errors from `ValidateTranslations`. Adding a test case for this scenario would improve coverage and help identify this potential issue.
+
+I suggest adding the following test method to your `TestSubtitleValidator` class:
+
+```python
+    def test_ValidateBatch_includes_translation_errors(self):
+        log_test_name(""ValidateBatchIncludesTranslationErrors"")
+        options = Options({'max_characters': 10})
+        validator = SubtitleValidator(options)
+
+        orig1 = SubtitleLine({'number': 1, 'start': '00:00:00,000', 'end': '00:00:01,000', 'text': 'original1'})
+        orig2 = SubtitleLine({'n",True,0
+giselles-ai/giselle,1656,ai_bot,inline,"### Bug: Vector Serialization and Parsing Failures
+
+<!-- DESCRIPTION START -->
+The `toDriver` function serializes vector data as a JSON string, which pgvector cannot parse, causing insertion errors. The `fromDriver` function doesn't robustly parse malformed or empty vector strings (e.g., ""[]""), potentially leading to `NaN` values in the resulting array.
+<!-- DESCRIPTION END -->
+
+<!-- LOCATIONS START
+apps/studio.giselles.ai/drizzle/custom-types.ts#L18-L27
+LOCATIONS END -->
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MSJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjY4NjYwOTRkLTBmMGQtNGFhNC04Mzc4LTVlMWNkMGI3N2I1MiIsImVuY3J5cHRpb25LZXkiOiJXSmlRUGpXc1Rnc2J1WnlzNFV0Qml5cWFRTUxkLVM4LTBRY3NacE4yOXpjIiwiYnJhbmNoIjoiZmVhdC9tdWx0aS1lbWJlZGRpbmctZGIifSwiaWF0IjoxNzU1MjIyMDQxLCJleHAiOjE3NTU4MjY4NDF9.jbmD8UXf3hECTJH1UJoGSqzsi6v-TGUoDTcz8qv-fe_j3xfkPqi9_vMGRymTr863GUSmSUVCWmiuqOEZM6fjMm2_1U4wVoD9hCGcyIJ",True,1
+casdoor/casdoor,3571,human,conversation,"I want to upvote this feature, should be very useful for me",True,0
+giselles-ai/giselle,1836,ai_bot,inline,Using `var(--color-text-60)` which is defined in the UI package but may not be available in this context. The token `--color-text-muted` should be used instead for consistency with other similar usage in the file.,True,1
+getsentry/toolkit,318,ai_bot,review,"<details open>
+<summary><h3>Bug: Filename Filtering Excludes Markdown Files</h3></summary>
+
+The filename filtering logic for the `guide` parameter incorrectly excludes direct guide files (e.g., `platforms/javascript/guides/nextjs.md`). This occurs because the `gt` (greater than) comparison uses a filter value ending in `/` (e.g., `platforms/javascript/guides/nextjs/`), and in lexicographical order, `.` comes before `/`. Consequently, files with `.md` extensions are considered ""less than"" the filter value and are excluded from search results.
+
+<p></p>
+
+<details>
+<summary><code>packages/mcp-cloudflare/src/server/routes/search.ts#L108-L147</code></summary>
+
+https://github.com/getsentry/sentry-mcp/blob/dfdd57b6f844193172a41c3d2334208627f27c34/packages/mcp-cloudflare/src/server/routes/search.ts#L108-L147
+
+</details>
+
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MSJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS",True,1
+Azure/azure-sdk-for-js,37756,ai_bot,inline,"Resource cleanup (uploaded files + agent version) isn’t protected by a `try/finally`. If any call/asser­tion throws, the test will leak files and agents in the live project. Wrapping the body in `try` with cleanup in `finally` (best-effort deletes) will make the test safer and reduce operational residue.",True,1
+gofiber/fiber,3774,ai_bot,review,"## Pull Request Overview
+
+Copilot reviewed 7 out of 7 changed files in this pull request and generated 8 comments.
+
+
+
+",False,0
+microsoft/lisa,4343,ai_bot,inline,"`Chmod`, `Chown`, and `Modprobe` were removed from the `lisa.tools` imports, but they are still referenced later in this module (e.g. in `_configure_vdpa_devices`). This will raise `NameError` at runtime and likely fail static type checks; either re-add these imports or remove the remaining usages (and ensure the new `prepare_vdpa.sh` path covers all cases).",True,1
+machinewrapped/llm-subtrans,364,ai_bot,inline,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+For robustness and consistency with other parts of the codebase (like `SubtitleProject.py`), it's better to place this `disconnect` call within a `finally` block associated with the `try` block on line 61. This ensures the event handler is always disconnected, even if an unexpected error occurs.",True,0
+cartography-cncf/cartography,1576,human,conversation,"Side note, you can run the linter locally before pushing code to your PR: see https://cartography-cncf.github.io/cartography/dev/developer-guide.html#automated-testing",False,0
+gridaco/grida,372,ai_bot,inline,"_💡 Verification agent_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+**Verify browser compatibility for crypto.randomUUID().**
+
+The implementation correctly adds unique payload IDs to clipboard data. However, `crypto.randomUUID()` requires browser support and may not be available in all environments (e.g., older browsers, some Node.js contexts).
+
+
+
+Consider checking browser compatibility or providing a fallback:
+
+```diff
+-          payload_id: crypto.randomUUID(),
++          payload_id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+```
+
+Let's verify the current browser support:
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Description: Check crypto.randomUUID() usage in the codebase and verify it's consistently used
+
+# Search for other uses of crypto.randomUUID in the codebase
+rg -A 2 -B 2 ""crypto\.randomUUID""
+
+# Search for alternative UUID generation methods
+rg -A 2 -B 2 ""randomUUID|uuid|UUID""
+```
+
+Length of output: 68119
+
+---
+
+
+
+</details>
+
+**Add a fallback for cryp",True,0
+giselles-ai/giselle,1341,ai_bot,inline,"Add an accessible name (e.g., aria-label) to this button to describe the drag-and-drop area for screen reader users.
+```suggestion
+						type=""button""
+						aria-label=""Drag and drop files here or click to upload""
+```",False,0
+getsentry/toolkit,359,ai_bot,review,"<details open>
+<summary><h3>Bug: Sentry URL Generation Ignores Protocol</h3></summary>
+
+The `getIssueUrl` and `getTraceUrl` methods incorrectly hardcode `https://` when generating Sentry UI URLs. While the `SentryApiService` now supports `http://` hosts (e.g., `http://localhost:8000`), the `this.host` property only stores the hostname (e.g., `localhost:8000`), losing the original protocol. Consequently, these methods generate incorrect `https://` URLs for HTTP-configured instances, breaking local development and self-hosted setups. This creates an inconsistency, as API requests correctly preserve the protocol. Some tests currently reflect this incorrect `https://` expectation.
+
+<p></p>
+
+<details>
+<summary><code>packages/mcp-server/src/api-client/client.ts#L287-L301</code></summary>
+
+https://github.com/getsentry/sentry-mcp/blob/9551dfc7e07048ec251a47b243c076febdbc17a1/packages/mcp-server/src/api-client/client.ts#L287-L301
+
+</details>
+
+<details>
+<summary><code>packages/mcp-server/src/api",True,1
+liam-hq/liam,3017,ai_bot,review,"## Pull Request Overview
+
+This PR refactors the PM Analysis Agent prompt to optimize it for GPT-5 compatibility by restructuring the content into clearer, more concise sections with explicit headings and streamlined instructions.
+
+- Reorganized prompt structure with clear markdown sections (Role, Instructions, Tool Usage, etc.)
+- Simplified workflow steps and reduced verbosity while maintaining essential information
+- Added explicit stop conditions to prevent unnecessary continuation after requirements are saved
+
+
+
+
+
+---
+
+<sub>**Tip:** Customize your code reviews with copilot-instructions.md. <a href=""/liam-hq/liam/new/main/.github?filename=copilot-instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Create the file</a> or <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">learn how to get started</a>.</sub>",False,0
+gofiber/fiber,3703,ai_bot,inline,"_⚠️ Potential issue_
+
+**Docs mismatch: code copies unconditionally under Immutable.**
+
+The text says “returns a detached copy … if it still references request or response memory,” but the current implementation always copies when Immutable is true. Update both method descriptions to match behavior, or change the code to implement true conditional copying (non-trivial and not reliably detectable from a plain string/[]byte).
+
+Apply this doc-only fix if you keep the current code:
+
+```diff
+-When [`Immutable`](./fiber.md#immutable) is enabled, returns a detached copy of `s` if it still references request or response memory. If immutability is disabled, `s` is returned unchanged.
++When [`Immutable`](./fiber.md#immutable) is enabled, returns a detached copy of `s`. If immutability is disabled, `s` is returned unchanged.
+@@
+-When [`Immutable`](./fiber.md#immutable) is enabled, returns a detached copy of `b` if it still references request or response memory. If immutability is disabled, `b` is ",False,0
+giselles-ai/giselle,1057,human,review,Thank you! 🧪 ,False,0
+liam-hq/liam,2769,human,review,Thanks! LGTM!,False,0
+liam-hq/liam,2369,human,conversation,@claude Please resolve conflict.,False,0
+cartography-cncf/cartography,1592,human,inline,e.g. https://github.com/cartography-cncf/cartography/blob/57ab4fddfda1bc316e76f5d3ac4723af1be354f8/tests/integration/cartography/intel/anthropic/test_users.py#L47-L49,False,0
+liam-hq/liam,2680,human,inline,There might be room for improvement in the future: it could be helpful to throw an error and exit early if the .env file is missing or fails to load.,True,0
+liam-hq/liam,2979,ai_bot,conversation,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: skip review by coderabbit.ai -->
+
+> [!IMPORTANT]
+> ## Review skipped
+> 
+> Bot user detected.
+> 
+> To trigger a single review, invoke the `@coderabbitai review` command.
+> 
+> You can disable this status message by setting the `reviews.review_status` to `false` in the CodeRabbit configuration file.
+
+<!-- end of auto-generated comment: skip review by coderabbit.ai -->
+<!-- tips_start -->
+
+---
+
+
+
+<details>
+<summary>🪧 Tips</summary>
+
+### Chat
+
+There are 3 ways to chat with [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=liam-hq/liam&utm_content=2979):
+
+- Review comments: Directly reply to a review comment made by CodeRabbit. Example:
+  - `I pushed a fix in commit <commit_id>, please review it.`
+  - `Open a follow-up GitHub issue for this discussion.`
+- Files and specific lines of code (under the ""Files changed"" tab): Tag `@coderabbitai` in a new rev",False,0
+inboundemail/inbound,156,ai_bot,review,"Cursor Bugbot has reviewed your changes and found 2 potential issues.
+
+<sup>Bugbot Autofix is OFF. To automatically fix reported issues with Cloud Agents, enable Autofix in the [Cursor dashboard](https://www.cursor.com/dashboard?tab=bugbot).</sup>
+
+",True,1
+liam-hq/liam,3237,ai_bot,inline,"_🛠️ Refactor suggestion_
+
+<details>
+<summary>❓ Verification inconclusive</summary>
+
+**Add primary key constraints for tasks.**
+
+`tasks.task_id` is notNull but no primary key constraint exists. For fair recall evaluation and realistic schemas, declare PKs (even if indexes/constraints are otherwise empty).
+
+
+If your schema format supports explicit PKs in `constraints`, add them here; otherwise, confirm the evaluator infers PKs from `*_id` + notNull.
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+
+echo ""Searching for constraints across case files...""
+rg -n '""constraints""' -C2 frontend/internal-packages/schema-bench/benchmark-workspace-entity-extraction/execution/reference/*.json
+
+echo """"
+echo ""Searching for primary key mentions across case files...""
+rg -n 'primary' -C2 frontend/internal-packages/schema-bench/benchmark-workspace-entity-extraction/execution/reference/*.json
+```
+
+Length of output: 9236
+
+---
+
+
+
+</details>
+
+**Add a primary key constraint for tasks**  
+In `frontend/internal-pac",False,0
+gofiber/fiber,3575,ai_bot,review,"## Code Review
+
+This pull request corrects the signature and examples for the generic `Convert` function in the documentation. The changes are good, but I've found a couple of issues in the example code snippets that would cause them to fail compilation. My suggestions will make the examples valid and clearer for users. Please take a look.",True,0
+KeepSoftwareSimple/compass-calendar,1390,human,inline,implementation details updated. PR requirements met.,False,0
+liam-hq/liam,3645,ai_bot,review,"## Pull Request Overview
+
+This PR removes obsolete comments from `executeOpenaiUnified.ts` that were referencing utility functions that have been moved to separate files, improving code readability by eliminating redundant comment clutter.
+
+- Removes outdated comments that no longer provide relevant context
+- Improves code maintainability by cleaning up comment clutter
+
+
+
+
+
+---
+
+<sub>**Tip:** Customize your code reviews with copilot-instructions.md. <a href=""/liam-hq/liam/new/main/.github?filename=copilot-instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Create the file</a> or <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">learn how to get started</a>.</sub>",False,0
+papermark/papermark,1968,ai_bot,inline,"_🛠️ Refactor suggestion_ | _🟠 Major_
+
+**Redundant ternary - both branches are identical.**
+
+The ternary expression has identical logic in both branches. The `period` variable is already used as the key to access the price, so the condition is unnecessary.
+
+
+<details>
+<summary>🔎 Proposed fix</summary>
+
+```diff
+                      const priceId =
+-                        period === ""yearly""
+-                          ? PLANS.find((p) => p.name === planOption)!.price[
+-                              period
+-                            ].priceIds[
+-                              process.env.NEXT_PUBLIC_VERCEL_ENV ===
+-                              ""production""
+-                                ? ""production""
+-                                : ""test""
+-                            ][isOldAccount ? ""old"" : ""new""]
+-                          : PLANS.find((p) => p.name === planOption)!.price[
+-                              period
+-                            ].priceIds[
+-                          ",False,0
+KeepSoftwareSimple/compass-calendar,1547,ai_bot,inline,"### Async handleSubmit type doesn't match interface declaration
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+The `UseZodFormReturn` interface declares `handleSubmit: (e: FormEvent) => void` but the implementation is now `async`, returning `Promise<void>`. When passed to `<form onSubmit={form.handleSubmit}>`, React doesn't await the returned promise. If `await onSubmit(result.data)` rejects with an error that isn't internally caught, the rejection goes unhandled since the `async` function has no surrounding try/catch.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: e26fdd37-e533-48c9-ad42-e664eeef1dfd -->
+
+<!-- LOCATIONS START
+packages/web/src/components/AuthModal/hooks/useZodForm.ts#L37-L38
+packages/web/src/components/AuthModal/hooks/useZodForm.ts#L106-L118
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`packages/web/src/components/AuthModal/hooks/useZodForm.ts#L106-L118`](https://github.com/SwitchbackTech/compass/blob/6d148c2eda5f24c894dbb9c70b2061e159ab",True,1
+microsoft/AzureTRE,4599,ai_bot,inline,"Use a secure temporary file (e.g., create one with mktemp) instead of a predictable /tmp path to avoid collisions and potential security issues.
+```suggestion
+  local TEMP_FILE
+  TEMP_FILE=$(mktemp ""/tmp/kv_original_public_access_${KV_NAME}.XXXXXX"")
+  echo ""$CURRENT_PUBLIC_ACCESS"" > ""$TEMP_FILE""
+```",True,1
+tokens-studio/figma-plugin,3341,human,inline,"```suggestion
+    ""description"": ""You're on fire with this Token project! It's too bad Figma can't keep up.<br/><br/> Figma has limited all plugins to share at max 100KB of data through their APIs. When you store your tokens locally, this limit doesn't go very far.<br/><br/> We've worked some magic under the hood to work around this issue for you, but as your project grows, the plugin will take more time to perform simple tasks.<br/><br/> The best way to avoid slowdowns in your workflow is to store your tokens remotely using one of our integrated sync providers."",
+```",False,0
+cartography-cncf/cartography,2393,human,review,Some minor changes requested but none blocking.,False,0
+KeepSoftwareSimple/compass-calendar,870,ai_bot,inline,"These localStorage operations use the new `STORAGE_KEYS.REMINDER` constant, but existing users will have their data stored under the old 'compass.headerNote' key. This will result in data loss for existing users. Should use the old key or implement migration logic.
+```suggestion
+      let savedReminder = localStorage.getItem(STORAGE_KEYS.REMINDER);
+      if (savedReminder === null) {
+        // Try to migrate from old key
+        const oldReminder = localStorage.getItem(""compass.headerNote"");
+        if (oldReminder !== null) {
+          localStorage.setItem(STORAGE_KEYS.REMINDER, oldReminder);
+          savedReminder = oldReminder;
+        }
+      }
+```",True,1
+giselles-ai/giselle,1182,ai_bot,review,"## Pull Request Overview
+
+This PR simplifies the QueryService implementation by removing the factory pattern and consolidating query service initialization logic while improving type inference and maintainability.
+- Refactored QueryService by replacing the class‐based implementation with a function (createPostgresQueryService) that returns an object with a search method.
+- Removed legacy factory files and updated exports and documentation to reflect the new implementation.
+- Updated GitHub query service integration to use the new createPostgresQueryService.
+
+### Reviewed Changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File                                                            | Description                                                           |
+| --------------------------------------------------------------- | -----------------------------------------------------------",False,0
+liam-hq/liam,3359,human,inline,Why was mocking necessary?,False,0
+casdoor/casdoor,4855,ai_bot,inline,"The object/cart.go file defines a Cart struct and associated database operations (GetCart, AddCart, UpdateCart, DeleteCart, etc.), but this Cart model appears to be unused in the codebase. The actual cart functionality is implemented as a JSON array stored in the User.Cart field. This creates confusion and dead code. Either the Cart model should be integrated into the system or it should be removed to avoid architectural inconsistency.",True,0
+liam-hq/liam,1663,human,review,I’m sorry—I’ve added a comment making the same point again. 🙏 ,False,0
+giselles-ai/giselle,1015,ai_bot,inline,"<details>
+<summary>🧩 Analysis chain</summary>
+
+🌐 Web query:
+
+```web
+Gemini 2.5 Pro preview 05-06 model release Google AI Studio API documentation May 2025
+```
+
+💡 Result:
+
+## Gemini 2.5 Pro Preview 05-06 Model: Release and Documentation in Google AI Studio API (May 2025)
+
+### **Overview of the Gemini 2.5 Pro Preview (05-06 Model)**
+
+The Gemini 2.5 Pro Preview (model date 05-06) is Google's latest frontier AI model, announced and rolled out ahead of Google I/O 2025. This update brings significant improvements in coding, reasoning, and multimodal understanding—including video, audio, and code—making it a standout tool for developers and enterprises[1][2][10].
+
+- **Performance**: Gemini 2.5 Pro is currently the top-ranked model on human-preference leaderboards for both web app development and advanced reasoning benchmarks. It scores state-of-the-art results on metrics such as VideoMME and SWE-Bench Verified, indicating superior performance in video understanding and agentic code tasks[1][2",True,0
+liam-hq/liam,3463,ai_bot,inline,"_🛠️ Refactor suggestion_
+
+**Inject requirementId via config; add a guard and type the config.**
+
+Add a fast-fail if requirementId is missing and type the config as RunnableConfig.
+
+```diff
+ export const saveToolNode = async (
+   state: typeof testcaseAnnotation.State,
+   _config?: RunnableConfig,
+ ) => {
+   const toolNode = new ToolNode([saveTestcaseTool])
+
+-  const config = {
++  if (!state.currentRequirement?.requirementId) {
++    throw new Error('saveToolNode: missing currentRequirement.requirementId')
++  }
++
++  const config: RunnableConfig = {
+     ..._config,
+     configurable: {
+       ..._config?.configurable,
+       requirementId: state.currentRequirement.requirementId,
+     },
+   }
+```
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark ",False,0
+liam-hq/liam,2117,ai_bot,conversation,"**Claude finished @MH4GF's task** —— [View job](https://github.com/liam-hq/liam/actions/runs/15812628369)
+
+---
+I've successfully fixed the lint errors in this PR! ✅
+
+### Todo List
+- [x] Read repository setup instructions (CLAUDE.md)
+- [x] Install dependencies and identify lint errors
+- [x] Fix identified lint errors
+- [x] Verify fixes by running lint again
+- [x] Commit fixes to the branch
+
+### Issues Fixed
+The lint errors were caused by React 19.1.6 type compatibility issues. Here's what I fixed:
+
+#### 🔧 **Button & Input Components** (`@liam-hq/ui`)
+- **Before**: Manual `ref` prop handling with type issues
+- **After**: Proper `forwardRef` implementation with correct TypeScript types
+- **Impact**: Resolves ref forwarding type errors in React 19.1.6
+
+#### 🔧 **React.FC Usage Removed**
+Updated 6 components to use explicit function component typing:
+- `ForeignKeyConstraintsItem` 
+- `CheckConstraintsItem`
+- `ChatInput`
+- `ERDRenderer` (2 components)
+
+#### 🔧 **Type Safety Improvements**
+- Rem",True,0
+NewFuture/DDNS,521,ai_bot,inline,"[nitpick] The test 'test_query_record_found_full_domain' duplicates 'test_query_record_found'; consider consolidating or removing the redundant test to improve maintainability.
+```suggestion
+
+```",False,0
+bootstrap-vue-next/bootstrap-vue-next,2891,ai_bot,inline,"_⚠️ Potential issue_ | _🟠 Major_
+
+**Make footer/import injection robust: handle partial presence, existing <script setup>, and nested component dirs.**
+
+Current logic injects only when BOTH the ComponentReference and the import are missing, and always creates a new <script setup>. This can:
+- Leave pages broken when only one is missing.
+- Create multiple <script setup> blocks (invalid in Vue SFC).
+- Skip injection for nested paths like components/forms/input.md.
+
+Refactor the injection to:
+- Treat presence of ComponentReference and data import independently.
+- If a <script setup> exists, inject the import into it; otherwise create one.
+- Consider nested component subdirectories.
+
+
+Apply this focused diff within the injection block:
+
+```diff
+-    // For components, inject ComponentReference footer if it doesn't already exist
+-    if (directory === 'components') {
+-      const componentReferencePattern = /<ComponentReference\s+:data=[""']data[""']\s*\/?>/
+-      const scriptPattern =
+-    ",True,1
+parse-community/parse-dashboard,2915,ai_bot,inline,"_⚠️ Potential issue_
+
+**Fix variable declaration scoping issues**
+
+The static analysis correctly identifies variable declaration issues in switch cases that can lead to unexpected behavior.
+
+
+
+Apply this fix to properly scope the variables:
+
+```diff
+     case 38:
+       // Up - standalone (move to the previous row)
+       // or with ctrl/meta (excel style - move to the first row)
+-      let prevObjectID = this.state.selectedObjectId;
+-      const newRow = e.ctrlKey || e.metaKey ? 0 : Math.max(this.state.current.row - 1, 0);
+-      this.setState({
+-        current: {
+-          row: newRow,
+-          col: this.state.current.col,
+-        },
+-      });
+-      const newObjectId = this.props.data[newRow].id;
+-      this.setSelectedObjectId(newObjectId);
+-      this.setState({ showAggregatedData: true });
+-      if (prevObjectID !== newObjectId && this.state.isPanelVisible) {
+-        this.handleCallCloudFunction(
+-          newObjectId,
+-          this.props.className,
+-          this.pro",True,1
+gofiber/fiber,3720,ai_bot,inline,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The context `c` acquired with `app.AcquireCtx` is not being released. This can lead to resource leaks in the test suite. You should add `defer app.ReleaseCtx(c)` to ensure resources are properly cleaned up after the test.
+
+```suggestion
+c := app.AcquireCtx(&fasthttp.RequestCtx{})
+defer app.ReleaseCtx(c)
+```",True,1
+pyth-network/pyth-crosschain,3017,human,inline,We should be using [subpath exports](https://nodejs.org/api/packages.html#subpath-exports); see for instance https://github.com/pyth-network/pyth-crosschain/blob/main/packages/component-library/package.json#L9-L19 as a reference,True,0
+giselles-ai/giselle,2671,ai_bot,review,"## Pull request overview
+
+This PR implements dynamic schema retrieval for PostgreSQL data stores connected to generation nodes. Instead of persisting database schema information, the system now fetches it at runtime when referenced in prompts using @ syntax, querying the information_schema.columns table directly.
+
+**Changes:**
+- Added dataStoreSchemaResolver function to dynamically fetch PostgreSQL schema metadata at runtime
+- Integrated schema resolution across text, content, and image generation workflows
+- Implemented graceful error handling with warn-level logging to avoid exposing sensitive connection details
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 5 comments.
+
+| File | Description |
+| ---- | ----------- |
+| packages/giselle/src/generations/utils.ts | Added dataStore case handling in three generation message builders to resolve schema references dynamically |
+| packages/giselle/src/generations/internal/use-generation-exec",False,0
+parse-community/parse-dashboard,3110,ai_bot,inline,"_⚠️ Potential issue_ | _🟡 Minor_
+
+**Remove unused `useEffect` import.**
+
+The static analysis correctly identified that `useEffect` is imported but never used.
+
+
+<details>
+<summary>Suggested fix</summary>
+
+```diff
+-import React, { useEffect, useMemo, useRef } from 'react';
++import React, { useMemo, useRef } from 'react';
+```
+</details>
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+import React, { useMemo, useRef } from 'react';
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 GitHub Check: Lint</summary>
+
+[failure] 9-9: 
+'useEffect' is defined but never used
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summ",True,0
+liam-hq/liam,2079,human,inline,"@MH4GF 
+I did a little research to see if I could do without mock.
+The mock is required because module imports are resolved at load time, not runtime, causing import errors even when the mocked code isn't executed.
+
+I want to reconsider the overall test design to write tests that avoid mocking as much as possible.🙏",True,0
+crewAIInc/crewAI,3065,human,review,nice,False,0
+liam-hq/liam,2414,ai_bot,review,"## Pull Request Overview
+
+A concise description of the purpose of the PR, followed by summarized bullets of changes
+- Ensure underscores in constraint actions are all replaced, not just the first occurrence  
+- Introduce a new Claude command file for a simple commit-and-push workflow
+
+### Reviewed Changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File                                                           | Description                                                            |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| frontend/packages/db-structure/src/deparser/postgresql/utils.ts | Switch from single replace to global regex replace for underscores     |
+| .claude/commands/commit-and-push.md                            | Add basic instructions for a commit-and-push Claude command            |
+
+
+<details>
+<summary>Comments suppressed d",False,0
+liam-hq/liam,3085,ai_bot,inline,"_💡 Verification agent_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+**Prefer design-system shadow token (or provide a variable fallback)**
+
+Avoid hard-coded RGBA; prefer a shadow token from `@liam-hq/ui` if available, with a sensible fallback.
+
+
+
+```diff
+-  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.2);
++  box-shadow: var(--shadow-elevation-2, 4px 0 16px rgba(0, 0, 0, 0.2));
+```
+
+Please confirm the appropriate shadow token name in `frontend/packages/ui/src/styles/*/variables.css`.
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+rg -n --glob 'frontend/packages/ui/src/styles/**/variables.css' 'shadow|elevation'
+```
+
+Length of output: 280
+
+---
+
+
+
+</details>
+
+**Add and consume a semantic “elevation-2” shadow token**  
+Our RG search of frontend/packages/ui/src/styles/**/variables.css only turned up two color-only shadow vars in Dark (no full box-shadow tokens):  
+```css
+--shadow-basic-shadow: #000000;
+--shadow-context-menu-shadow: rgba(0, 0, 0, 0.4);
+```  
+To avoid hard-coding RGBA in compone",False,0
+giselles-ai/giselle,1291,ai_bot,inline,"_🛠️ Refactor suggestion_
+
+**Add protection against symbolic links and improve error handling.**
+
+The walk function doesn't handle symbolic links, which could lead to infinite loops or unexpected behavior. Also consider adding error handling for readdir operations.
+
+
+```diff
+ async function* walk(dir: string): AsyncGenerator<string> {
+-	const entries = await fs.readdir(dir, { withFileTypes: true });
++	let entries: Dirent[];
++	try {
++		entries = await fs.readdir(dir, { withFileTypes: true });
++	} catch (error) {
++		console.warn(`Failed to read directory ${dir}:`, error);
++		return;
++	}
+ 	for (const entry of entries) {
+ 		const full = join(dir, entry.name);
+ 		if (entry.isDirectory()) {
+ 			yield* walk(full);
+-		} else if (entry.isFile()) {
++		} else if (entry.isFile() && !entry.isSymbolicLink()) {
+ 			yield full;
+ 		}
+ 	}
+ }
+```
+
+
+> Committable suggestion skipped: line range outside the PR's diff.
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+In packages/github-tool/src/blob-",False,1
+giselles-ai/giselle,1990,ai_bot,inline,"### Bug: Form Validation Ignored in Edit Modals
+
+<!-- **Medium Severity** -->
+
+<!-- DESCRIPTION START -->
+The `_isFormSubmittable` variable is computed but unused in both the profile and team edit modals. After migrating to `GlassDialogFooter`, the form's validation state is no longer passed to disable the ""Save"" button, allowing users to submit invalid forms.
+<!-- DESCRIPTION END -->
+
+<!-- LOCATIONS START
+apps/studio.giselles.ai/app/(main)/settings/components/profile-edit-modal.tsx#L76-L343
+apps/studio.giselles.ai/app/(main)/settings/team/team-profile-edit-modal.tsx#L76-L387
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`apps/studio.giselles.ai/app/(main)/settings/components/profile-edit-modal.tsx#L76-L343`](https://github.com/giselles-ai/giselle/blob/d4f7636035981e17308e63b41c4b1e3b4c3bbc43/apps/studio.giselles.ai/app/(main)/settings/components/profile-edit-modal.tsx#L76-L343)
+
+</details>
+
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI",True,1
+liam-hq/liam,2117,human,inline,"Mock behavior changes in Vitest 3.1.4 → 3.2.x
+
+1. success in 3.1.4: `getInputContent()` test works fine
+2. failure in 3.2.0 and later: same test fails
+
+Problem details:
+- Test mocks two files: file1.sql (exists), nonexistent.sql (does not exist)
+- existsSync mock is set up correctly.
+- However, readFileSync actually executes and tries to access the actual file system, resulting in an ENOENT error
+
+Possible cause:.
+- New mocking features introduced in Vitest 3.2.0 (vi.mockObject() and Resource
+- Management) introduced in Vitest 3.2.0 may be affecting the existing mocking behavior. In particular, the mock handling of synchronous fs functions within Promise.all may have changed.
+
+Proposed fixes:.
+1. mock readFileSync as well (my first suggestion)
+2. change the test logic to avoid actual file accesses
+
+Recommendations: 1.
+It is recommended that the tests be modified to accommodate the changes in Vitest 3.2.x. This is not a destructive change, but will also improve the ro",True,1
+liam-hq/liam,2333,human,inline,"[IMO] 
+You could probably write it without pushing to an array.
+
+I also thought it would be effective to define `process.env.NODE_ENV === 'development'` as a variable called **`isDev`**, since this description appears in multiple places.
+
+```suggestion
+  const isDev = process.env.NODE_ENV === 'development'
+  const allowedProtocols: ReadonlyArray<string> = isDev && 
+    isLocalhost
+      ? ['https:', 'http:']
+      : ['https:']
+```",False,0
+casdoor/casdoor,4542,ai_bot,inline,"_⚠️ Potential issue_ | _🔴 Critical_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+**Verify the library version and security status.**
+
+Ensure the `xlsx` library version (0.18.5) is up-to-date and free from known vulnerabilities.
+
+
+Run the following script to check for the latest version and any security advisories:
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Check latest version of xlsx on npm
+curl -s https://registry.npmjs.org/xlsx | jq -r '.[""dist-tags""].latest'
+
+# Check for security advisories
+gh api graphql -f query='
+{
+  securityVulnerabilities(first: 5, ecosystem: NPM, package: ""xlsx"") {
+    nodes {
+      advisory {
+        summary
+        severity
+        publishedAt
+      }
+      vulnerableVersionRange
+      firstPatchedVersion {
+        identifier
+      }
+    }
+  }
+}'
+```
+
+Length of output: 1033
+
+---
+
+
+
+</details>
+
+**Upgrade xlsx to version 0.20.2 or later to address critical security vulnerabilities.**
+
+The version 0.18.5 contains two HIGH severity security vulnerabili",True,0
+casdoor/casdoor,4855,ai_bot,review,"## Pull request overview
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 8 comments.
+
+
+
+
+
+---
+
+💡 <a href=""/casdoor/casdoor/new/master/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",False,0
+machinewrapped/llm-subtrans,261,ai_bot,inline,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The return type hint for this function is incorrect. It returns a tuple `(entries, setting_keys)`, which is `(dict, set)`, but the hint only shows the dictionary type. It should be updated to reflect the actual return type.
+
+```suggestion
+def collect_entries() -> tuple[dict[tuple[str | None, str], list[tuple[str, int]]], set[str]]:
+```",True,1
+giselles-ai/giselle,1556,human,inline,"This is a process to update the state of each piece of data, so it is not necessary to include it here. It is better to implement it in the card component.",False,0
+rqlite/rqlite,2115,ai_bot,review,"## Code Review
+
+This pull request upgrades several Go module dependencies. The changes to `CHANGELOG.md` and `go.sum` appear to be straightforward and consequential to the dependency updates.
+
+However, there's a critical issue identified in `go.mod`: the upgrade of `golang.org/x/net` to `v0.41.0` conflicts with an existing `replace` directive that pins `golang.org/x/text` to an much older version (`v0.3.8`), while the new `golang.org/x/net` requires a significantly newer version (`v0.14.0`). This incompatibility needs to be addressed to prevent potential build or runtime failures.
+
+No other medium or higher severity issues were found in the diff.",False,0
+Azure/azure-sdk-for-js,36837,ai_bot,inline,"The comment has trailing whitespace after ""ServiceDirectory property"". This is a minor style issue.
+
+**Recommendation**: Remove the trailing spaces at the end of the comment line.
+```suggestion
+      # Check for ServiceDirectory property
+```",False,0
+giselles-ai/giselle,2051,ai_bot,inline,"The _handleGenerate callback is defined but never used. This unused code should be removed.
+```suggestion
+
+```",True,0
+microsoft/onnxscript,2849,ai_bot,inline,"Add a regression test that inspects the exported ONNX graph for `_upsample_bicubic2d_aa` and asserts the generated `Resize` node uses `cubic_coeff_a=-0.5` when `antialias=1` (and keeps `-0.75` for the non-antialias bicubic path). Right now there are no tests covering the `cubic_coeff_a` attribute value, so this behavior could easily regress again without being detected by the existing shape-only comparisons.",True,0
+giselles-ai/giselle,2725,ai_bot,review,"Copilot wasn't able to review any files in this pull request.
+<details>
+<summary>Files not reviewed (1)</summary>
+
+* **pnpm-lock.yaml**: Language not supported
+</details>
+
+
+
+---
+
+💡 <a href=""/giselles-ai/giselle/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",False,0
+giselles-ai/giselle,2013,human,inline,"```suggestion
+import { DropdownMenu } from ""radix-ui"";
+```",False,0
+usesend/useSend,334,ai_bot,inline,"_🛠️ Refactor suggestion_ | _🟠 Major_
+
+**Remove unused computed values.**
+
+`deliveredCount`, `failedCount`, and `pendingCount` are computed but never rendered. This is dead code that wastes cycles on every render.
+
+
+<details>
+<summary>🔎 Proposed fix</summary>
+
+```diff
+   const calls = callsQuery.data?.items ?? [];
+-  const last7DaysCalls = calls.filter(
+-    (call) => new Date(call.createdAt) >= sevenDaysAgo,
+-  );
+-
+-  const deliveredCount = last7DaysCalls.filter(
+-    (c) => c.status === WebhookCallStatus.DELIVERED,
+-  ).length;
+-  const failedCount = last7DaysCalls.filter(
+-    (c) => c.status === WebhookCallStatus.FAILED,
+-  ).length;
+-  const pendingCount = last7DaysCalls.filter(
+-    (c) =>
+-      c.status === WebhookCallStatus.PENDING ||
+-      c.status === WebhookCallStatus.IN_PROGRESS,
+-  ).length;
+```
+
+If these stats are intended to be displayed, implement the UI; otherwise remove to avoid unnecessary computation.
+</details>
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Com",False,0
+liam-hq/liam,3900,ai_bot,conversation,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: skip review by coderabbit.ai -->
+
+> [!IMPORTANT]
+> ## Review skipped
+> 
+> Bot user detected.
+> 
+> To trigger a single review, invoke the `@coderabbitai review` command.
+> 
+> You can disable this status message by setting the `reviews.review_status` to `false` in the CodeRabbit configuration file.
+
+<!-- end of auto-generated comment: skip review by coderabbit.ai -->
+
+
+<!-- tips_start -->
+
+---
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->",False,0
+liam-hq/liam,3827,ai_bot,inline,"_⚠️ Potential issue_ | _🟡 Minor_
+
+**Fix typo in comment.**
+
+The comment has a grammatical error.
+
+
+
+Apply this diff:
+
+```diff
+-      // FIXME: jsdom doesn't implement behavior of ⌘ + click to open a link in a new tab, but it changes the URL of the current window
+-      // So, the following assertion should pass doesn't
++      // FIXME: jsdom doesn't implement behavior of ⌘ + click to open a link in a new tab, but it changes the URL of the current window
++      // So, the following assertion should pass but doesn't
+```
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+      // So, the following assertion should pass but doesn't
+      // expect(window.location.hash).toBe('')
+```
+
+</det",True,0
+hey-api/hey-api,3392,human,conversation,"@copilot CI checks are failing, figure out why and fix them",True,1
+liam-hq/liam,2680,ai_bot,inline,"Magic number 200 for content truncation should be defined as a named constant to improve code maintainability and consistency with other truncation logic.
+```suggestion
+        `  ${index + 1}. [${messageType}] ${content.substring(0, CONTENT_TRUNCATION_LIMIT)}${content.length > CONTENT_TRUNCATION_LIMIT ? '...' : ''}`,
+```",True,0
+parse-community/parse-dashboard,2877,ai_bot,review,"**Actionable comments posted: 0**
+
+<details>
+<summary>🧹 Nitpick comments (3)</summary><blockquote>
+
+<details>
+<summary>src/dashboard/Data/Browser/DataBrowser.react.js (1)</summary><blockquote>
+
+`546-552`: **Simple and effective freeze/unfreeze methods.**
+
+The methods are straightforward and handle the state updates correctly. Consider adding bounds checking for the index parameter to prevent potential issues.
+
+
+
+```diff
+ freezeColumns(index) {
++  if (index < 0 || index >= this.state.order.length) {
++    return;
++  }
+   this.setState({ frozenColumnIndex: index });
+ }
+```
+
+</blockquote></details>
+<details>
+<summary>src/dashboard/Data/Browser/BrowserTable.react.js (2)</summary><blockquote>
+
+`122-133`: **Correct sticky position calculation logic.**
+
+The algorithm properly calculates cumulative left offsets for sticky positioning, accounting for visible columns and the checkbox column width.
+
+
+
+Fix the variable declarations based on static analysis hints:
+
+```diff
+-    let stickyLefts = [];",False,0
+gofiber/fiber,3457,ai_bot,inline,"_💡 Verification agent_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+**Error handling properly implemented for hex decoding**
+
+The implementation now correctly handles the case when the cookie value isn't a valid hex string by checking the error returned from `hex.DecodeString()` and returning early.
+
+
+
+However, this error handling code (lines 302-303) is not covered by tests. Consider adding a test case that sets an invalid hex string as the flash cookie value to verify that the function handles invalid input gracefully.
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Check if there are tests for the invalid hex decoding case
+rg -A 5 -B 5 'invalid.*hex|malformed.*cookie|bad.*cookie|FlashCookieName.*=.*[^a-fA-F0-9]' --glob ""*.go"" --type go
+```
+
+Length of output: 461
+
+---
+
+
+
+</details>
+
+**Add unit test for invalid hex decoding of flash cookie**
+
+The error handling around `hex.DecodeString(r.c.Cookies(FlashCookieName))` correctly returns early on malformed input, but there are no exis",True,0
+liam-hq/liam,3096,ai_bot,inline,The hardcoded analyzedRequirements object (lines 175-197) should be extracted to a configuration file or made configurable to support different testing scenarios without code modifications.,True,0
+Azure/azure-sdk-for-js,36797,ai_bot,inline,"Inconsistent casing: `PSobject` should be `PSObject` with an uppercase 'O' to match the PowerShell convention and the consistent usage throughout the rest of the codebase (e.g., in `eng/common/TestResources/New-TestResources.ps1`, `eng/common/scripts/Helpers/Package-Helpers.ps1`, `eng/common/scripts/Update-DocsMsMetadata.ps1`).
+```suggestion
+    if ($PkgArtifactDetails.PSObject.Properties.Name -contains ""skipVerifyChangeLog"") {
+```",True,0
+papermark/papermark,1778,ai_bot,review,"**Actionable comments posted: 6**
+
+<details>
+<summary>🔭 Outside diff range comments (2)</summary><blockquote>
+
+<details>
+<summary>pages/settings/webhooks/[id]/index.tsx (1)</summary><blockquote>
+
+`402-408`: **Apply consistent validation in delete handler**
+
+Validate `teamId` for consistency with other ID validations.
+
+
+
+```diff
+ try {
+   const webhookId = z.string().cuid().parse(id);
++  const validatedTeamId = z.string().cuid().parse(teamId);
+   const response = await fetch(
+-    `/api/teams/${teamId}/webhooks/${webhookId}`,
++    `/api/teams/${validatedTeamId}/webhooks/${webhookId}`,
+     {
+```
+
+</blockquote></details>
+<details>
+<summary>ee/features/permissions/components/dataroom-link-sheet.tsx (1)</summary><blockquote>
+
+`91-94`: **Improve type safety for router query parameters**
+
+The type assertion doesn't guarantee runtime type safety. Router query values can be `string | string[] | undefined`.
+
+
+
+```diff
+-const { id: targetId, groupId } = router.query as {
+-  id: string;
+-  groupI",False,1
+NewFuture/DDNS,521,ai_bot,inline,"The `TestEdgeOneProviderRealRequest` suite makes real API requests; per testing guidelines, HTTP interactions should be mocked to ensure tests are deterministic and do not depend on external services.",True,0
+liam-hq/liam,2476,ai_bot,review,"## Pull Request Overview
+
+Adds a protective rule to block direct edits of the `schema.sql` file via Claude Code and tidies up its related documentation.
+
+- Introduce a deny entry for `schema.sql` in `.claude/settings.json`
+- Remove a stray schema-edit warning line in `CLAUDE.md`
+
+### Reviewed Changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File                        | Description                                             |
+| --------------------------- | ------------------------------------------------------- |
+| CLAUDE.md                   | Removed an improperly formatted warning under the “Schema Changes” section |
+| .claude/settings.json       | Added `""Edit(frontend/internal-packages/db/schema/schema.sql)""` to the deny list     |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**CLAUDE.md:58**
+* [nitpick] Consider re-adding or rephrasing the explicit policy that schema files must not be edited dir",False,0
+giselles-ai/giselle,2215,ai_bot,review,"## Pull Request Overview
+
+This PR removes the unused `subscription` field from the `getWorkspaceTeam` function's return type to simplify the code. The change also updates the null coalescing operator from `||` to `??` for the `activeSubscriptionId` field.
+
+- Removes the unused `subscription` field from the return object
+- Updates the null coalescing operator for `activeSubscriptionId` from `||` to `??`
+
+
+
+
+
+---
+
+💡 <a href=""/giselles-ai/giselle/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",False,0
+giselles-ai/giselle,1801,ai_bot,inline,"### Bug: Redundant Web Search Logic Causes Inconsistency
+
+<!-- DESCRIPTION START -->
+The `Web Search` switch's `onCheckedChange` handler contains redundant logic. It updates the `tools` object locally via `onToolChange` and then again through the `onWebSearchChange` callback, which can lead to inconsistent states or race conditions. When enabling web search, the local `onToolChange` preparation also includes an unnecessary loop whose result is immediately overwritten.
+<!-- DESCRIPTION END -->
+
+<!-- LOCATIONS START
+internal-packages/workflow-designer-ui/src/editor/properties-panel/text-generation-node-properties-panel/model/anthropic.tsx#L163-L195
+LOCATIONS END -->
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MSJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjI3NThhMDBiLTEyMDAtNGVlYS1hZTViLTQ4ZDc2NTIyMjA0NiIsImVuY3J5cHRpb25LZXkiOiJFVFl0QkFTSmJHNDkxTl9jV2VQOUdIZlJPQkdjT2Y1dGRub1dPQTdMRFJBIiwi",True,1
+translate/translate,5812,human,inline,@copilot apply changes based on [this feedback](https://github.com/translate/translate/pull/5812#discussion_r2499097838),False,0

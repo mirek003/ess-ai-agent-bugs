@@ -22,6 +22,7 @@ def main():
     args = parser.parse_args()
 
     links = pd.read_csv(PROCESSED / "rq1_links.csv")
+    links = links[links["group"].isin(["agent", "human"])]
     # one link per (fix commit, inducing PR) pair, so large fixes are not over-represented
     pairs = links.drop_duplicates(["repo", "fix_sha", "number"])
     sample = (pairs.groupby("group", group_keys=False)

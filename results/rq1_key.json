@@ -1,0 +1,126 @@
+{
+  "prs": 25187,
+  "repos": 66,
+  "agent_prs": 5263,
+  "human_prs": 19924,
+  "rate_agent": 0.15485464563936918,
+  "rate_human": 0.15900421602087933,
+  "median_days_agent": 14.373020833333332,
+  "median_days_human": 21.010943287037037,
+  "fisher_or": 0.9691210100101737,
+  "fisher_p": 0.4702894523938201,
+  "gee": {
+    "odds_ratio": 0.9451841002100243,
+    "ci_low": 0.8512343074690042,
+    "ci_high": 1.0495030280747508,
+    "p_value": 0.29123454627796175
+  },
+  "gee_per_agent": {
+    "claude_code": {
+      "odds_ratio": 1.3247408832578187,
+      "ci_low": 1.1587462317593382,
+      "ci_high": 1.5145148779557727,
+      "p_value": 3.838607107121059e-05,
+      "p_holm": 0.00019193035535605295
+    },
+    "codex": {
+      "odds_ratio": 0.923838760827675,
+      "ci_low": 0.7757575163937909,
+      "ci_high": 1.1001866407625893,
+      "p_value": 0.37413306247570965,
+      "p_holm": 0.49286864832350763
+    },
+    "copilot": {
+      "odds_ratio": 0.8102073852786721,
+      "ci_low": 0.6700421861108231,
+      "ci_high": 0.979693548805194,
+      "p_value": 0.0298821131887579,
+      "p_holm": 0.0896463395662737
+    },
+    "cursor": {
+      "odds_ratio": 0.7536555796381729,
+      "ci_low": 0.4671666906076662,
+      "ci_high": 1.21583311511557,
+      "p_value": 0.24643432416175381,
+      "p_holm": 0.49286864832350763
+    },
+    "devin": {
+      "odds_ratio": 0.8139458270134757,
+      "ci_low": 0.6960928420530527,
+      "ci_high": 0.9517520785857442,
+      "p_value": 0.0098907772892819,
+      "p_holm": 0.0395631091571276
+    }
+  },
+  "kloc": {
+    "mean_agent": 5.263399443062517,
+    "mean_human": 7.657894126095185,
+    "u": 52223941.5,
+    "p": 0.48919033046497884,
+    "cliffs_delta": -0.003930278016752468
+  },
+  "robustness": [
+    {
+      "analysis": "Main model (GEE, all fixes)",
+      "agent_prs": 5263,
+      "odds_ratio": 0.9451841002100243,
+      "ci_low": 0.8512343074690042,
+      "ci_high": 1.0495030280747508,
+      "p_value": 0.29123454627796175
+    },
+    {
+      "analysis": "Only label-based bug fixes",
+      "agent_prs": 5263,
+      "odds_ratio": 0.9971862397686481,
+      "ci_low": 0.8003538010865113,
+      "ci_high": 1.242426031380154,
+      "p_value": 0.9799622792871404
+    },
+    {
+      "analysis": "Only pure agent PRs (no human commits)",
+      "agent_prs": 1251,
+      "odds_ratio": 0.6828696502056935,
+      "ci_low": 0.5675985627824975,
+      "ci_high": 0.8215506341067593,
+      "p_value": 5.262298813096988e-05
+    },
+    {
+      "analysis": "Without Claude Code PRs",
+      "agent_prs": 4125,
+      "odds_ratio": 0.8480000606504263,
+      "ci_low": 0.7664081038435003,
+      "ci_high": 0.9382783131556852,
+      "p_value": 0.0014019933528703272
+    },
+    {
+      "analysis": "CMH, repo x size-quartile strata (n=263)",
+      "agent_prs": 5263,
+      "odds_ratio": 0.837135225799965,
+      "ci_low": 0.7536873461472251,
+      "ci_high": 0.9298224122476713,
+      "p_value": 0.0009003490761732014
+    }
+  ],
+  "loo": {
+    "min_or": 0.9165550453346409,
+    "max_or": 0.9765472462966833,
+    "share_p_lt_05": 0.0,
+    "min_repo": "liam-hq/liam",
+    "max_repo": "casdoor/casdoor"
+  },
+  "pure_agent_prs": 1251,
+  "repo_level": {
+    "n": 66,
+    "rho_density": 0.061581496325985315,
+    "p_density": 0.6232862728400276,
+    "rho_rate": -0.17305324038239403,
+    "p_rate": 0.164669165688116,
+    "median_share": 0.2618515973892133,
+    "density_high": 0.9582329534688574,
+    "density_low": 0.8180826566476791,
+    "mw_p": 0.2900420085661509,
+    "cliffs_delta": 0.15243342516069788,
+    "repos_agent_worse": 21,
+    "repos_compared": 66
+  }
+}

@@ -9,10 +9,12 @@ Output: data/raw/prs/<owner>__<name>.jsonl (raw GraphQL nodes, one PR per line)
 Examples:
   python scripts/02_collect_prs.py --limit 5 --sample     # pilot: 5 random repos
   python scripts/02_collect_prs.py --repos owner/name     # specific repository
+  python scripts/02_collect_prs.py --study                # repos from 01b_sample_repos.py
   python scripts/02_collect_prs.py                        # all passing repos
 """
 import argparse
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pandas as pd
@@ -75,7 +77,6 @@ def collect_repo(full_name, cfg, page_size=25):
             oldest = created
             if cfg["window_start"] <= merged <= cfg["cutoff_date"]:
                 prs.append(pr)
-        print(f"    {len(prs)} PRs (created down to {oldest})")
         if not conn["pageInfo"]["hasNextPage"] or (oldest and oldest < stop_created):
             return prs
         cursor = conn["pageInfo"]["endCursor"]
@@ -87,11 +88,15 @@ def main():
     parser.add_argument("--repos", nargs="*", help="explicit owner/name list")
     parser.add_argument("--limit", type=int, help="max number of repos")
     parser.add_argument("--sample", action="store_true", help="random sample (seeded) instead of top by agent PRs")
+    parser.add_argument("--study", action="store_true", help="repos from data/processed/study_repos.csv")
+    parser.add_argument("--jobs", type=int, default=1, help="repositories collected in parallel")
     parser.add_argument("--force", action="store_true", help="re-download existing files")
     args = parser.parse_args()
 
     if args.repos:
         repos = args.repos
+    elif args.study:
+        repos = pd.read_csv(PROCESSED / "study_repos.csv")["repo"].tolist()
     else:
         meta = pd.read_csv(PROCESSED / "repos_metadata.csv")
         meta = meta[meta["passes_repo_filters"]]
@@ -103,18 +108,23 @@ def main():
 
     out_dir = RAW / "prs"
     out_dir.mkdir(exist_ok=True)
-    for i, full in enumerate(repos, 1):
+
+    def one(item):
+        i, full = item
         out = out_dir / f"{repo_slug(full)}.jsonl"
         if out.exists() and not args.force:
-            print(f"[{i}/{len(repos)}] {full}: already collected, skipping")
-            continue
-        print(f"[{i}/{len(repos)}] {full}")
+            return f"[{i}/{len(repos)}] {full}: already collected, skipping"
         prs = collect_repo(full, cfg)
         tmp = out.with_suffix(".part")
         with open(tmp, "w", encoding="utf-8") as f:
             for pr in prs:
                 f.write(json.dumps(pr, ensure_ascii=False) + "\n")
         tmp.replace(out)
+        return f"[{i}/{len(repos)}] {full}: {len(prs)} PRs"
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for msg in pool.map(one, enumerate(repos, 1)):
+            print(msg, flush=True)
 
 
 if __name__ == "__main__":

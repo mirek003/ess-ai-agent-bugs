@@ -1,0 +1,36 @@
+{
+  "chi2": 175.08034087999545,
+  "dof": 9,
+  "p_chi2": 5.3873981798828654e-33,
+  "cramers_v": 0.12349991645716552,
+  "mw_u": 13037758.0,
+  "p_severity": 0.1439630063299541,
+  "cliffs_delta": 0.013219031276859973,
+  "n_agent": 3055,
+  "n_human": 8424,
+  "s1_s2_agent": 0.8281505728314239,
+  "s1_s2_human": 0.8497150997150997,
+  "severity_sources": {
+    "default": 8668,
+    "keyword": 2544,
+    "label": 267
+  },
+  "manual": {
+    "n": 80,
+    "kappa_type": 0.3168604651162791,
+    "kappa_severity_weighted": 0.2602150537634407,
+    "agree_type": 0.4125,
+    "agree_severity": 0.6,
+    "sample_chi2": 5.992227695675972,
+    "sample_dof": 8,
+    "sample_p_chi2": 0.6481025486064671,
+    "sample_cramers_v": 0.2736838435055121,
+    "sample_mw_u": 850.0,
+    "sample_p_severity": 0.5909170580141063,
+    "sample_cliffs_delta": 0.0625,
+    "sample_n_agent": 40,
+    "sample_n_human": 40,
+    "sample_s1_s2_agent": 0.65,
+    "sample_s1_s2_human": 0.625
+  }
+}

@@ -17,6 +17,7 @@ Output: data/processed/fix_commits.csv, data/processed/szz_links.csv
 """
 import argparse
 import re
+from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
 
@@ -152,6 +153,7 @@ def main():
     cfg = selection()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repos", nargs="*")
+    parser.add_argument("--jobs", type=int, default=1, help="repositories processed in parallel")
     args = parser.parse_args()
 
     prs = pd.read_csv(PROCESSED / "prs.csv")
@@ -160,15 +162,16 @@ def main():
     fix_re, excl_re = re.compile(cfg["fix_keywords"]), re.compile(cfg["exclude_path_pattern"])
     bug_exclude_re = re.compile(cfg["fix_exclude"])
 
+    repos = [r for r in repos if (REPOS / repo_slug(r)).exists()]
     all_fixes, all_links = [], []
-    for i, full in enumerate(repos, 1):
-        if not (REPOS / repo_slug(full)).exists():
-            print(f"[{i}/{len(repos)}] {full}: not cloned, skipping")
-            continue
-        fixes, links = process_repo(full, prs, cfg, fix_re, excl_re, bug_exclude_re)
-        print(f"[{i}/{len(repos)}] {full}: {len(fixes)} fix commits, {len(links)} SZZ line links")
-        all_fixes += fixes
-        all_links += links
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        futures = [pool.submit(process_repo, full, prs[prs["repo"] == full], cfg, fix_re, excl_re, bug_exclude_re)
+                   for full in repos]
+        for i, (full, fut) in enumerate(zip(repos, futures), 1):
+            fixes, links = fut.result()
+            print(f"[{i}/{len(repos)}] {full}: {len(fixes)} fix commits, {len(links)} SZZ line links", flush=True)
+            all_fixes += fixes
+            all_links += links
 
     pd.DataFrame(all_fixes).to_csv(PROCESSED / "fix_commits.csv", index=False)
     pd.DataFrame(all_links, columns=["repo", "fix_sha", "fix_date", "fix_source", "fix_pr", "inducing_sha",
