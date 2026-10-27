@@ -3,58 +3,58 @@
   "window_end": "2026-03-31",
   "cutoff_date": "2026-10-01",
   "followup_days": 180,
-  "repos_collected": 212,
-  "repos_selected": 169,
+  "repos_collected": 226,
+  "repos_selected": 183,
   "languages": {
-    "TypeScript": 69,
-    "Python": 53,
-    "Go": 20,
-    "Java": 10,
+    "TypeScript": 79,
+    "Python": 54,
+    "Go": 21,
+    "Java": 12,
     "JavaScript": 4
   },
   "prs_by_group": {
-    "human": 40458,
-    "agent": 20662,
-    "bot": 10364,
-    "excluded": 3934
+    "human": 50623,
+    "agent": 21675,
+    "bot": 13157,
+    "excluded": 4878
   },
   "agent_prs_by_agent": {
-    "codex": 11775,
-    "claude_code": 4461,
-    "copilot": 2896,
-    "devin": 888,
-    "cursor": 624,
-    "jules": 18
+    "codex": 12009,
+    "claude_code": 4515,
+    "copilot": 3545,
+    "devin": 950,
+    "cursor": 625,
+    "jules": 31
   },
   "agent_signals": {
-    "branch": 8599,
-    "body": 7479,
-    "author": 3759,
-    "commit": 825
+    "branch": 8863,
+    "body": 7517,
+    "author": 4452,
+    "commit": 843
   },
-  "excluded_share_of_human": 0.08861957109389079,
-  "fix_commits": 42040,
+  "excluded_share_of_human": 0.08789030828273364,
+  "fix_commits": 49236,
   "fix_by_source": {
-    "keyword": 36727,
-    "label": 5313
+    "keyword": 42626,
+    "label": 6610
   },
   "fix_by_status": {
-    "ok": 28905,
-    "no_deleted_source_lines": 13037,
-    "too_many_files": 98
+    "ok": 33590,
+    "no_deleted_source_lines": 15542,
+    "too_many_files": 104
   },
-  "szz_line_links": 732523,
-  "valid_links": 351642,
-  "valid_pairs": 38045,
-  "stars_median": 1580.0,
-  "commits_in_window": 92019,
-  "bug_reports": 2728,
-  "median_days_to_close_bug": 4.693888888888889,
+  "szz_line_links": 819169,
+  "valid_links": 396765,
+  "valid_pairs": 43271,
+  "stars_median": 1905.5,
+  "commits_in_window": 108438,
+  "bug_reports": 3344,
+  "median_days_to_close_bug": 5.199212962962963,
   "languages_selected": {
-    "TypeScript": 69,
-    "Python": 53,
-    "Go": 20,
-    "Java": 10,
+    "TypeScript": 79,
+    "Python": 54,
+    "Go": 21,
+    "Java": 12,
     "JavaScript": 4
   }
 }

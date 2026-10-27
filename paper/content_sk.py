@@ -83,9 +83,11 @@ def write(P, k):
     esc = {r["group"]: r for r in r3.get("escape", [])}
     m3 = r3.get("models", {})
     man = r2.get("manual", {})
-    worst = max(pa.items(), key=lambda kv: kv[1]["odds_ratio"])
-    sig_best = {a: v for a, v in pa.items() if v["p_value"] < 0.05 and v["odds_ratio"] < 1}
-    best = min((sig_best or pa).items(), key=lambda kv: kv[1]["odds_ratio"])
+    big = set(k["rq1_descriptive"].query("prs >= 100")["agent_group"])
+    pa_big = {a: v for a, v in pa.items() if a in big}
+    worst = max(pa_big.items(), key=lambda kv: kv[1]["odds_ratio"])
+    sig_best = {a: v for a, v in pa_big.items() if v["p_value"] < 0.05 and v["odds_ratio"] < 1}
+    best = min((sig_best or pa_big).items(), key=lambda kv: kv[1]["odds_ratio"])
     A = lambda a: AGENT_NAMES.get(a, a)  # noqa: E731
 
     P.title("Zavádzajú pull requesty od AI agentov viac chýb? Vznik, závažnosť a odhalenie chýb v kóde "
@@ -178,8 +180,10 @@ def write(P, k):
         f"{ds.get('window_end', '2026-03-31')}. Históriu a opravy sme sledovali do {ds.get('cutoff_date', '2026-10-01')}, "
         f"takže každý PR má presne {ds.get('followup_days', 180)} dní na prejavenie chyby (bez skreslenia novších PR). "
         f"Tabuľka 1 ukazuje postup výberu. Z {i_(f['01_has_release_or_tag'])} vhodných repozitárov sme náhodne (pevný "
-        f"seed) vybrali {i_(f['01b_study_sample'] - 5)} repozitárov menších ako 500 MB a s menej ako 5 000 zlúčenými PR (zber "
-        f"a klonovanie všetkých nebol realizovateľný) a pridali 5 pilotných repozitárov. Vyradili sme repozitáre s menej ako 10 agent alebo "
+        f"seed) vybrali {i_(f['01b_study_sample'] - 5 - f.get('01b_larger_added', 0))} repozitárov menších ako 500 MB a s "
+        f"menej ako 5 000 zlúčenými PR (zber a klonovanie všetkých nebol realizovateľný), pridali 5 pilotných repozitárov"
+        + (f" a {f['01b_larger_added']} väčších repozitárov s 5 000 – 8 100 zlúčenými PR" if f.get('01b_larger_added') else "")
+        + f". Vyradili sme repozitáre s menej ako 10 agent alebo "
         f"10 ľudskými PR v okne. Zostalo **{r1['repos']} repozitárov**.")
     rows = [
         ["Repozitáre so zlúčenými agent PR v okne (AIDev v4)", i_(f["01_candidate_repos"])],
@@ -188,7 +192,7 @@ def write(P, k):
         ["≥ 10 zlúčených agent PR", i_(f["01_pre_agent_prs>=10"])],
         ["Dostupný, nearchivovaný, ≥ 100 hviezd, zapnuté issues", i_(f["01_issues_enabled"])],
         ["Má release alebo tag", i_(f["01_has_release_or_tag"])],
-        ["Náhodná vzorka (+ 5 pilotných repozitárov)", i_(f["01b_study_sample"])],
+        ["Pod 500 MB a 5 000 PR (+ 5 pilotných a väčšie repozitáre)", i_(f["01b_study_sample"])],
         ["≥ 10 agent a ≥ 10 ľudských PR v okne (finálne)", i_(r1["repos"])],
     ]
     P.table(["Krok výberu", "Repozitáre"], rows, "Postup výberu repozitárov.", "Tabuľka", widths=[12, 3])

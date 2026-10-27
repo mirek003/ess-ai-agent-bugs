@@ -163,8 +163,10 @@ def write(P, k):
         f"{ds.get('window_end', '2026-03-31')}; history and fixes were observed until {ds.get('cutoff_date', '2026-10-01')}, "
         f"so that every PR has exactly {ds.get('followup_days', 180)} days of follow-up (no right-censoring). "
         f"Table 1 shows the selection funnel. From the {integer(f['01_has_release_or_tag'])} eligible repositories "
-        f"we drew a seeded random sample of {integer(f['01b_study_sample'] - 5)} repositories below 500 MB and 5,000 "
-        f"merged PRs (collecting and cloning all of them was not feasible) and added the five pilot repositories. Repositories with fewer than 10 agent "
+        f"we took the {integer(f['01b_study_sample'] - 5 - f.get('01b_larger_added', 0))} repositories below 500 MB and "
+        f"5,000 merged PRs (collecting and cloning all of them was not feasible), added the five pilot repositories"
+        + (f" and {f['01b_larger_added']} larger repositories with 5,000–8,100 merged PRs" if f.get('01b_larger_added') else "")
+        + f". Repositories with fewer than 10 agent "
         f"or 10 human PRs in the window were excluded, leaving **{r1['repos']} repositories**.")
     funnel_rows = [
         ["Repositories with merged agent PRs in the window (AIDev v4)", integer(f["01_candidate_repos"])],
@@ -173,7 +175,7 @@ def write(P, k):
         ["≥ 10 merged agent PRs", integer(f["01_pre_agent_prs>=10"])],
         ["Accessible, not archived, ≥ 100 stars, issues enabled", integer(f["01_issues_enabled"])],
         ["Has a release or tag", integer(f["01_has_release_or_tag"])],
-        ["Seeded random sample (+ 5 pilot repositories)", integer(f["01b_study_sample"])],
+        ["Below 500 MB and 5,000 PRs (+ 5 pilot and larger repositories)", integer(f["01b_study_sample"])],
         ["≥ 10 agent and ≥ 10 human PRs in the window (final)", integer(r1["repos"])],
     ]
     P.table(["Selection step", "Repositories"], funnel_rows, "Repository selection funnel.", "Table",
@@ -354,7 +356,8 @@ def write(P, k):
 
     # ------------------------------------------------------------------ 5
     P.h1("5  Discussion")
-    P.p("**Agents are not one population.** " + discussion_agents(pa, no_cc) + " Studies and policies that treat "
+    big = set(k["rq1_descriptive"].query("prs >= 100")["agent_group"])
+    P.p("**Agents are not one population.** " + discussion_agents({a: v for a, v in pa.items() if a in big}, no_cc) + " Studies and policies that treat "
         "\"AI-generated code\" as a single category hide these differences; the agent and the way it is used "
         "(autonomous issue-to-PR agents vs. a developer driving an agent locally) matter.")
     P.p("**Implications for maintainers and reviewers.** " + (discussion_review(inten) if inten else "")
