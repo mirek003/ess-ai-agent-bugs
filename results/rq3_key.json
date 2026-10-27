@@ -1,204 +1,204 @@
 {
-  "prs": 9357,
-  "prs_with_review_data": 7219,
+  "prs": 15517,
+  "prs_with_review_data": 8912,
   "intensity": [
     {
       "metric": "Reviewer comments per PR",
-      "agent_median": 1.0,
+      "agent_median": 0.0,
       "human_median": 1.0,
-      "agent_mean": 3.2696180885426562,
-      "human_mean": 3.438446507083537,
-      "p_value": 0.7537699796796778,
-      "cliffs_delta": 0.0036327567599377763,
+      "agent_mean": 1.8617314454053027,
+      "human_mean": 3.080696836203444,
+      "p_value": 5.592715046996644e-105,
+      "cliffs_delta": -0.19425890180637176,
       "odds_ratio": NaN
     },
     {
       "metric": "Human reviewer comments per PR",
       "agent_median": 0.0,
       "human_median": 0.0,
-      "agent_mean": 1.3528405852175565,
-      "human_mean": 1.147532975085491,
-      "p_value": 9.368329466521962e-14,
-      "cliffs_delta": 0.07993874891967326,
+      "agent_mean": 0.7385726503848712,
+      "human_mean": 1.0514617541049258,
+      "p_value": 2.1945502568055116e-34,
+      "cliffs_delta": -0.0956855915019719,
       "odds_ratio": NaN
     },
     {
       "metric": "AI review-bot comments per PR",
       "agent_median": 0.0,
       "human_median": 0.0,
-      "agent_mean": 1.9167775033250998,
-      "human_mean": 2.290913531998046,
-      "p_value": 0.16990908871040022,
-      "cliffs_delta": -0.0146366579566024,
+      "agent_mean": 1.1231587950204314,
+      "human_mean": 2.029235082098518,
+      "p_value": 1.483566100768489e-64,
+      "cliffs_delta": -0.13547044251257928,
       "odds_ratio": NaN
     },
     {
       "metric": "Distinct human reviewers",
-      "agent_median": 1.0,
+      "agent_median": 0.0,
       "human_median": 1.0,
-      "agent_mean": 0.7976439293178795,
-      "human_mean": 0.7110405471421593,
-      "p_value": 0.000840133521415598,
-      "cliffs_delta": 0.03696019283118796,
+      "agent_mean": 0.4381830276537109,
+      "human_mean": 0.6487785342410893,
+      "p_value": 5.917726131507256e-107,
+      "cliffs_delta": -0.1882348716778104,
       "odds_ratio": NaN
     },
     {
       "metric": "Hours from opening to merge",
-      "agent_median": 1.6975,
-      "human_median": 2.1054166666666667,
-      "agent_mean": 47.37445378639137,
-      "human_mean": 91.73992468653314,
-      "p_value": 6.771693476234431e-05,
-      "cliffs_delta": -0.04793782553095548,
+      "agent_median": 0.14027777777777778,
+      "human_median": 1.79875,
+      "agent_mean": 26.434047588879384,
+      "human_mean": 90.21438659725004,
+      "p_value": 3.8127803528483827e-303,
+      "cliffs_delta": -0.3692106285406215,
       "odds_ratio": NaN
     },
     {
       "metric": "Merged without any review",
       "agent_median": NaN,
       "human_median": NaN,
-      "agent_mean": 0.3188295648869466,
-      "human_mean": 0.2708842208109428,
-      "p_value": 4.7419344514140023e-07,
+      "agent_mean": 0.5749311032975387,
+      "human_mean": 0.3081698037645174,
+      "p_value": 7.343507505039042e-216,
       "cliffs_delta": NaN,
-      "odds_ratio": 1.259840558986761
+      "odds_ratio": 3.0364484212327607
     },
     {
       "metric": "PRs with a review-caught defect",
       "agent_median": NaN,
       "human_median": NaN,
-      "agent_mean": 0.1924757742732282,
-      "human_mean": 0.20151441133365902,
-      "p_value": 0.2822708015573232,
+      "agent_mean": 0.11755202888910006,
+      "human_mean": 0.1814177012414898,
+      "p_value": 4.00459332805846e-26,
       "cliffs_delta": NaN,
-      "odds_ratio": 0.9444554723707664
+      "odds_ratio": 0.6010681416968457
     },
     {
       "metric": "... caught by a human reviewer",
       "agent_median": NaN,
       "human_median": NaN,
-      "agent_mean": 0.08987269618088542,
-      "human_mean": 0.06424035173424524,
-      "p_value": 4.743856468967796e-06,
+      "agent_mean": 0.050460895181982324,
+      "human_mean": 0.0578694433319984,
+      "p_value": 0.05489942943082845,
       "cliffs_delta": NaN,
-      "odds_ratio": 1.4384078045992523
+      "odds_ratio": 0.8651748388330042
     },
     {
       "metric": "PRs with an escaped bug",
       "agent_median": NaN,
       "human_median": NaN,
-      "agent_mean": 0.15485464563936918,
-      "human_mean": 0.1880801172447484,
-      "p_value": 2.3925143375795678e-05,
+      "agent_mean": 0.13836358452912667,
+      "human_mean": 0.1830196235482579,
+      "p_value": 1.0199215738749613e-12,
       "cliffs_delta": NaN,
-      "odds_ratio": 0.7909756610296179
+      "odds_ratio": 0.7168226615429653
     },
     {
       "metric": "PRs with a post-release bug",
       "agent_median": NaN,
       "human_median": NaN,
-      "agent_mean": 0.10906327189815694,
-      "human_mean": 0.1316560820713239,
-      "p_value": 0.0009096472384076728,
+      "agent_mean": 0.07573885774018815,
+      "human_mean": 0.13055666800160193,
+      "p_value": 1.0642876329115511e-26,
       "cliffs_delta": NaN,
-      "odds_ratio": 0.8073883889622853
+      "odds_ratio": 0.5457154878013395
     }
   ],
   "escape": [
     {
       "group": "agent",
-      "prs": 5263,
-      "caught_defects": 2773,
-      "escaped_bugs": 1529,
-      "escape_ratio": 0.35541608554160853,
-      "post_release_prs": 574,
-      "post_release_share_of_escaped": 0.7042944785276074
+      "prs": 10523,
+      "caught_defects": 3215,
+      "escaped_bugs": 2788,
+      "escape_ratio": 0.4644344494419457,
+      "post_release_prs": 797,
+      "post_release_share_of_escaped": 0.5473901098901099
     },
     {
       "group": "human",
-      "prs": 4094,
-      "caught_defects": 2694,
-      "escaped_bugs": 1392,
-      "escape_ratio": 0.3406754772393539,
-      "post_release_prs": 539,
-      "post_release_share_of_escaped": 0.7
+      "prs": 4994,
+      "caught_defects": 2840,
+      "escaped_bugs": 1659,
+      "escape_ratio": 0.3687486108024005,
+      "post_release_prs": 652,
+      "post_release_share_of_escaped": 0.7133479212253829
     },
     {
       "group": "claude_code",
-      "prs": 1138,
-      "caught_defects": 1118,
-      "escaped_bugs": 796,
-      "escape_ratio": 0.4158829676071055,
-      "post_release_prs": 254,
-      "post_release_share_of_escaped": 0.7298850574712644
+      "prs": 1570,
+      "caught_defects": 1306,
+      "escaped_bugs": 1275,
+      "escape_ratio": 0.49399457574583494,
+      "post_release_prs": 385,
+      "post_release_share_of_escaped": 0.7715430861723447
     },
     {
       "group": "codex",
-      "prs": 1649,
-      "caught_defects": 331,
-      "escaped_bugs": 166,
-      "escape_ratio": 0.33400402414486924,
-      "post_release_prs": 85,
-      "post_release_share_of_escaped": 0.7522123893805309
+      "prs": 6057,
+      "caught_defects": 456,
+      "escaped_bugs": 806,
+      "escape_ratio": 0.6386687797147385,
+      "post_release_prs": 118,
+      "post_release_share_of_escaped": 0.22433460076045628
     },
     {
       "group": "copilot",
-      "prs": 1503,
-      "caught_defects": 971,
-      "escaped_bugs": 356,
-      "escape_ratio": 0.26827430293896004,
-      "post_release_prs": 149,
-      "post_release_share_of_escaped": 0.7163461538461539
+      "prs": 1844,
+      "caught_defects": 1091,
+      "escaped_bugs": 465,
+      "escape_ratio": 0.29884318766066836,
+      "post_release_prs": 195,
+      "post_release_share_of_escaped": 0.7303370786516854
     },
     {
       "group": "cursor",
-      "prs": 342,
-      "caught_defects": 189,
-      "escaped_bugs": 89,
-      "escape_ratio": 0.32014388489208634,
-      "post_release_prs": 17,
-      "post_release_share_of_escaped": 0.2698412698412698
+      "prs": 411,
+      "caught_defects": 197,
+      "escaped_bugs": 117,
+      "escape_ratio": 0.37261146496815284,
+      "post_release_prs": 27,
+      "post_release_share_of_escaped": 0.34615384615384615
     },
     {
       "group": "devin",
-      "prs": 631,
-      "caught_defects": 164,
-      "escaped_bugs": 122,
-      "escape_ratio": 0.42657342657342656,
-      "post_release_prs": 69,
-      "post_release_share_of_escaped": 0.8313253012048193
+      "prs": 641,
+      "caught_defects": 165,
+      "escaped_bugs": 125,
+      "escape_ratio": 0.43103448275862066,
+      "post_release_prs": 72,
+      "post_release_share_of_escaped": 0.8372093023255814
     }
   ],
   "models": {
     "caught ~ agent": {
-      "odds_ratio": 1.1977409301279733,
-      "ci_low": 0.9270341156713281,
-      "ci_high": 1.5474978875668928,
-      "p_value": 0.16747669390699826
+      "odds_ratio": 1.1756105477650336,
+      "ci_low": 0.9291882491017952,
+      "ci_high": 1.4873844577268152,
+      "p_value": 0.17765046437613885
     },
     "escaped ~ agent + review": {
-      "odds_ratio": 0.9185979695966434,
-      "ci_low": 0.7436718752102618,
-      "ci_high": 1.134670084852272,
-      "p_value": 0.4308346925910622
+      "odds_ratio": 0.9967819347955561,
+      "ci_low": 0.8318373462672956,
+      "ci_high": 1.1944332987611566,
+      "p_value": 0.9721408637167405
     },
     "escaped | defect found": {
-      "odds_ratio": 0.7858866349089241,
-      "ci_low": 0.5881318561199125,
-      "ci_high": 1.050134925530285,
-      "p_value": 0.10327294918314162
+      "odds_ratio": 0.7992173022227148,
+      "ci_low": 0.6203019456336782,
+      "ci_high": 1.0297376957598154,
+      "p_value": 0.08303698390143176
     },
     "post_release | escaped": {
-      "odds_ratio": 0.9906322703085171,
-      "ci_low": 0.8024229900041633,
-      "ci_high": 1.2229862643535614,
-      "p_value": 0.9302361958071153
+      "odds_ratio": 0.9805633586612451,
+      "ci_low": 0.8101047496514321,
+      "ci_high": 1.1868891038630904,
+      "p_value": 0.8403443966476911
     }
   },
   "comment_rule": {
     "n": 80,
     "precision": 0.475,
-    "recall": 0.7323194754387414,
-    "f1": 0.5762381174328235,
+    "recall": 0.7308523848867297,
+    "f1": 0.5757833830611134,
     "kappa": 0.42499999999999993
   }
 }

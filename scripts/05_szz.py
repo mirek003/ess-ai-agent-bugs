@@ -154,6 +154,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repos", nargs="*")
     parser.add_argument("--jobs", type=int, default=1, help="repositories processed in parallel")
+    parser.add_argument("--only-new", action="store_true",
+                        help="keep existing results and process only repositories not yet in szz_links.csv")
     args = parser.parse_args()
 
     prs = pd.read_csv(PROCESSED / "prs.csv")
@@ -164,6 +166,14 @@ def main():
 
     repos = [r for r in repos if (REPOS / repo_slug(r)).exists()]
     all_fixes, all_links = [], []
+    if args.only_new and (PROCESSED / "fix_commits.csv").exists():
+        old_fixes = pd.read_csv(PROCESSED / "fix_commits.csv")
+        old_links = pd.read_csv(PROCESSED / "szz_links.csv")
+        done = set(old_fixes["repo"]) & set(repos)
+        all_fixes = old_fixes[old_fixes["repo"].isin(done)].to_dict("records")
+        all_links = old_links[old_links["repo"].isin(done)].to_dict("records")
+        repos = [r for r in repos if r not in done]
+        print(f"keeping results of {len(done)} repositories, processing {len(repos)} new ones")
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         futures = [pool.submit(process_repo, full, prs[prs["repo"] == full], cfg, fix_re, excl_re, bug_exclude_re)
                    for full in repos]

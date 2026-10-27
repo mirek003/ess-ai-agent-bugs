@@ -478,11 +478,11 @@ def rq3_answer(inten, esc, m3):
     nr, ca = inten["Merged without any review"], inten["PRs with a review-caught defect"]
     hc = inten["Human reviewer comments per PR"]
     return (f"Agent PRs are {'more' if nr['agent_mean'] > nr['human_mean'] else 'less'} often merged without any "
-            f"review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) and merged faster, but when they are "
-            f"reviewed they receive a similar number of human comments (mean {num(hc['agent_mean'], 1)} vs. "
+            f"review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) and merged faster; when they are "
+            f"reviewed they receive {'a similar number of' if abs(hc['agent_mean'] - hc['human_mean']) < 0.3 else ('fewer' if hc['agent_mean'] < hc['human_mean'] else 'more')} human comments (mean {num(hc['agent_mean'], 1)} vs. "
             f"{num(hc['human_mean'], 1)}). Defects were "
             f"caught in review in {pct(ca['agent_mean'])} of agent PRs vs. {pct(ca['human_mean'])} of human PRs. The "
-            f"escape ratio was similar ({pct(esc['agent']['escape_ratio'])} vs. {pct(esc['human']['escape_ratio'])}), "
+            f"escape ratio was {'similar' if abs(esc['agent']['escape_ratio'] - esc['human']['escape_ratio']) < 0.05 else ('higher for agent PRs' if esc['agent']['escape_ratio'] > esc['human']['escape_ratio'] else 'lower for agent PRs')} ({pct(esc['agent']['escape_ratio'])} vs. {pct(esc['human']['escape_ratio'])}), "
             f"i.e. most observable defects were caught before the merge, mostly with the help of AI review bots, and about {pct(esc['agent']['post_release_share_of_escaped'], 0)} "
             f"(agent) and {pct(esc['human']['post_release_share_of_escaped'], 0)} (human) of the escaped bugs reached "
             f"a release before they were fixed.")
@@ -519,6 +519,6 @@ def conclusion(r1, r2, r3, agent_sig, direction, inten, biggest):
         s += (f" The types and severity of the introduced bugs were similar ({effect_v(r2['cramers_v'])} and "
               f"{effect_d(r2['cliffs_delta'])} effects).")
     if r3 and inten:
-        s += (" Agent PRs were more often merged without any review, yet the share of observable defects caught in "
-              "review was similar in both groups; escaped bugs usually reached a release before they were fixed.")
+        s += (" Agent PRs were more often merged without any review and fewer of their defects were caught in "
+              "review, and escaped bugs often reached a release before they were fixed.")
     return s

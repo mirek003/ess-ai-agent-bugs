@@ -7,7 +7,7 @@ P=.venv/Scripts/python.exe
 $P -u scripts/10_collect_reviews.py --jobs 4 > data/reviews.log 2>&1 &
 REV=$!
 $P -u scripts/07_analysis_rq1.py
-$P -u scripts/08_sample_szz_validation.py --per-group 30
+[ -f data/coding/szz_validation_sample.csv ] || $P -u scripts/08_sample_szz_validation.py --per-group 30
 $P -u scripts/09_rq2_bug_types.py --per-group 40
 wait $REV
 $P -u scripts/11_rq3_detection.py --sample 80

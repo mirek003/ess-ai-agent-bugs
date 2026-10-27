@@ -361,10 +361,10 @@ def write(P, k):
         hcm = inten["Human reviewer comments per PR"]
         P.box(f"**Odpoveď na RQ3.** Agent PR sú {'častejšie' if nr['agent_mean'] > nr['human_mean'] else 'zriedkavejšie'} "
               f"zlúčené bez akéhokoľvek review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) a rýchlejšie, ale "
-              f"keď review dostanú, majú podobný počet komentárov od ľudí (priemer {n2(hcm['agent_mean'], 1)} vs. "
+              f"keď review dostanú, majú {'podobný počet' if abs(hcm['agent_mean'] - hcm['human_mean']) < 0.3 else ('menej' if hcm['agent_mean'] < hcm['human_mean'] else 'viac')} komentárov od ľudí (priemer {n2(hcm['agent_mean'], 1)} vs. "
               f"{n2(hcm['human_mean'], 1)}). "
               f"Chyba bola zachytená v review v {pct(ca['agent_mean'])} agent PR vs. {pct(ca['human_mean'])} ľudských PR. "
-              f"Podiel únikov bol podobný ({pct(esc['agent']['escape_ratio'])} vs. {pct(esc['human']['escape_ratio'])}), "
+              f"Podiel únikov bol {'podobný' if abs(esc['agent']['escape_ratio'] - esc['human']['escape_ratio']) < 0.05 else ('vyšší pri agent PR' if esc['agent']['escape_ratio'] > esc['human']['escape_ratio'] else 'nižší pri agent PR')} ({pct(esc['agent']['escape_ratio'])} vs. {pct(esc['human']['escape_ratio'])}), "
               f"väčšina pozorovateľných chýb sa teda zachytila pred zlúčením, najmä vďaka AI review botom, a približne "
               f"{pct(esc['agent']['post_release_share_of_escaped'], 0)} (agent) a "
               f"{pct(esc['human']['post_release_share_of_escaped'], 0)} (človek) uniknutých chýb sa pred opravou "
@@ -424,8 +424,8 @@ def write(P, k):
         concl += (f" Typy a závažnosť zavedených chýb boli podobné ({ev(r2['cramers_v'])} a {ed(r2['cliffs_delta'])} "
                   f"efekt).")
     if inten:
-        concl += (" Agent PR boli častejšie zlúčené bez review, podiel chýb zachytených v review bol však v oboch "
-                  "skupinách podobný a uniknuté chyby sa zvyčajne dostali do vydanej verzie.")
+        concl += (" Agent PR boli častejšie zlúčené bez review, menej ich chýb sa zachytilo v review a uniknuté "
+                  "chyby sa často dostali do vydanej verzie.")
     concl += (" Ďalšia práca by mala rozšíriť vzorku o viac repozitárov a o obdobie po konci pokrytia AIDev, doplniť "
               "druhého nezávislého hodnotiteľa ručného kódovania a skúmať aj nezlúčené agent PR a úlohy, ktoré agenti "
               "dostávajú.")

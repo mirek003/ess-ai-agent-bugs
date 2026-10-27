@@ -3,47 +3,47 @@
   "window_end": "2026-03-31",
   "cutoff_date": "2026-10-01",
   "followup_days": 180,
-  "repos_collected": 90,
-  "repos_selected": 66,
+  "repos_collected": 115,
+  "repos_selected": 88,
   "languages": {
-    "TypeScript": 27,
-    "Python": 21,
-    "Go": 6,
-    "Java": 3,
-    "JavaScript": 1
+    "TypeScript": 32,
+    "Python": 28,
+    "Go": 9,
+    "Java": 7,
+    "JavaScript": 3
   },
   "prs_by_group": {
-    "human": 19924,
-    "agent": 5263,
-    "bot": 3523,
-    "excluded": 1558
+    "human": 22804,
+    "agent": 10523,
+    "bot": 4658,
+    "excluded": 1714
   },
   "agent_prs_by_agent": {
-    "codex": 1649,
-    "copilot": 1503,
-    "claude_code": 1138,
-    "devin": 631,
-    "cursor": 342
+    "codex": 6057,
+    "copilot": 1844,
+    "claude_code": 1570,
+    "devin": 641,
+    "cursor": 411
   },
   "agent_signals": {
-    "author": 2140,
-    "branch": 1911,
-    "body": 778,
-    "commit": 434
+    "branch": 6104,
+    "author": 2486,
+    "body": 1477,
+    "commit": 456
   },
-  "excluded_share_of_human": 0.07252583558327902,
-  "fix_commits": 14950,
+  "excluded_share_of_human": 0.06990782282404764,
+  "fix_commits": 20889,
   "fix_by_source": {
-    "keyword": 12531,
-    "label": 2419
+    "keyword": 17939,
+    "label": 2950
   },
   "fix_by_status": {
-    "ok": 10487,
-    "no_deleted_source_lines": 4419,
-    "too_many_files": 44
+    "ok": 14686,
+    "no_deleted_source_lines": 6151,
+    "too_many_files": 52
   },
-  "szz_line_links": 273433,
-  "valid_links": 110737,
-  "valid_pairs": 13340,
-  "stars_median": 1415.5
+  "szz_line_links": 356089,
+  "valid_links": 141113,
+  "valid_pairs": 17133,
+  "stars_median": 1114.0
 }

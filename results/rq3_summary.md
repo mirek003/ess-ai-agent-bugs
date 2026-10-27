@@ -4,37 +4,37 @@
 
 | metric                          |   agent_median |   human_median |   agent_mean |   human_mean |   p_value |   cliffs_delta |   odds_ratio |
 |:--------------------------------|---------------:|---------------:|-------------:|-------------:|----------:|---------------:|-------------:|
-| Reviewer comments per PR        |          1.000 |          1.000 |        3.270 |        3.438 |     0.754 |          0.004 |      nan     |
-| Human reviewer comments per PR  |          0.000 |          0.000 |        1.353 |        1.148 |     0.000 |          0.080 |      nan     |
-| AI review-bot comments per PR   |          0.000 |          0.000 |        1.917 |        2.291 |     0.170 |         -0.015 |      nan     |
-| Distinct human reviewers        |          1.000 |          1.000 |        0.798 |        0.711 |     0.001 |          0.037 |      nan     |
-| Hours from opening to merge     |          1.698 |          2.105 |       47.374 |       91.740 |     0.000 |         -0.048 |      nan     |
-| Merged without any review       |        nan     |        nan     |        0.319 |        0.271 |     0.000 |        nan     |        1.260 |
-| PRs with a review-caught defect |        nan     |        nan     |        0.192 |        0.202 |     0.282 |        nan     |        0.944 |
-| ... caught by a human reviewer  |        nan     |        nan     |        0.090 |        0.064 |     0.000 |        nan     |        1.438 |
-| PRs with an escaped bug         |        nan     |        nan     |        0.155 |        0.188 |     0.000 |        nan     |        0.791 |
-| PRs with a post-release bug     |        nan     |        nan     |        0.109 |        0.132 |     0.001 |        nan     |        0.807 |
+| Reviewer comments per PR        |          0.000 |          1.000 |        1.862 |        3.081 |     0.000 |         -0.194 |      nan     |
+| Human reviewer comments per PR  |          0.000 |          0.000 |        0.739 |        1.051 |     0.000 |         -0.096 |      nan     |
+| AI review-bot comments per PR   |          0.000 |          0.000 |        1.123 |        2.029 |     0.000 |         -0.135 |      nan     |
+| Distinct human reviewers        |          0.000 |          1.000 |        0.438 |        0.649 |     0.000 |         -0.188 |      nan     |
+| Hours from opening to merge     |          0.140 |          1.799 |       26.434 |       90.214 |     0.000 |         -0.369 |      nan     |
+| Merged without any review       |        nan     |        nan     |        0.575 |        0.308 |     0.000 |        nan     |        3.036 |
+| PRs with a review-caught defect |        nan     |        nan     |        0.118 |        0.181 |     0.000 |        nan     |        0.601 |
+| ... caught by a human reviewer  |        nan     |        nan     |        0.050 |        0.058 |     0.055 |        nan     |        0.865 |
+| PRs with an escaped bug         |        nan     |        nan     |        0.138 |        0.183 |     0.000 |        nan     |        0.717 |
+| PRs with a post-release bug     |        nan     |        nan     |        0.076 |        0.131 |     0.000 |        nan     |        0.546 |
 
 ## Caught vs. escaped
 
 | group       |   prs |   caught_defects |   escaped_bugs |   escape_ratio |   post_release_prs |   post_release_share_of_escaped |
 |:------------|------:|-----------------:|---------------:|---------------:|-------------------:|--------------------------------:|
-| agent       |  5263 |             2773 |           1529 |          0.355 |                574 |                           0.704 |
-| human       |  4094 |             2694 |           1392 |          0.341 |                539 |                           0.700 |
-| claude_code |  1138 |             1118 |            796 |          0.416 |                254 |                           0.730 |
-| codex       |  1649 |              331 |            166 |          0.334 |                 85 |                           0.752 |
-| copilot     |  1503 |              971 |            356 |          0.268 |                149 |                           0.716 |
-| cursor      |   342 |              189 |             89 |          0.320 |                 17 |                           0.270 |
-| devin       |   631 |              164 |            122 |          0.427 |                 69 |                           0.831 |
+| agent       | 10523 |             3215 |           2788 |          0.464 |                797 |                           0.547 |
+| human       |  4994 |             2840 |           1659 |          0.369 |                652 |                           0.713 |
+| claude_code |  1570 |             1306 |           1275 |          0.494 |                385 |                           0.772 |
+| codex       |  6057 |              456 |            806 |          0.639 |                118 |                           0.224 |
+| copilot     |  1844 |             1091 |            465 |          0.299 |                195 |                           0.730 |
+| cursor      |   411 |              197 |            117 |          0.373 |                 27 |                           0.346 |
+| devin       |   641 |              165 |            125 |          0.431 |                 72 |                           0.837 |
 
 ## Logistic GEE (clustered by repository), odds ratio of is_agent
 
 |                          |   odds_ratio |   ci_low |   ci_high |   p_value |
 |:-------------------------|-------------:|---------:|----------:|----------:|
-| caught ~ agent           |        1.198 |    0.927 |     1.547 |     0.167 |
-| escaped ~ agent + review |        0.919 |    0.744 |     1.135 |     0.431 |
-| escaped | defect found   |        0.786 |    0.588 |     1.050 |     0.103 |
-| post_release | escaped   |        0.991 |    0.802 |     1.223 |     0.930 |
+| caught ~ agent           |        1.176 |    0.929 |     1.487 |     0.178 |
+| escaped ~ agent + review |        0.997 |    0.832 |     1.194 |     0.972 |
+| escaped | defect found   |        0.799 |    0.620 |     1.030 |     0.083 |
+| post_release | escaped   |        0.981 |    0.810 |     1.187 |     0.840 |
 
 ## Validation of the defect-comment rule
 

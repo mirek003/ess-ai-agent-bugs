@@ -1,35 +1,35 @@
 # RQ2 results
 
-Bugs (fix commit x inducing PR pairs): agent 3055, human 8424
+Bugs (fix commit x inducing PR pairs): agent 5020, human 9990
 
 ## Bug types (rule-based, all bugs)
 
 | type                    |   agent |   human |   agent_share |   human_share |   odds_ratio |   p_value |   p_holm |
 |:------------------------|--------:|--------:|--------------:|--------------:|-------------:|----------:|---------:|
-| API misuse / type error |     353 |     978 |         0.116 |         0.116 |        0.995 |     0.947 |    1.000 |
-| UI/UX                   |     413 |     825 |         0.135 |         0.098 |        1.440 |     0.000 |    0.000 |
-| concurrency             |     311 |     599 |         0.102 |         0.071 |        1.481 |     0.000 |    0.000 |
-| configuration/build     |     420 |    1194 |         0.137 |         0.142 |        0.965 |     0.585 |    1.000 |
-| dependency              |      95 |     440 |         0.031 |         0.052 |        0.582 |     0.000 |    0.000 |
-| edge case / validation  |     327 |     813 |         0.107 |         0.097 |        1.122 |     0.097 |    0.485 |
-| functional/logic        |     414 |    1821 |         0.136 |         0.216 |        0.568 |     0.000 |    0.000 |
-| memory/resource         |     346 |     897 |         0.113 |         0.106 |        1.072 |     0.308 |    1.000 |
-| performance             |     232 |     449 |         0.076 |         0.053 |        1.460 |     0.000 |    0.000 |
-| security                |     144 |     408 |         0.047 |         0.048 |        0.972 |     0.805 |    1.000 |
+| API misuse / type error |     563 |    1080 |         0.112 |         0.108 |        1.042 |     0.455 |    0.778 |
+| UI/UX                   |     472 |     986 |         0.094 |         0.099 |        0.948 |     0.365 |    0.778 |
+| concurrency             |     408 |     652 |         0.081 |         0.065 |        1.267 |     0.000 |    0.003 |
+| configuration/build     |     778 |    1391 |         0.155 |         0.139 |        1.134 |     0.010 |    0.073 |
+| dependency              |     223 |     491 |         0.044 |         0.049 |        0.899 |     0.208 |    0.778 |
+| edge case / validation  |     511 |     927 |         0.102 |         0.093 |        1.108 |     0.078 |    0.389 |
+| functional/logic        |     817 |    2391 |         0.163 |         0.239 |        0.618 |     0.000 |    0.000 |
+| memory/resource         |     658 |    1033 |         0.131 |         0.103 |        1.308 |     0.000 |    0.000 |
+| performance             |     326 |     595 |         0.065 |         0.060 |        1.097 |     0.195 |    0.778 |
+| security                |     264 |     444 |         0.053 |         0.044 |        1.193 |     0.028 |    0.165 |
 
-chi2 = 175.08, dof = 9, p = 5.387e-33, Cramer's V = 0.123
+chi2 = 144.19, dof = 9, p = 1.407e-26, Cramer's V = 0.098
 
 ## Severity (share per group)
 
 | severity   |   agent |   human |
 |:-----------|--------:|--------:|
-| S1         |   0.086 |   0.076 |
-| S2         |   0.742 |   0.774 |
-| S3         |   0.053 |   0.058 |
-| S4         |   0.119 |   0.092 |
+| S1         |   0.089 |   0.073 |
+| S2         |   0.765 |   0.778 |
+| S3         |   0.052 |   0.054 |
+| S4         |   0.094 |   0.094 |
 
-Mann-Whitney U = 13037758, p = 0.144, Cliff's delta = 0.013 (S1 = 1 ... S4 = 4; negative delta = agent bugs more severe)
-Severity source: {'default': 8668, 'keyword': 2544, 'label': 267}
+Mann-Whitney U = 24686454, p = 0.03405, Cliff's delta = -0.015 (S1 = 1 ... S4 = 4; negative delta = agent bugs more severe)
+Severity source: {'default': 11491, 'keyword': 3227, 'label': 292}
 
 ## Manual coding sample
 
