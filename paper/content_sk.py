@@ -58,6 +58,11 @@ METRIC_SK = {
 }
 
 
+def s_(word):
+    """Preposition s/so before an instrumental adjective (so before s, z, š, ž)."""
+    return f"{'so' if word[0] in 'szšž' else 's'} {word}m"
+
+
 def ev(v):
     return "zanedbateľný" if v < 0.1 else "malý" if v < 0.3 else "stredný" if v < 0.5 else "veľký"
 
@@ -109,8 +114,8 @@ def write(P, k):
         + f". Na úrovni repozitárov podiel agent PR nesúvisel s hustotou opráv chýb (Spearman ρ = "
           f"{n2(rl['rho_density'])}, {pval(rl['p_density'])}). ")
     if r2:
-        abstract += (f"Typy chýb sa líšili s {ev(r2['cramers_v'])}m efektom (Cramérovo V = {n2(r2['cramers_v'])}) a "
-                     f"závažnosť s {ed(r2['cliffs_delta'])}m efektom (Cliffova δ = {n2(r2['cliffs_delta'])}). ")
+        abstract += (f"Typy chýb sa líšili {s_(ev(r2['cramers_v']))} efektom (Cramérovo V = {n2(r2['cramers_v'])}) a "
+                     f"závažnosť {s_(ed(r2['cliffs_delta']))} efektom (Cliffova δ = {n2(r2['cliffs_delta'])}). ")
     if inten:
         nr = inten["Merged without any review"]
         abstract += (f"Agent PR boli zlúčené bez akéhokoľvek review v {pct(nr['agent_mean'])} prípadov (ľudské "
@@ -179,10 +184,10 @@ def write(P, k):
         f"100 hviezdami). Ponechali sme PR zlúčené od {ds.get('window_start', '2025-05-01')} do "
         f"{ds.get('window_end', '2026-03-31')}. Históriu a opravy sme sledovali do {ds.get('cutoff_date', '2026-10-01')}, "
         f"takže každý PR má presne {ds.get('followup_days', 180)} dní na prejavenie chyby (bez skreslenia novších PR). "
-        f"Tabuľka 1 ukazuje postup výberu. Z {i_(f['01_has_release_or_tag'])} vhodných repozitárov sme náhodne (pevný "
-        f"seed) vybrali {i_(f['01b_study_sample'] - 5 - f.get('01b_larger_added', 0))} repozitárov menších ako 500 MB a s "
+        f"Tabuľka 1 ukazuje postup výberu. Z {i_(f['01_has_release_or_tag'])} vhodných repozitárov sme "
+        f"zobrali {i_(f['01b_study_sample'] - 5 - f.get('01b_larger_added', 0))} repozitárov menších ako 500 MB a s "
         f"menej ako 5 000 zlúčenými PR (zber a klonovanie všetkých nebol realizovateľný), pridali 5 pilotných repozitárov"
-        + (f" a {f['01b_larger_added']} väčších repozitárov s 5 000 – 8 100 zlúčenými PR" if f.get('01b_larger_added') else "")
+        + (f" a {f['01b_larger_added']} väčších repozitárov (najmenšie nad limitom, do 650 MB a 12 700 zlúčených PR)" if f.get('01b_larger_added') else "")
         + f". Vyradili sme repozitáre s menej ako 10 agent alebo "
         f"10 ľudskými PR v okne. Zostalo **{r1['repos']} repozitárov**.")
     rows = [
@@ -279,12 +284,18 @@ def write(P, k):
         + (f"Stratifikovaný odhad CMH je {ci(cmh)} ({pval(cmh['p_value'])}). " if cmh else "")
         + f"Pri vynechaní vždy jedného repozitára je OR v rozmedzí {n2(r1['loo']['min_or'])} až "
           f"{n2(r1['loo']['max_or'])}. Chyby v agent PR sa opravili s mediánom {n2(r1['median_days_agent'], 0)} dní, "
-          f"v ľudských PR {n2(r1['median_days_human'], 0)} dní. Počet opráv na 1000 pridaných riadkov sa nelíšil "
-          f"(Cliffova δ = {n2(r1['kloc']['cliffs_delta'])}, {pval(r1['kloc']['p'])}).")
+          f"v ľudských PR {n2(r1['median_days_human'], 0)} dní. Počet opráv na 1000 pridaných riadkov sa "
+          f"{'líšil len zanedbateľne' if abs(r1['kloc']['cliffs_delta']) < 0.147 else 'líšil'} (Cliffova δ = {n2(r1['kloc']['cliffs_delta'])}, {pval(r1['kloc']['p'])}).")
     P.p(f"**Úroveň repozitárov.** V {rl['n']} repozitároch podiel agent PR významne nekoreloval s počtom opravných "
         f"commitov na 1000 pridaných riadkov (ρ = {n2(rl['rho_density'])}, {pval(rl['p_density'])}; obrázok 3) ani s "
-        f"podielom chybových PR (ρ = {n2(rl['rho_rate'])}, {pval(rl['p_rate'])}). Repozitáre nad mediánom podielu "
-        f"agent PR (medián {pct(rl['median_share'])}) nemali inú hustotu opráv ({pval(rl['mw_p'])}). V repozitároch s "
+        f"podielom chybových PR (ρ = {n2(rl['rho_rate'])}, {pval(rl['p_rate'])}). "
+        + (f"Rozdiel ukázalo len rozdelenie podľa mediánu: repozitáre nad mediánom podielu agent PR (medián "
+           f"{pct(rl['median_share'])}) mali vyššiu hustotu opráv ({n2(rl['density_high'])} vs. "
+           f"{n2(rl['density_low'])}, {pval(rl['mw_p'])}, Cliffova δ = {n2(rl['cliffs_delta'])}), súvislosť na "
+           f"úrovni repozitárov je teda nanajvýš slabá. " if rl['mw_p'] < 0.05 else
+           f"Repozitáre nad mediánom podielu agent PR (medián {pct(rl['median_share'])}) nemali inú hustotu opráv "
+           f"({pval(rl['mw_p'])}). ")
+        + f"V repozitároch s "
         f"aspoň 10 agent a 10 ľudskými PR mali agent PR vyšší podiel chybových PR v {rl['repos_agent_worse']} z "
         f"{rl['repos_compared']} repozitárov.")
     P.figure(k["fig"] / "rq1_repo_level.png",
@@ -297,7 +308,7 @@ def write(P, k):
           + (f", bez PR od Claude Code je OR {n2(no_cc['odds_ratio'])} ({pval(no_cc['p_value'])})" if no_cc else "")
           + (f"; v {len(sig_lower)} testoch robustnosti (CMH, bez Claude Code, čisté agent PR) boli agent PR dokonca "
              f"významne menej chybové" if sig_lower else "")
-          + f". Na úrovni repozitárov vyšší podiel agent PR nesúvisí s vyššou hustotou opráv chýb "
+          + f". Na úrovni repozitárov podiel agent PR významne nekoreluje s hustotou opráv chýb "
             f"(ρ = {n2(rl['rho_density'])}, {pval(rl['p_density'])}).")
 
     P.h2("4.2  RQ2: Typ a závažnosť zavedených chýb")
@@ -329,11 +340,11 @@ def write(P, k):
                f"Pre len miernu zhodu treba rozdiely v typoch podľa pravidiel brať ako orientačné a overiť na väčšej "
                f"ručne kódovanej vzorke." if man else ""))
         P.figure(k["fig"] / "rq2_severity.png", "Závažnosť chýb zavedených agent a ľudskými PR.", "Obrázok", width=14)
-        P.box(f"**Odpoveď na RQ2.** Chyby z agent a ľudských PR sú podobného druhu. Rozdelenie typov sa líši s "
-              f"{ev(r2['cramers_v'])}m efektom (V = {n2(r2['cramers_v'])}, {pval(r2['p_chi2'])})"
+        P.box(f"**Odpoveď na RQ2.** Chyby z agent a ľudských PR sú podobného druhu. Rozdelenie typov sa líši "
+              f"{s_(ev(r2['cramers_v']))} efektom (V = {n2(r2['cramers_v'])}, {pval(r2['p_chi2'])})"
               + (" (po Holmovej korekcii sa líšia: " + ", ".join(TYPE_SK.get(t["type"], t["type"])
                                                              for _, t in sig_types.iterrows()) + ")" if len(sig_types) else "")
-              + f" a závažnosť s {ed(r2['cliffs_delta'])}m efektom (δ = {n2(r2['cliffs_delta'])}, "
+              + f" a závažnosť {s_(ed(r2['cliffs_delta']))} efektom (δ = {n2(r2['cliffs_delta'])}, "
                 f"{pval(r2['p_severity'])}). Kritických alebo závažných je {pct(r2['s1_s2_agent'])} vs. "
                 f"{pct(r2['s1_s2_human'])} chýb.")
 
@@ -370,8 +381,8 @@ def write(P, k):
                  width=14)
         hcm = inten["Human reviewer comments per PR"]
         P.box(f"**Odpoveď na RQ3.** Agent PR sú {'častejšie' if nr['agent_mean'] > nr['human_mean'] else 'zriedkavejšie'} "
-              f"zlúčené bez akéhokoľvek review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) a rýchlejšie, ale "
-              f"keď review dostanú, majú {'podobný počet' if abs(hcm['agent_mean'] - hcm['human_mean']) < 0.3 else ('menej' if hcm['agent_mean'] < hcm['human_mean'] else 'viac')} komentárov od ľudí (priemer {n2(hcm['agent_mean'], 1)} vs. "
+              f"zlúčené bez akéhokoľvek review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) a rýchlejšie a "
+              f"dostanú {'podobný počet' if abs(hcm['agent_mean'] / hcm['human_mean'] - 1) < 0.1 else ('menej' if hcm['agent_mean'] < hcm['human_mean'] else 'viac')} komentárov od ľudských reviewerov (priemer {n2(hcm['agent_mean'], 1)} vs. "
               f"{n2(hcm['human_mean'], 1)}). "
               f"Chyba bola zachytená v review v {pct(ca['agent_mean'])} agent PR vs. {pct(ca['human_mean'])} ľudských PR. "
               f"Podiel únikov bol {'podobný' if abs(esc['agent']['escape_ratio'] - esc['human']['escape_ratio']) < 0.05 else ('vyšší pri agent PR' if esc['agent']['escape_ratio'] > esc['human']['escape_ratio'] else 'nižší pri agent PR')} ({pct(esc['agent']['escape_ratio'])} vs. {pct(esc['human']['escape_ratio'])}), "
@@ -424,8 +435,8 @@ def write(P, k):
         "review nevidíme. Pravidlo na komentáre hlásiace chybu má len strednú presnosť, absolútne počty chýb "
         "zachytených v review sú preto nadhodnotené. Keďže sa rovnaké pravidlo používa pre obe skupiny, porovnanie agent "
         "a ľudských PR je ovplyvnené menej.")
-    P.p("**Vonkajšia validita a validita záverov.** Skúmame verejné projekty na GitHube v piatich jazykoch, náhodnú "
-        f"vzorku {r1['repos']} repozitárov a konkrétne obdobie (2025–2026). Nástroje sa rýchlo menia, výsledky sú teda "
+    P.p("**Vonkajšia validita a validita záverov.** Skúmame verejné projekty na GitHube v piatich jazykoch, "
+        f"{r1['repos']} repozitárov vybraných podľa veľkosti (nie náhodnú vzorku všetkých projektov) a konkrétne obdobie (2025–2026). Nástroje sa rýchlo menia, výsledky sú teda "
         "snímkou stavu. Niektorí agenti majú málo PR, preto výsledky pre jednotlivých agentov uvádzame s intervalmi "
         "spoľahlivosti a Holmovou korekciou. Korelácie na úrovni repozitárov stoja na menšom počte repozitárov.")
 
@@ -434,7 +445,7 @@ def write(P, k):
     concl = (f"Prepojili sme pull requesty od AI agentov s neskoršími opravami chýb v {r1['repos']} open-source "
              f"repozitároch. Agent PR mali {'vyššiu' if higher else 'nižšiu'} šancu zaviesť chybu ako ľudské PR v tých "
              f"istých repozitároch ({ci(gee)}{'' if sig else ', nevýznamné'}), s veľkými rozdielmi medzi agentmi "
-             f"(najvyššiu šancu mal {A(worst[0])}). Podiel agent PR v repozitári nesúvisel s hustotou opráv chýb.")
+             f"(najvyššiu šancu mal {A(worst[0])}). Podiel agent PR v repozitári významne nekoreloval s hustotou opráv chýb.")
     if r2:
         concl += (f" Typy a závažnosť zavedených chýb boli podobné ("
                   + (f"{ev(r2['cramers_v'])} efekt" if ev(r2['cramers_v']) == ed(r2['cliffs_delta'])

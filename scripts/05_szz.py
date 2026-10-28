@@ -97,7 +97,7 @@ def process_repo(full, prs, cfg, fix_re, excl_re, bug_exclude_re):
     pr_info = rp.set_index("number")
 
     log = git(repo_dir, "log", "--first-parent", "origin/HEAD",
-              f"--since={cfg['window_start']}", f"--until={cfg['cutoff_date']}",
+              f"--since={cfg['window_start']} 00:00:00", f"--until={cfg['cutoff_date']} 23:59:59",
               "--format=%H%x1f%P%x1f%cI%x1f%s")
     fixes, links = [], []
     for entry in log.splitlines():

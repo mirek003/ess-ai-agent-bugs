@@ -6,7 +6,9 @@ AgentOps-AI/agentops,35,8,3,111,True,main,Python,5883.0
 Arbuzov/home_assistant_delonghi_primadonna,70,3,0,12,True,master,Python,130.0
 Archmonger/django-dbbackup,22,2,2,33,True,master,Python,1114.0
 Azure/azqr,11,200,3,62,True,main,Go,797.0
+Azure/azure-sdk-for-go,48,2,95,857,True,main,Go,1857.0
 Azure/azure-sdk-for-js,103,0,231,1403,True,main,TypeScript,2302.0
+Azure/azure-service-operator,27,146,13,198,True,main,Go,915.0
 BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot,39,69,17,2307,True,,,
 CameronFoxly/Ascii-Motion,13,16,12,23,True,main,TypeScript,923.0
 DannyMac180/meta-agent,120,0,3,68,True,main,TypeScript,424.0
@@ -24,6 +26,7 @@ MichelFR/MqDockerUp,11,115,0,6,False,main,TypeScript,117.0
 MontFerret/ferret,17,5,18,61,True,main,Go,6012.0
 MontrealAI/AGI-Alpha-Agent-v0,4078,0,11,96,True,main,Python,293.0
 Mr-Quin/danmaku-anywhere,25,4,4,197,True,master,TypeScript,547.0
+NangoHQ/nango,18,27,36,1488,True,master,TypeScript,12651.0
 NewFuture/DDNS,69,15,23,25,True,master,Python,4693.0
 Notifuse/notifuse,33,0,1,0,False,main,Go,2245.0
 OEvortex/llm4free,19,5,6,7,False,,,
@@ -50,9 +53,11 @@ TanStack/router,48,2,4,1199,True,main,TypeScript,15190.0
 The-XSS-Rat/hackxpert-brute,22,0,0,0,False,main,Python,197.0
 ThinkInAIXYZ/deepchat,65,2,46,612,True,dev,TypeScript,6361.0
 TracecatHQ/tracecat,334,4,58,682,True,main,Python,3836.0
+TykTechnologies/tyk,20,93,5,510,True,master,Go,10861.0
 VerisimilitudeX/DNAnalyzer,26,8,1,1,False,main,Java,185.0
 Voxelum/x-minecraft-launcher,35,20,0,23,True,master,TypeScript,1641.0
 acacode/swagger-typescript-api,15,340,2,35,True,main,TypeScript,4125.0
+actualbudget/actual,54,46,46,949,True,master,TypeScript,29479.0
 aipotheosis-labs/aci,10,0,2,190,True,main,Python,4909.0
 ajnart/dcm,19,0,0,1,False,main,TypeScript,1443.0
 alchemy-run/alchemy,3,0,0,20,False,main,TypeScript,1657.0
@@ -68,6 +73,7 @@ binarywang/WxJava,116,2,20,49,True,develop,Java,33155.0
 bmander/graphserver,18,0,0,1,False,master,Python,122.0
 bootstrap-vue-next/bootstrap-vue-next,73,34,14,106,True,main,TypeScript,1294.0
 browser-use/browser-use,105,1,63,1094,True,main,Python,117930.0
+bruin-data/bruin,122,64,30,787,True,main,Go,1778.0
 cartography-cncf/cartography,136,120,83,308,True,master,Python,4133.0
 casdoor/casdoor,217,0,30,288,True,master,Go,14568.0
 celestiaorg/celestia-app,131,257,53,632,True,main,Go,422.0
@@ -102,6 +108,7 @@ featureform/enrichmcp,81,7,0,13,True,main,Python,643.0
 firebase/firebase-tools,13,3,5,806,True,main,TypeScript,4472.0
 firecrawl/firecrawl,109,102,15,697,True,main,TypeScript,191374.0
 gerlero/foamlib,31,17,24,241,True,main,Python,231.0
+getsentry/sentry-javascript,49,159,107,1508,True,develop,TypeScript,8759.0
 getsentry/toolkit,143,12,129,218,True,,,
 giselles-ai/giselle,308,35,77,1156,True,main,TypeScript,557.0
 github-copilot-resources/copilot-metrics-viewer,28,29,5,10,True,main,TypeScript,645.0
@@ -137,6 +144,7 @@ kyantech/Palmr,25,0,11,103,True,main,TypeScript,2393.0
 kyryl-opens-ml/no-ocr,10,0,0,1,False,main,TypeScript,182.0
 labring/sealos,47,107,14,701,True,main,Go,18370.0
 langbot-app/LangBot,74,10,20,177,True,master,Python,18151.0
+langfuse/langfuse,280,9,91,2125,True,main,TypeScript,35809.0
 leonardsellem/n8n-mcp-server,14,0,2,6,False,main,TypeScript,1631.0
 liam-hq/liam,854,504,26,389,True,main,TypeScript,5138.0
 lingodotdev/lingo.dev,73,278,21,269,True,main,TypeScript,5399.0
@@ -179,8 +187,11 @@ parse-community/parse-dashboard,35,131,1,213,True,alpha,JavaScript,3810.0
 pc035860/YCS-cont,20,0,10,38,True,v2-source,TypeScript,159.0
 plhery/node-twitter-api-v2,21,0,0,10,True,,,
 polkadot-cloud/polkadot-cloud-apps,22,282,49,117,True,,,
+prebid/Prebid.js,153,110,25,883,True,master,JavaScript,1610.0
+primer/react,101,193,116,636,True,main,TypeScript,3916.0
 pwa-builder/PWABuilder,19,29,3,52,True,main,TypeScript,3792.0
 pyth-network/pyth-crosschain,92,0,48,655,True,main,TypeScript,248.0
+quay/quay,253,82,217,739,True,master,Python,2835.0
 rainbow-me/browser-extension,20,2,5,230,True,master,TypeScript,193.0
 reactivando/validations-br,12,0,0,0,False,main,TypeScript,139.0
 reown-com/appkit,63,56,30,465,True,main,TypeScript,5453.0
@@ -189,6 +200,8 @@ rictic/jsonriver,13,0,1,18,True,main,TypeScript,1207.0
 roboflow/inference,54,15,37,618,True,main,Python,2477.0
 roeniss/dhlottery-api,10,0,0,14,True,main,Python,234.0
 rqlite/rqlite,47,2,21,264,True,master,Go,17792.0
+ruvnet/ruflo,75,0,87,6,False,,,
+safe-global/safe-wallet-monorepo,226,108,154,913,True,dev,TypeScript,595.0
 samanhappy/mcphub,35,68,20,232,True,main,TypeScript,2526.0
 scoringengine/scoringengine,47,47,13,25,True,master,Python,139.0
 seasonedcc/remix-forms,60,1,1,39,True,main,TypeScript,514.0
@@ -213,6 +226,7 @@ trycompai/comp,57,1235,11,213,True,main,TypeScript,2030.0
 tu2-atmanand/Task-Board,16,0,7,29,True,main,TypeScript,458.0
 ucbepic/docetl,32,0,2,52,True,main,Python,4132.0
 usesend/useSend,32,1,6,106,True,main,TypeScript,4730.0
+visgl/luma.gl,34,1,4,92,True,master,TypeScript,2483.0
 vitejs/vite,40,132,12,680,True,main,TypeScript,83370.0
 vitejs/vite-plugin-react,63,95,5,271,True,main,TypeScript,1169.0
 vltpkg/vltpkg,22,1,9,521,True,main,TypeScript,559.0

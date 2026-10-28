@@ -60,7 +60,7 @@ def repo_table(cfg):
     for _, r in sel.iterrows():
         repo = r["repo"]
         commits = git(REPOS / repo_slug(repo), "rev-list", "--count", "--first-parent", "origin/HEAD",
-                      f"--since={cfg['window_start']}", f"--until={cfg['window_end']}", check=False).strip()
+                      f"--since={cfg['window_start']} 00:00:00", f"--until={cfg['window_end']} 23:59:59", check=False).strip()
         # bug reports: bug-labelled issues closed by a PR merged in the window; closed = PR merge time
         reports = {}
         path = RAW / "prs" / f"{repo_slug(repo)}.jsonl"

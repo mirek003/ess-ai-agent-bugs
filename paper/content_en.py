@@ -165,7 +165,7 @@ def write(P, k):
         f"Table 1 shows the selection funnel. From the {integer(f['01_has_release_or_tag'])} eligible repositories "
         f"we took the {integer(f['01b_study_sample'] - 5 - f.get('01b_larger_added', 0))} repositories below 500 MB and "
         f"5,000 merged PRs (collecting and cloning all of them was not feasible), added the five pilot repositories"
-        + (f" and {f['01b_larger_added']} larger repositories with 5,000–8,100 merged PRs" if f.get('01b_larger_added') else "")
+        + (f" and {f['01b_larger_added']} larger repositories (the smallest ones above the cap, up to 650 MB and 12,700 merged PRs)" if f.get('01b_larger_added') else "")
         + f". Repositories with fewer than 10 agent "
         f"or 10 human PRs in the window were excluded, leaving **{r1['repos']} repositories**.")
     funnel_rows = [
@@ -272,13 +272,20 @@ def write(P, k):
         + f"Leaving out one repository at a time gives ORs between {num(r1['loo']['min_or'])} and "
           f"{num(r1['loo']['max_or'])}. Bugs in agent PRs were fixed after a median of "
           f"{num(r1['median_days_agent'], 0)} days, compared with {num(r1['median_days_human'], 0)} days for human "
-          f"PRs. Fixes per KLOC added did not differ (Cliff's δ = {num(r1['kloc']['cliffs_delta'])}, "
+          f"PRs. Fixes per KLOC added {'differed only negligibly' if abs(r1['kloc']['cliffs_delta']) < 0.147 else 'differed'} (Cliff's δ = {num(r1['kloc']['cliffs_delta'])}, "
           f"{pval(r1['kloc']['p'])}).")
     P.p(f"**Repository level.** Across the {rl['n']} repositories, the share of agent PRs was not significantly "
         f"correlated with the number of bug-fix commits per KLOC added (ρ = {num(rl['rho_density'])}, "
         f"{pval(rl['p_density'])}; Figure 3) nor with the bug-inducing rate of PRs (ρ = {num(rl['rho_rate'])}, "
-        f"{pval(rl['p_rate'])}). Repositories above the median agent share (median {pct(rl['median_share'])}) did "
-        f"not have a different fix density ({pval(rl['mw_p'])}). Within the repositories that have at least 10 agent "
+        f"{pval(rl['p_rate'])}). "
+        + (f"Only a median split showed a difference: repositories above the median agent share (median "
+           f"{pct(rl['median_share'])}) had a higher fix density ({num(rl['density_high'])} vs. "
+           f"{num(rl['density_low'])}, {pval(rl['mw_p'])}, Cliff's δ = {num(rl['cliffs_delta'])}, "
+           f"{effect_d(abs(rl['cliffs_delta']))} effect), so the repository-level association is weak at most. "
+           if rl['mw_p'] < 0.05 else
+           f"Repositories above the median agent share (median {pct(rl['median_share'])}) did "
+           f"not have a different fix density ({pval(rl['mw_p'])}). ")
+        + f"Within the repositories that have at least 10 agent "
         f"and 10 human PRs, agent PRs had a higher bug-inducing rate in {rl['repos_agent_worse']} of "
         f"{rl['repos_compared']} repositories.")
     P.figure(k["fig"] / "rq1_repo_level.png",
@@ -386,8 +393,8 @@ def write(P, k):
         "fixes; defects fixed silently before review are not observed. The defect-comment rule has moderate "
         "precision, so absolute numbers of review-caught defects are overestimated; because the same rule is applied "
         "to both groups, the comparison between agent and human PRs is less affected.")
-    P.p("**External and conclusion validity.** We study public GitHub projects in five languages, a random sample "
-        f"of {r1['repos']} repositories and a specific period (2025–2026); agent tools change quickly, so the results "
+    P.p(f"**External and conclusion validity.** We study public GitHub projects in five languages, {r1['repos']} "
+        f"repositories selected by size (not a random sample of all projects) and a specific period (2025–2026); agent tools change quickly, so the results "
         "are a snapshot. Some agents have few PRs, so per-agent results are reported with confidence intervals and "
         "Holm correction, and repository-level correlations rest on a modest number of repositories.")
 
@@ -488,8 +495,8 @@ def rq3_answer(inten, esc, m3):
     nr, ca = inten["Merged without any review"], inten["PRs with a review-caught defect"]
     hc = inten["Human reviewer comments per PR"]
     return (f"Agent PRs are {'more' if nr['agent_mean'] > nr['human_mean'] else 'less'} often merged without any "
-            f"review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) and merged faster; when they are "
-            f"reviewed they receive {'a similar number of' if abs(hc['agent_mean'] - hc['human_mean']) < 0.3 else ('fewer' if hc['agent_mean'] < hc['human_mean'] else 'more')} human comments (mean {num(hc['agent_mean'], 1)} vs. "
+            f"review ({pct(nr['agent_mean'])} vs. {pct(nr['human_mean'])}) and merged faster, and they "
+            f"receive {'a similar number of' if abs(hc['agent_mean'] / hc['human_mean'] - 1) < 0.1 else ('fewer' if hc['agent_mean'] < hc['human_mean'] else 'more')} human reviewer comments (mean {num(hc['agent_mean'], 1)} vs. "
             f"{num(hc['human_mean'], 1)}). Defects were "
             f"caught in review in {pct(ca['agent_mean'])} of agent PRs vs. {pct(ca['human_mean'])} of human PRs. The "
             f"escape ratio was {'similar' if abs(esc['agent']['escape_ratio'] - esc['human']['escape_ratio']) < 0.05 else ('higher for agent PRs' if esc['agent']['escape_ratio'] > esc['human']['escape_ratio'] else 'lower for agent PRs')} ({pct(esc['agent']['escape_ratio'])} vs. {pct(esc['human']['escape_ratio'])}), "
@@ -530,7 +537,7 @@ def conclusion(r1, r2, r3, agent_sig, direction, inten, biggest):
     s = (f"Agent PRs had {direction} odds of being bug-inducing than human PRs in the same repositories "
          f"({ci(gee)}{'' if agent_sig else ', not significant'}), with large differences between agents "
          f"({AGENT_NAMES.get(biggest[0], biggest[0])} with the highest odds), and the share of agent PRs in a "
-         f"repository was not related to its bug-fix density.")
+         f"repository was not significantly correlated with its bug-fix density.")
     if r2:
         ev_, ed_ = effect_v(r2["cramers_v"]), effect_d(r2["cliffs_delta"])
         s += (f" The types and severity of the introduced bugs were similar "
