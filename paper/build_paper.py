@@ -39,8 +39,10 @@ def load_results():
         p = RESULTS / f"{name}_key.json"
         k[name] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     k["funnel"] = json.loads((ROOT / "data/processed/funnel.json").read_text(encoding="utf-8"))
+    sr = pd.read_csv(ROOT / "data/processed/study_repos.csv")
+    k["larger"] = sr[~sr["pilot"] & ((sr["disk_mb"] >= 500) | (sr["merged_prs"] >= 5000))]
     for name in ("rq1_descriptive", "rq1_robustness", "rq2_types", "rq3_review_intensity", "rq3_escape",
-                 "rq2_types_manual"):
+                 "rq2_types_manual", "repo_table"):
         p = RESULTS / f"{name}.csv"
         k[name] = pd.read_csv(p) if p.exists() else pd.DataFrame()
     return k
@@ -197,7 +199,7 @@ class Paper:
         r.bold, r.font.size = True, Pt(9)
         add_runs(cap, caption, 9)
 
-    def table(self, header, rows, caption, label, widths=None, font=8.5):
+    def table(self, header, rows, caption, label, widths=None, font=8.5, wide=None):
         self.tab_no += 1
         cap = self.doc.add_paragraph()
         cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -257,20 +259,29 @@ def to_pdf(docx_paths):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--no-pdf", action="store_true")
+    parser.add_argument("--no-pdf", action="store_true", help="only .docx and .tex, no compilation")
+    parser.add_argument("--word-pdf", action="store_true", help="PDF from Word instead of the ACM LaTeX template")
     args = parser.parse_args()
     import content_en
     import content_sk
+    from latex_paper import LatexPaper, compile_pdf
     k = load_results()
     outputs = []
-    for module, name in ((content_en, "ESS_paper_EN"), (content_sk, "ESS_clanok_SK")):
+    for module, name, lang in ((content_en, "ESS_paper_EN", "en"), (content_sk, "ESS_clanok_SK", "sk")):
         paper = Paper()
         module.write(paper, k)
         path = OUT / f"{name}.docx"
         paper.save(path)
         outputs.append(path)
         print(f"-> {path}")
-    if not args.no_pdf:
+        tex = LatexPaper(lang)
+        module.write(tex, k)
+        tex.save(OUT / f"{name}.tex")
+        print(f"-> {OUT / f'{name}.tex'}")
+        if not args.no_pdf and not args.word_pdf:
+            pages = compile_pdf(OUT / f"{name}.tex")
+            print(f"-> {OUT / f'{name}.pdf'} ({pages} pages, ACM sigconf)")
+    if args.word_pdf:
         to_pdf(outputs)
         for p in outputs:
             print(f"-> {p.with_suffix('.pdf')}")

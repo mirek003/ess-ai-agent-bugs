@@ -1,0 +1,104 @@
+{
+ "BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot": {
+  "default_branch": "main",
+  "full_name": "BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot",
+  "language": "Python",
+  "stars": 1185
+ },
+ "KeepSoftwareSimple/compass-calendar": {
+  "default_branch": "main",
+  "full_name": "KeepSoftwareSimple/compass-calendar",
+  "language": "TypeScript",
+  "stars": 227
+ },
+ "OEvortex/llm4free": {
+  "default_branch": "main",
+  "full_name": "OEvortex/llm4free",
+  "language": "Python",
+  "stars": 380
+ },
+ "altmenorg/HAsmartirrigation": {
+  "default_branch": "master",
+  "full_name": "altmenorg/HAsmartirrigation",
+  "language": "Python",
+  "stars": 566
+ },
+ "bex-co/beancount-io": {
+  "default_branch": "main",
+  "full_name": "bex-co/beancount-io",
+  "language": "TypeScript",
+  "stars": 328
+ },
+ "calcom/cal.diy": {
+  "default_branch": "main",
+  "full_name": "calcom/cal.diy",
+  "language": "TypeScript",
+  "stars": 49679
+ },
+ "getsentry/toolkit": {
+  "default_branch": "main",
+  "full_name": "getsentry/toolkit",
+  "language": "TypeScript",
+  "stars": 954
+ },
+ "hey-api/hey-api": {
+  "default_branch": "main",
+  "full_name": "hey-api/hey-api",
+  "language": "TypeScript",
+  "stars": 5555
+ },
+ "jabrena/plinth": {
+  "default_branch": "main",
+  "full_name": "jabrena/plinth",
+  "language": "Java",
+  "stars": 459
+ },
+ "papermark/papermark": {
+  "default_branch": "main",
+  "full_name": "papermark/papermark",
+  "language": "TypeScript",
+  "stars": 9289
+ },
+ "plhery/node-twitter-api-v2": {
+  "default_branch": "master",
+  "full_name": "plhery/node-twitter-api-v2",
+  "language": "TypeScript",
+  "stars": 1554
+ },
+ "polkadot-cloud/polkadot-cloud-apps": {
+  "default_branch": "main",
+  "full_name": "polkadot-cloud/polkadot-cloud-apps",
+  "language": "TypeScript",
+  "stars": 174
+ },
+ "researchxxl/syncthing-android": {
+  "default_branch": "main",
+  "full_name": "researchxxl/syncthing-android",
+  "language": "Java",
+  "stars": 3248
+ },
+ "ruvnet/ruflo": {
+  "default_branch": "main",
+  "full_name": "ruvnet/ruflo",
+  "language": "TypeScript",
+  "stars": 80841
+ },
+ "team-mirai/marumie": {
+  "default_branch": "main",
+  "full_name": "team-mirai/marumie",
+  "language": "TypeScript",
+  "stars": 706
+ },
+ "tektoncd/pipelines-as-code": {
+  "default_branch": "main",
+  "full_name": "tektoncd/pipelines-as-code",
+  "language": "Go",
+  "stars": 222
+ },
+ "the-open-agent/openagent": {
+  "default_branch": "master",
+  "full_name": "the-open-agent/openagent",
+  "language": "Go",
+  "stars": 5734
+ }
+}

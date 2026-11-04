@@ -38,8 +38,6 @@ REFERENCES = [
     "Software Engineering* 19(6), 2014.",
     "G. Catolino, F. Palomba, A. Zaidman, F. Ferrucci. Not All Bugs Are the Same: Understanding, Characterizing, "
     "and Classifying Bug Types. *Journal of Systems and Software* 152, 2019.",
-    "D. Spadini, M. Aniche, A. Bacchelli. PyDriller: Python Framework for Mining Software Repositories. "
-    "*ESEC/FSE*, 2018.",
 ]
 
 
@@ -78,7 +76,7 @@ def write(P, k):
 
     P.title("Do AI-Authored Pull Requests Break More? Bug Introduction, Severity and Detection of "
             "Agent-Generated Code in Open-Source Repositories",
-            "Mirko Moravčík", "ESS – Empirical Software Engineering, research study (variant B: MSR)")
+            "Bc. Miroslav Moravčík", "ESS – Empirical Software Engineering, research study (variant B: MSR)")
 
     P.abstract("Abstract.",
                f"Autonomous AI coding agents such as GitHub Copilot, OpenAI Codex, Claude Code, Cursor and Devin now "
@@ -165,7 +163,8 @@ def write(P, k):
         f"Table 1 shows the selection funnel. From the {integer(f['01_has_release_or_tag'])} eligible repositories "
         f"we took the {integer(f['01b_study_sample'] - 5 - f.get('01b_larger_added', 0))} repositories below 500 MB and "
         f"5,000 merged PRs (collecting and cloning all of them was not feasible), added the five pilot repositories"
-        + (f" and {f['01b_larger_added']} larger repositories (the smallest ones above the cap, up to 650 MB and 12,700 merged PRs)" if f.get('01b_larger_added') else "")
+        + (f" and {f['01b_larger_added']} larger repositories (above the cap, chosen to add many PRs; up to "
+           f"{integer(-(-k['larger']['disk_mb'].max() // 1))} MB and {integer(k['larger']['merged_prs'].max())} merged PRs)" if f.get('01b_larger_added') else "")
         + f". Repositories with fewer than 10 agent "
         f"or 10 human PRs in the window were excluded, leaving **{r1['repos']} repositories**.")
     funnel_rows = [
@@ -246,6 +245,26 @@ def write(P, k):
     P.table(["Group", "PRs", "Repos", "Bug-inducing", "Rate", "Median lines added", "Median days to fix"],
             agent_rows(k), "Merged PRs in the observation window and their bug-inducing rate (180-day follow-up).",
             "Table", widths=[3.2, 1.8, 1.6, 2.2, 1.6, 2.6, 2.6])
+    rt = k["repo_table"]
+    if len(rt):
+        by_lang = rt.groupby("language").agg(repos=("repo", "size"), prs=("merged_prs", "sum"),
+                                             agent=("agent_prs", "sum"), human=("human_prs", "sum"),
+                                             bugs=("bug_reports", "sum")).sort_values("prs", ascending=False)
+        P.p(f"Table {P.tab_no + 1} summarises the repositories by primary language.")
+        P.table(["Language", "Repositories", "Merged PRs", "Agent PRs", "Human PRs", "Bug reports"],
+                [[lang, integer(r["repos"]), integer(r["prs"]), integer(r["agent"]), integer(r["human"]),
+                  integer(r["bugs"])] for lang, r in by_lang.iterrows()],
+                "Repositories and merged PRs in the observation window by primary language.", "Table")
+        top = rt.sort_values("merged_prs", ascending=False).head(12)
+        P.p(f"Table {P.tab_no + 1} lists the {len(top)} repositories with the most merged PRs in the window, with "
+            f"the per-project data required by the study design (language, commits, PRs, agent PRs, bug reports and "
+            f"bug-fix commits).")
+        P.table(["Repository", "Language", "Commits", "PRs", "Agent PRs", "Bug reports", "Fix commits"],
+                [[r["repo"], r["language"] if isinstance(r["language"], str) else "–", integer(r["commits_in_window"]), integer(r["merged_prs"]),
+                  integer(r["agent_prs"]), integer(r["bug_reports"]), integer(r["bug_fix_commits"])]
+                 for _, r in top.iterrows()],
+                f"The {len(top)} repositories with the most merged PRs in the observation window "
+                f"(all {len(rt)} repositories are in `results/repo_table.csv`).", "Table")
 
     P.h2("4.1  RQ1: Do agent PRs introduce more bugs?")
     P.p(f"Without controls, {pct(r1['rate_agent'])} of agent PRs and {pct(r1['rate_human'])} of human PRs were "
@@ -274,6 +293,14 @@ def write(P, k):
           f"{num(r1['median_days_agent'], 0)} days, compared with {num(r1['median_days_human'], 0)} days for human "
           f"PRs. Fixes per KLOC added {'differed only negligibly' if abs(r1['kloc']['cliffs_delta']) < 0.147 else 'differed'} (Cliff's δ = {num(r1['kloc']['cliffs_delta'])}, "
           f"{pval(r1['kloc']['p'])}).")
+    rb = k["rq1_robustness"]
+    if len(rb):
+        P.table(["Analysis", "Agent PRs", "OR", "95% CI", "p"],
+                [[r["analysis"], integer(r["agent_prs"]), num(r["odds_ratio"]),
+                  f"{num(r['ci_low'])}–{num(r['ci_high'])}", pval(r["p_value"]).replace("p = ", "").replace("p ", "")]
+                 for _, r in rb.iterrows()],
+                "Main model and robustness checks for RQ1 (odds ratio of being bug-inducing, agent vs. human PRs).",
+                "Table")
     P.p(f"**Repository level.** Across the {rl['n']} repositories, the share of agent PRs was not significantly "
         f"correlated with the number of bug-fix commits per KLOC added (ρ = {num(rl['rho_density'])}, "
         f"{pval(rl['p_density'])}; Figure 3) nor with the bug-inducing rate of PRs (ρ = {num(rl['rho_rate'])}, "
@@ -297,10 +324,13 @@ def write(P, k):
     types = k["rq2_types"].sort_values("agent_share", ascending=False) if len(k["rq2_types"]) else None
     if r2:
         top_a = types.iloc[0]
+        top_ag = types.sort_values("agent_share", ascending=False).iloc[0]["type"]
+        top_hu = types.sort_values("human_share", ascending=False).iloc[0]["type"]
         sig_types = types[types["p_holm"] < 0.05]
         P.p(f"We analysed {integer(r2['n_agent'])} bugs introduced by agent PRs and {integer(r2['n_human'])} bugs "
-            f"introduced by human PRs. The most frequent type was {types.iloc[0]['type']} for agent PRs and "
-            f"{k['rq2_types'].sort_values('human_share', ascending=False).iloc[0]['type']} for human PRs (Figure 4). The type "
+            f"introduced by human PRs. The most frequent type was "
+            + (f"{top_ag} in both groups" if top_ag == top_hu else f"{top_ag} for agent PRs and {top_hu} for human PRs")
+            + f" (Figure 4). The type "
             f"distributions differ "
             + ("significantly" if r2["p_chi2"] < 0.05 else "only slightly and not significantly")
             + f" (χ² = {num(r2['chi2'], 1)}, df = {r2['dof']}, {pval(r2['p_chi2'])}, Cramér's V = "
@@ -310,6 +340,13 @@ def write(P, k):
                 + ".") if len(sig_types) else "No single type differs after Holm correction."))
         P.figure(k["fig"] / "rq2_types.png", "Bug types of bugs introduced by agent and human PRs (rule-based coding "
                                              "of all bugs).", "Figure", width=14)
+        P.p(f"Table {P.tab_no + 1} gives the counts of all ten types with the per-type Fisher test and the "
+            f"Holm-adjusted p-value.")
+        P.table(["Bug type", "Agent", "Human", "Agent share", "Human share", "OR", "p (Holm)"],
+                [[t["type"], integer(t["agent"]), integer(t["human"]), pct(t["agent_share"]),
+                  pct(t["human_share"]), num(t["odds_ratio"]), pval(t["p_holm"]).replace("p = ", "").replace("p ", "")]
+                 for _, t in types.iterrows()],
+                "Bug types of the introduced bugs (rule-based coding of all bugs).", "Table")
         P.p(f"Severity: {pct(r2['s1_s2_agent'])} of agent bugs and {pct(r2['s1_s2_human'])} of human bugs were critical "
             f"or major (S1–S2) (Figure 5; Mann-Whitney {pval(r2['p_severity'])}, Cliff's δ = "
             f"{num(r2['cliffs_delta'])}, {effect_d(r2['cliffs_delta'])} effect; a negative δ would mean more severe "
@@ -323,6 +360,12 @@ def write(P, k):
                if man else ""))
         P.figure(k["fig"] / "rq2_severity.png", "Severity of bugs introduced by agent and human PRs.", "Figure",
                  width=14)
+        if man:
+            P.p(f"Figures {P.fig_no + 1} and {P.fig_no + 2} show the same comparison on the manually coded sample "
+                f"(n = {man['n']}).")
+            P.figure(k["fig"] / "rq2_types_manual.png", "Bug types on the manually coded sample.", "Figure", width=14)
+            P.figure(k["fig"] / "rq2_severity_manual.png", "Severity on the manually coded sample.", "Figure",
+                     width=14)
         P.box("**Answer to RQ2.** " + rq2_answer(r2, man, sig_types))
 
     P.h2("4.3  RQ3: Caught in review or escaped?")
@@ -359,6 +402,15 @@ def write(P, k):
                if r3.get("comment_rule") else ""))
         P.figure(k["fig"] / "rq3_detection.png", "Review and detection outcomes of agent and human PRs.", "Figure",
                  width=14)
+        er = k["rq3_escape"]
+        if len(er):
+            P.p(f"Table {P.tab_no + 1} breaks the detection outcomes down by agent.")
+            P.table(["Group", "Caught", "Escaped", "Escape ratio", "Post-release"],
+                    [[{"agent": "All agents", "human": "Human"}.get(r["group"], AGENT_NAMES.get(r["group"], r["group"])),
+                      integer(r["caught_defects"]), integer(r["escaped_bugs"]), pct(r["escape_ratio"]),
+                      pct(r["post_release_share_of_escaped"])] for _, r in er.iterrows()],
+                    "Caught and escaped defects by group (post-release share = share of escaped bugs that reached a "
+                    "release before the fix).", "Table", wide=False)
         P.box("**Answer to RQ3.** " + rq3_answer(inten, esc, m3))
 
     # ------------------------------------------------------------------ 5
@@ -392,11 +444,11 @@ def write(P, k):
         "accepted. The RQ3 caught/escaped measure only covers defects that are visible in review comments or later "
         "fixes; defects fixed silently before review are not observed. The defect-comment rule has moderate "
         "precision, so absolute numbers of review-caught defects are overestimated; because the same rule is applied "
-        "to both groups, the comparison between agent and human PRs is less affected.")
+        "to both groups, the comparison between agent and human PRs is less affected. The escape ratio combines two different units (review-caught defect comments and bug-fix commits), so it should be read as a relative comparison between the groups, not as an absolute share of defects.")
     P.p(f"**External and conclusion validity.** We study public GitHub projects in five languages, {r1['repos']} "
         f"repositories selected by size (not a random sample of all projects) and a specific period (2025–2026); agent tools change quickly, so the results "
         "are a snapshot. Some agents have few PRs, so per-agent results are reported with confidence intervals and "
-        "Holm correction, and repository-level correlations rest on a modest number of repositories.")
+        "Holm correction; the Jules estimate rests on 31 PRs in 4 repositories and is not interpretable. In RQ2 one bug-inducing PR can be linked to several fixes, so the bugs are not fully independent and the χ² p-values are optimistic; we therefore interpret the effect sizes rather than the p-values. The rule-based coding agreed only fairly with the manual coding (κ ≈ 0.3), so the per-type differences are indicative. Repository-level correlations rest on a modest number of repositories.")
 
     # ------------------------------------------------------------------ 7
     P.h1("7  Conclusion")
@@ -406,8 +458,10 @@ def write(P, k):
           "second independent rater for the manual coding and study unmerged agent PRs and the tasks that agents "
           "receive.")
     P.p("**Data availability.** The scripts, configuration, tests, coding files and aggregated results are in the "
-        "project repository (`scripts/`, `config/`, `tests/`, `data/coding/`, `results/`); the pipeline is "
-        "described step by step in `README.md` and runs with a fixed random seed.")
+        "project repository https://github.com/mirek003/ess-ai-agent-bugs (`scripts/`, `config/`, `tests/`, `data/coding/`, `results/`), together with the "
+        "processed datasets (`data/processed/`) needed to re-run all analyses without the GitHub API; the raw API "
+        "responses are attached to the repository release. The pipeline is described step by step in `README.md` "
+        "and runs with a fixed random seed.")
     P.references("References", REFERENCES)
 
 
@@ -437,8 +491,9 @@ def abstract_rq23(r2, r3, inten):
     s = ""
     if r2:
         s += (f"Bug types differed {'' if r2['p_chi2'] < 0.05 else 'only '}with a {effect_v(r2['cramers_v'])} effect "
-              f"(Cramér's V = {num(r2['cramers_v'])}) and severity with a {effect_d(r2['cliffs_delta'])} effect "
-              f"(Cliff's δ = {num(r2['cliffs_delta'])}). ")
+              f"(Cramér's V = {num(r2['cramers_v'])}) and severity "
+              + (f"with a {effect_d(r2['cliffs_delta'])} effect" if r2['p_severity'] < 0.05 else "did not differ significantly")
+              + f" (Cliff's δ = {num(r2['cliffs_delta'])}). ")
     if r3 and inten:
         nr = inten["Merged without any review"]
         s += (f"Agent PRs were merged without any review in {pct(nr['agent_mean'])} of cases (human: "
@@ -450,10 +505,14 @@ def abstract_rq23(r2, r3, inten):
 def rq1_answer(r1, rob, agent_sig, biggest):
     gee = r1["gee"]
     no_cc = rob.get("Without Claude Code PRs")
-    s = (f"Within the same repositories and after controlling for size and author experience, agent PRs were "
-         f"{'more' if gee['odds_ratio'] > 1 else 'less'} often bug-inducing than human PRs "
-         f"({ci(gee)}, {pval(gee['p_value'])})")
-    s += ". " if agent_sig else ", but the difference is not statistically significant. "
+    if agent_sig:
+        s = (f"Within the same repositories and after controlling for size and author experience, agent PRs were "
+             f"{'more' if gee['odds_ratio'] > 1 else 'less'} often bug-inducing than human PRs "
+             f"({ci(gee)}, {pval(gee['p_value'])}). ")
+    else:
+        s = (f"Within the same repositories and after controlling for size and author experience, agent PRs did not "
+             f"differ significantly from human PRs in how often they were bug-inducing "
+             f"({ci(gee)}, {pval(gee['p_value'])}). ")
     s += (f"The result depends on the agent: {AGENT_NAMES.get(biggest[0], biggest[0])} has the highest odds "
           f"(OR = {num(biggest[1]['odds_ratio'])})")
     if no_cc:
@@ -464,7 +523,7 @@ def rq1_answer(r1, rob, agent_sig, biggest):
             {"Only pure agent PRs (no human commits)": "pure agent PRs", "Without Claude Code PRs": "without Claude Code",
              "Only label-based bug fixes": "label-based fixes"}.get(r["analysis"], r["analysis"].split(",")[0])
             for r in sig_lower)
-            + ") agent PRs were even significantly less often bug-inducing")
+            + f") agent PRs were {'even ' if agent_sig else ''}significantly less often bug-inducing")
     rl = r1["repo_level"]
     s += (f". At repository level, a higher share of agent PRs is not associated with a higher bug-fix density "
           f"(ρ = {num(rl['rho_density'])}, {pval(rl['p_density'])}).")
@@ -476,7 +535,8 @@ def rq2_answer(r2, man, sig_types):
          f"{effect_v(r2['cramers_v'])} effect (V = {num(r2['cramers_v'])}, {pval(r2['p_chi2'])})")
     if len(sig_types):
         s += " (" + ", ".join(f"{t['type']}" for _, t in sig_types.iterrows()) + " differ after Holm correction)"
-    s += (f", and severity differs with a {effect_d(r2['cliffs_delta'])} effect (δ = {num(r2['cliffs_delta'])}, "
+    s += ((f", and severity differs with a {effect_d(r2['cliffs_delta'])} effect" if r2['p_severity'] < 0.05
+           else ", and severity does not differ significantly") + f" (δ = {num(r2['cliffs_delta'])}, "
           f"{pval(r2['p_severity'])}); {pct(r2['s1_s2_agent'])} vs. {pct(r2['s1_s2_human'])} of the bugs are "
           f"critical or major.")
     return s
@@ -507,17 +567,17 @@ def rq3_answer(inten, esc, m3):
 
 def discussion_agents(pa, no_cc):
     worst = max(pa.items(), key=lambda kv: kv[1]["odds_ratio"])
-    sig = {a: v for a, v in pa.items() if v["p_value"] < 0.05 and v["odds_ratio"] < 1}
+    sig = {a: v for a, v in pa.items() if v["p_holm"] < 0.05 and v["odds_ratio"] < 1}
     best = min((sig or pa).items(), key=lambda kv: kv[1]["odds_ratio"])
     w, b = AGENT_NAMES.get(worst[0], worst[0]), AGENT_NAMES.get(best[0], best[0])
-    if worst[1]["p_value"] < 0.05 and worst[1]["odds_ratio"] > 1:
+    if worst[1]["p_holm"] < 0.05 and worst[1]["odds_ratio"] > 1:
         s = (f"The agents differ: {w} PRs were more often bug-inducing than human PRs (OR = "
-             f"{num(worst[1]['odds_ratio'])}, {pval(worst[1]['p_value'])}), while {b} PRs were less often "
-             f"bug-inducing (OR = {num(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}).")
+             f"{num(worst[1]['odds_ratio'])}, Holm-adjusted {pval(worst[1]['p_holm'])}), while {b} PRs were less often "
+             f"bug-inducing (OR = {num(best[1]['odds_ratio'])}, Holm-adjusted {pval(best[1]['p_holm'])}).")
     else:
         s = (f"No agent was significantly more bug-inducing than human developers; {w} had the highest odds "
-             f"(OR = {num(worst[1]['odds_ratio'])}, {pval(worst[1]['p_value'])}) and {b} the lowest "
-             f"(OR = {num(best[1]['odds_ratio'])}, {pval(best[1]['p_value'])}).")
+             f"(OR = {num(worst[1]['odds_ratio'])}, Holm-adjusted {pval(worst[1]['p_holm'])}) and {b} the lowest among agents with at least 100 PRs "
+             f"(OR = {num(best[1]['odds_ratio'])}, Holm-adjusted {pval(best[1]['p_holm'])}).")
     if worst[0] == "claude_code":
         s += (" Claude Code PRs are opened by developers who run the agent locally; they are larger and touch more "
               "files than Copilot or Codex PRs, which often solve small, well-specified issues.")
@@ -534,8 +594,10 @@ def discussion_review(inten):
 
 def conclusion(r1, r2, r3, agent_sig, direction, inten, biggest):
     gee = r1["gee"]
-    s = (f"Agent PRs had {direction} odds of being bug-inducing than human PRs in the same repositories "
-         f"({ci(gee)}{'' if agent_sig else ', not significant'}), with large differences between agents "
+    s = ((f"Agent PRs had {direction} odds of being bug-inducing than human PRs in the same repositories ({ci(gee)})"
+          if agent_sig else
+          f"Agent PRs were not significantly more or less often bug-inducing than human PRs in the same repositories "
+          f"({ci(gee)})") + f", with large differences between agents "
          f"({AGENT_NAMES.get(biggest[0], biggest[0])} with the highest odds), and the share of agent PRs in a "
          f"repository was not significantly correlated with its bug-fix density.")
     if r2:
@@ -543,6 +605,10 @@ def conclusion(r1, r2, r3, agent_sig, direction, inten, biggest):
         s += (f" The types and severity of the introduced bugs were similar "
               f"({ev_ + ' effects' if ev_ == ed_ else ev_ + ' and ' + ed_ + ' effects'}).")
     if r3 and inten:
-        s += (" Agent PRs were more often merged without any review and fewer of their defects were caught in "
-              "review, and escaped bugs often reached a release before they were fixed.")
+        esc = {r["group"]: r for r in r3.get("escape", [])}
+        fewer = esc and esc["agent"]["escape_ratio"] > esc["human"]["escape_ratio"] + 0.05
+        s += (" Agent PRs were more often merged without any review"
+              + (" and fewer of their defects were caught in review" if fewer else
+                 ", but a similar share of their observable defects was caught in review")
+              + ", and escaped bugs often reached a release before they were fixed.")
     return s

@@ -10,7 +10,28 @@ import re
 
 import pandas as pd
 
-from common import PROCESSED, RAW, Classifier, parse_ts, selection, update_funnel
+from common import PROCESSED, RAW, Classifier, parse_ts, rest_get, selection, update_funnel
+
+RENAMED_CACHE = RAW / "renamed_repo_metadata.json"
+
+
+def fill_renamed_metadata(sel):
+    """Repositories renamed after discovery (e.g. calcom/cal.com -> calcom/cal.diy) are stored under the new
+    name in data/raw/prs, so the join with repos_metadata.csv (old names) leaves language/stars empty.
+    Fill them from the GitHub API (which follows renames); responses are cached for reproducibility."""
+    cache = json.loads(RENAMED_CACHE.read_text(encoding="utf-8")) if RENAMED_CACHE.exists() else {}
+    missing = sel["language"].isna() & sel["stars"].isna()
+    for i in sel.index[missing]:
+        repo = sel.at[i, "repo"]
+        if repo not in cache:
+            r = rest_get(f"/repos/{repo}")
+            cache[repo] = {"full_name": r["full_name"], "language": r["language"],
+                           "stars": r["stargazers_count"], "default_branch": r["default_branch"]}
+        for col in ("language", "stars", "default_branch"):
+            sel.at[i, col] = cache[repo][col]
+    if cache:
+        RENAMED_CACHE.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")
+    return sel
 
 
 def main():
@@ -90,6 +111,7 @@ def main():
     counts["selected"] = (counts["agent"] >= cfg["min_agent_prs"]) & (counts["human"] >= cfg["min_human_prs"])
     meta = pd.read_csv(PROCESSED / "repos_metadata.csv")[["repo", "default_branch", "language", "stars"]]
     sel = counts.reset_index().merge(meta, on="repo", how="left")
+    sel = fill_renamed_metadata(sel)
     sel.to_csv(PROCESSED / "repos_selected.csv", index=False)
 
     update_funnel({

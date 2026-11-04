@@ -1,23 +1,23 @@
 # RQ1 results
 
-PRs: 85368 in 196 repositories
+PRs: 118711 in 216 repositories
 
 ## Descriptive
 
 | agent_group   |   prs |   repos |   bug_inducing |   bug_inducing_rate |   median_additions |   mean_fixes_per_kloc |   median_days_to_first_fix |
 |:--------------|------:|--------:|---------------:|--------------------:|-------------------:|----------------------:|---------------------------:|
-| claude_code   |  5214 |     100 |           1343 |               0.258 |            125.000 |                 4.751 |                     14.805 |
-| codex         | 12285 |     109 |           1305 |               0.106 |             28.000 |                 5.834 |                      6.031 |
-| copilot       |  3753 |     106 |            520 |               0.139 |             61.000 |                 4.018 |                     22.693 |
-| cursor        |   811 |      39 |            136 |               0.168 |             47.000 |                10.886 |                     19.907 |
-| devin         |   966 |      21 |            111 |               0.115 |             36.000 |                 5.205 |                     20.023 |
-| human         | 62308 |     196 |          10884 |               0.175 |             44.000 |                 7.763 |                     20.884 |
+| claude_code   |  8012 |     116 |           2307 |               0.288 |            128.000 |                 6.276 |                     19.131 |
+| codex         | 12645 |     122 |           1367 |               0.108 |             28.000 |                 5.781 |                      6.695 |
+| copilot       |  4180 |     119 |            563 |               0.135 |             57.000 |                 3.844 |                     23.999 |
+| cursor        |  1259 |      48 |            261 |               0.207 |             34.000 |                20.567 |                     16.454 |
+| devin         |  1903 |      24 |            347 |               0.182 |             47.000 |                 6.783 |                     15.867 |
+| human         | 90681 |     216 |          16424 |               0.181 |             41.000 |                 8.515 |                     20.782 |
 | jules         |    31 |       4 |              1 |               0.032 |             88.000 |                 0.042 |                     49.554 |
-| ALL AGENTS    | 23060 |     196 |           3416 |               0.148 |             42.000 |                 5.437 |                     12.344 |
+| ALL AGENTS    | 28030 |     216 |           4846 |               0.173 |             46.000 |                 6.360 |                     15.095 |
 
 ## Fisher's exact test (agent vs. human)
 
-odds ratio = 0.822, p = 1.238e-20
+odds ratio = 0.945, p = 0.001659
 
 ## Logistic GEE (clustered by repository)
 
@@ -25,44 +25,44 @@ Per-agent model includes agents with >= 20 PRs (claude_code, codex, copilot, cur
 
 | term                                              |   odds_ratio |   ci_low |   ci_high |   p_value | model     |   p_holm |
 |:--------------------------------------------------|-------------:|---------:|----------:|----------:|:----------|---------:|
-| Intercept                                         |        0.072 |    0.050 |     0.105 |     0.000 | overall   |  nan     |
-| is_agent                                          |        0.902 |    0.820 |     0.992 |     0.033 | overall   |  nan     |
-| np.log1p(additions)                               |        1.303 |    1.260 |     1.348 |     0.000 | overall   |  nan     |
-| np.log1p(changed_files)                           |        1.247 |    1.167 |     1.333 |     0.000 | overall   |  nan     |
-| np.log1p(author_prior_prs)                        |        1.007 |    0.979 |     1.035 |     0.629 | overall   |  nan     |
-| Intercept                                         |        0.074 |    0.051 |     0.108 |     0.000 | per_agent |  nan     |
-| C(agent_group, Treatment('human'))[T.claude_code] |        1.009 |    0.855 |     1.189 |     0.919 | per_agent |    1.000 |
-| C(agent_group, Treatment('human'))[T.codex]       |        0.973 |    0.842 |     1.124 |     0.708 | per_agent |    1.000 |
-| C(agent_group, Treatment('human'))[T.copilot]     |        0.816 |    0.714 |     0.933 |     0.003 | per_agent |    0.011 |
-| C(agent_group, Treatment('human'))[T.cursor]      |        0.704 |    0.508 |     0.974 |     0.034 | per_agent |    0.103 |
-| C(agent_group, Treatment('human'))[T.devin]       |        0.656 |    0.550 |     0.782 |     0.000 | per_agent |    0.000 |
-| C(agent_group, Treatment('human'))[T.jules]       |        0.337 |    0.245 |     0.464 |     0.000 | per_agent |    0.000 |
-| np.log1p(additions)                               |        1.301 |    1.257 |     1.346 |     0.000 | per_agent |  nan     |
-| np.log1p(changed_files)                           |        1.246 |    1.166 |     1.331 |     0.000 | per_agent |  nan     |
-| np.log1p(author_prior_prs)                        |        1.005 |    0.977 |     1.032 |     0.744 | per_agent |  nan     |
+| Intercept                                         |        0.076 |    0.055 |     0.106 |     0.000 | overall   |  nan     |
+| is_agent                                          |        0.954 |    0.870 |     1.047 |     0.323 | overall   |  nan     |
+| np.log1p(additions)                               |        1.298 |    1.263 |     1.334 |     0.000 | overall   |  nan     |
+| np.log1p(changed_files)                           |        1.278 |    1.206 |     1.354 |     0.000 | overall   |  nan     |
+| np.log1p(author_prior_prs)                        |        0.998 |    0.971 |     1.025 |     0.872 | overall   |  nan     |
+| Intercept                                         |        0.076 |    0.055 |     0.105 |     0.000 | per_agent |  nan     |
+| C(agent_group, Treatment('human'))[T.claude_code] |        1.127 |    0.988 |     1.286 |     0.075 | per_agent |    0.150 |
+| C(agent_group, Treatment('human'))[T.codex]       |        0.948 |    0.828 |     1.086 |     0.439 | per_agent |    0.439 |
+| C(agent_group, Treatment('human'))[T.copilot]     |        0.818 |    0.727 |     0.920 |     0.001 | per_agent |    0.004 |
+| C(agent_group, Treatment('human'))[T.cursor]      |        0.725 |    0.576 |     0.912 |     0.006 | per_agent |    0.024 |
+| C(agent_group, Treatment('human'))[T.devin]       |        0.773 |    0.643 |     0.930 |     0.006 | per_agent |    0.024 |
+| C(agent_group, Treatment('human'))[T.jules]       |        0.324 |    0.241 |     0.436 |     0.000 | per_agent |    0.000 |
+| np.log1p(additions)                               |        1.298 |    1.263 |     1.333 |     0.000 | per_agent |  nan     |
+| np.log1p(changed_files)                           |        1.277 |    1.205 |     1.353 |     0.000 | per_agent |  nan     |
+| np.log1p(author_prior_prs)                        |        0.996 |    0.970 |     1.023 |     0.780 | per_agent |  nan     |
 
 ## Fixes per KLOC added
 
-mean agent = 5.437, mean human = 7.763; Mann-Whitney U = 699501308, p = 9.565e-20, Cliff's delta = -0.026
+mean agent = 6.360, mean human = 8.515; Mann-Whitney U = 1259183129, p = 0.000477, Cliff's delta = -0.009
 
 ## Robustness
 
 | analysis                                 |   agent_prs |   odds_ratio |   ci_low |   ci_high |   p_value |
 |:-----------------------------------------|------------:|-------------:|---------:|----------:|----------:|
-| Main model (GEE, all fixes)              |       23060 |        0.902 |    0.820 |     0.992 |     0.033 |
-| Only label-based bug fixes               |       23060 |        0.911 |    0.758 |     1.095 |     0.319 |
-| Only pure agent PRs (no human commits)   |        2671 |        0.688 |    0.590 |     0.803 |     0.000 |
-| Without Claude Code PRs                  |       17846 |        0.838 |    0.757 |     0.928 |     0.001 |
-| CMH, repo x size-quartile strata (n=761) |       23060 |        0.797 |    0.752 |     0.846 |     0.000 |
+| Main model (GEE, all fixes)              |       28030 |        0.954 |    0.870 |     1.047 |     0.323 |
+| Only label-based bug fixes               |       28030 |        0.895 |    0.779 |     1.028 |     0.118 |
+| Only pure agent PRs (no human commits)   |        3009 |        0.714 |    0.621 |     0.822 |     0.000 |
+| Without Claude Code PRs                  |       20018 |        0.835 |    0.763 |     0.915 |     0.000 |
+| CMH, repo x size-quartile strata (n=840) |       28030 |        0.880 |    0.839 |     0.923 |     0.000 |
 
-Leave-one-repository-out OR range: 0.887 - 0.914 (p < .05 in 97% of fits)
+Leave-one-repository-out OR range: 0.933 - 0.969 (p < .05 in 0% of fits)
 
 ## Repository level
 
-Spearman(agent share, fixes/KLOC) rho = 0.087, p = 0.2242 (n = 196)
-Spearman(agent share, bug-inducing rate) rho = -0.136, p = 0.05682
-Median fixes/KLOC: high-share repos 0.898, low-share 0.636; Mann-Whitney p = 0.03281
-Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
+Spearman(agent share, fixes/KLOC) rho = 0.114, p = 0.09338 (n = 216)
+Spearman(agent share, bug-inducing rate) rho = -0.083, p = 0.2266
+Median fixes/KLOC: high-share repos 0.846, low-share 0.636; Mann-Whitney p = 0.01919
+Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 76 / 216
 
 | repo                                            |   prs |   agent_share |   kloc_added |   fix_commits |   bug_inducing_rate |   agent_rate |   human_rate |   agent_prs |   human_prs |   fixes_per_kloc |
 |:------------------------------------------------|------:|--------------:|-------------:|--------------:|--------------------:|-------------:|-------------:|------------:|------------:|-----------------:|
@@ -108,8 +108,9 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | jcputney/scorm-again                            |    35 |         0.543 |       23.920 |            87 |               0.029 |        0.000 |        0.062 |          19 |          16 |            3.637 |
 | Deepractice/PromptX                             |   214 |         0.523 |      353.565 |           236 |               0.238 |        0.357 |        0.108 |         112 |         102 |            0.667 |
 | deepnoodle-ai/risor                             |    44 |         0.523 |       93.728 |             7 |               0.023 |        0.000 |        0.048 |          23 |          21 |            0.075 |
-| effekseer/EffekseerForWebGL                     |    23 |         0.522 |        0.365 |             3 |               0.000 |        0.000 |        0.000 |          12 |          11 |            8.219 |
 | inboundemail/inbound                            |    92 |         0.522 |      160.765 |            54 |               0.293 |        0.250 |        0.341 |          48 |          44 |            0.336 |
+| effekseer/EffekseerForWebGL                     |    23 |         0.522 |        0.365 |             3 |               0.000 |        0.000 |        0.000 |          12 |          11 |            8.219 |
+| PolicyEngine/policyengine-us                    |   658 |         0.518 |      712.461 |           184 |               0.137 |        0.173 |        0.098 |         341 |         317 |            0.258 |
 | swingerman/ha-dual-smart-thermostat             |    69 |         0.507 |      110.505 |            38 |               0.217 |        0.343 |        0.088 |          35 |          34 |            0.344 |
 | sunbeam-labs/sunbeam                            |    22 |         0.500 |        7.388 |            10 |               0.091 |        0.091 |        0.091 |          11 |          11 |            1.354 |
 | JioTV-Go/jiotv_go                               |    50 |         0.500 |       53.187 |            24 |               0.100 |        0.120 |        0.080 |          25 |          25 |            0.451 |
@@ -120,6 +121,7 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | cschleiden/go-workflows                         |    45 |         0.444 |        8.202 |            25 |               0.022 |        0.050 |        0.000 |          20 |          25 |            3.048 |
 | PaloAltoNetworks/docusaurus-openapi-docs        |    99 |         0.444 |       22.139 |            46 |               0.232 |        0.136 |        0.309 |          44 |          55 |            2.078 |
 | deepmodeling/dpgen                              |    25 |         0.440 |        3.733 |             8 |               0.000 |        0.000 |        0.000 |          11 |          14 |            2.143 |
+| theopenco/llmgateway                            |  1198 |         0.436 |     1226.574 |           726 |               0.442 |        0.552 |        0.358 |         522 |         676 |            0.592 |
 | casdoor/casdoor                                 |   505 |         0.430 |      126.627 |           252 |               0.139 |        0.051 |        0.205 |         217 |         288 |            1.990 |
 | Kanaries/graphic-walker                         |    28 |         0.429 |        3.949 |            11 |               0.107 |        0.000 |        0.188 |          12 |          16 |            2.786 |
 | yamadashy/repomix                               |   251 |         0.422 |      132.136 |           104 |               0.151 |        0.198 |        0.117 |         106 |         145 |            0.787 |
@@ -142,6 +144,7 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | darksworm/argonaut                              |   157 |         0.357 |       78.983 |           158 |               0.166 |        0.179 |        0.158 |          56 |         101 |            2.000 |
 | tu2-atmanand/Task-Board                         |    45 |         0.356 |      173.353 |            98 |               0.400 |        0.250 |        0.483 |          16 |          29 |            0.565 |
 | translate/translate                             |   268 |         0.351 |       34.851 |           100 |               0.134 |        0.191 |        0.103 |          94 |         174 |            2.869 |
+| promptfoo/promptfoo                             |  2382 |         0.346 |     1309.416 |          1118 |               0.242 |        0.305 |        0.208 |         823 |        1559 |            0.854 |
 | pc035860/YCS-cont                               |    58 |         0.345 |       43.524 |            41 |               0.500 |        0.500 |        0.500 |          20 |          38 |            0.942 |
 | tphakala/birdnet-go                             |  1054 |         0.332 |      903.220 |           724 |               0.429 |        0.446 |        0.420 |         350 |         704 |            0.802 |
 | ioBroker/ioBroker.admin                         |   103 |         0.330 |      107.135 |            22 |               0.010 |        0.000 |        0.014 |          34 |          69 |            0.205 |
@@ -149,10 +152,12 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | TFMV/porter                                     |   178 |         0.309 |       77.660 |            21 |               0.118 |        0.236 |        0.065 |          55 |         123 |            0.270 |
 | cartography-cncf/cartography                    |   444 |         0.306 |      305.774 |           184 |               0.257 |        0.272 |        0.250 |         136 |         308 |            0.602 |
 | the-open-agent/openagent                        |   473 |         0.304 |      103.179 |           436 |               0.288 |        0.299 |        0.283 |         144 |         329 |            4.226 |
+| owncast/owncast                                 |    66 |         0.303 |      185.933 |           192 |               0.000 |        0.000 |        0.000 |          20 |          46 |            1.033 |
 | acacode/swagger-typescript-api                  |    50 |         0.300 |       27.274 |            38 |               0.140 |        0.133 |        0.143 |          15 |          35 |            1.393 |
 | xtekky/gpt4free                                 |    77 |         0.299 |       30.517 |           174 |               0.312 |        0.174 |        0.370 |          23 |          54 |            5.702 |
 | celestiaorg/celestia-core                       |   301 |         0.296 |       55.778 |           102 |               0.103 |        0.034 |        0.132 |          89 |         212 |            1.829 |
 | langbot-app/LangBot                             |   251 |         0.295 |      217.361 |           196 |               0.291 |        0.311 |        0.282 |          74 |         177 |            0.902 |
+| novuhq/novu                                     |  1382 |         0.290 |     1326.385 |          1068 |               0.439 |        0.284 |        0.503 |         401 |         981 |            0.805 |
 | gofiber/fiber                                   |   366 |         0.284 |       68.739 |           151 |               0.183 |        0.115 |        0.210 |         104 |         262 |            2.197 |
 | codeceptjs/CodeceptJS                           |   152 |         0.283 |       79.877 |            31 |               0.053 |        0.047 |        0.055 |          43 |         109 |            0.388 |
 | papermark/papermark                             |   407 |         0.283 |      184.736 |           152 |               0.285 |        0.287 |        0.284 |         115 |         292 |            0.823 |
@@ -160,7 +165,9 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | microsoft/AzureTRE                              |   117 |         0.274 |       65.317 |            41 |               0.060 |        0.094 |        0.047 |          32 |          85 |            0.628 |
 | visgl/luma.gl                                   |   126 |         0.270 |       97.823 |            46 |               0.294 |        0.235 |        0.315 |          34 |          92 |            0.470 |
 | pwa-builder/PWABuilder                          |    71 |         0.268 |      126.708 |            96 |               0.113 |        0.158 |        0.096 |          19 |          52 |            0.758 |
+| calcom/cal.diy                                  |  3081 |         0.267 |     1214.264 |          1632 |               0.225 |        0.207 |        0.232 |         822 |        2259 |            1.344 |
 | PyLabRobot/pylabrobot                           |   323 |         0.263 |      129.996 |            94 |               0.096 |        0.082 |        0.101 |          85 |         238 |            0.723 |
+| web-infra-dev/midscene                          |   941 |         0.261 |      974.234 |           312 |               0.278 |        0.203 |        0.305 |         246 |         695 |            0.320 |
 | dcSpark/shinkai-local-ai-agents                 |   246 |         0.256 |      195.227 |            96 |               0.280 |        0.222 |        0.301 |          63 |         183 |            0.492 |
 | quay/quay                                       |   992 |         0.255 |      525.502 |           222 |               0.076 |        0.190 |        0.037 |         253 |         739 |            0.422 |
 | KeepSoftwareSimple/compass-calendar             |   386 |         0.254 |      210.084 |           158 |               0.500 |        0.367 |        0.545 |          98 |         288 |            0.752 |
@@ -174,11 +181,13 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | MontFerret/ferret                               |    78 |         0.218 |      167.721 |            21 |               0.269 |        0.000 |        0.344 |          17 |          61 |            0.125 |
 | lingodotdev/lingo.dev                           |   342 |         0.213 |      202.744 |           194 |               0.000 |        0.000 |        0.000 |          73 |         269 |            0.957 |
 | eclipse-tycho/tycho                             |   286 |         0.213 |       47.172 |            25 |               0.066 |        0.230 |        0.022 |          61 |         225 |            0.530 |
+| Significant-Gravitas/AutoGPT                    |   997 |         0.213 |      651.765 |           567 |               0.403 |        0.491 |        0.380 |         212 |         785 |            0.870 |
 | trycompai/comp                                  |   270 |         0.211 |     1570.284 |           452 |               0.174 |        0.140 |        0.183 |          57 |         213 |            0.288 |
 | yytypescript/book                               |    57 |         0.211 |       11.480 |             1 |               0.000 |        0.000 |        0.000 |          12 |          45 |            0.087 |
 | microsoft/fabric-cicd                           |   171 |         0.211 |       39.831 |            57 |               0.175 |        0.167 |        0.178 |          36 |         135 |            1.431 |
 | giselles-ai/giselle                             |  1464 |         0.210 |      528.668 |           332 |               0.227 |        0.256 |        0.220 |         308 |        1156 |            0.628 |
 | PrimeIntellect-ai/verifiers                     |   452 |         0.210 |      125.978 |           204 |               0.239 |        0.095 |        0.277 |          95 |         357 |            1.619 |
+| Azure/azure-dev                                 |   758 |         0.210 |      489.066 |           169 |               0.149 |        0.107 |        0.160 |         159 |         599 |            0.346 |
 | microsoft/typespec                              |  1437 |         0.205 |      917.501 |           459 |               0.159 |        0.193 |        0.151 |         295 |        1142 |            0.500 |
 | elie222/inbox-zero                              |  1199 |         0.205 |      511.819 |           541 |               0.343 |        0.272 |        0.361 |         246 |         953 |            1.057 |
 | microsoft/ApplicationInsights-Java              |    93 |         0.204 |        9.297 |            26 |               0.022 |        0.053 |        0.014 |          19 |          74 |            2.797 |
@@ -224,7 +233,9 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | econ-ark/HARK                                   |    98 |         0.112 |       62.288 |            35 |               0.051 |        0.000 |        0.057 |          11 |          87 |            0.562 |
 | microsoft/autogen                               |   167 |         0.108 |       59.792 |            53 |               0.066 |        0.111 |        0.060 |          18 |         149 |            0.886 |
 | onlook-dev/onlook                               |   634 |         0.107 |      765.298 |           242 |               0.368 |        0.279 |        0.378 |          68 |         566 |            0.316 |
+| Skyvern-AI/skyvern                              |  2244 |         0.097 |      625.195 |           536 |               0.252 |        0.422 |        0.234 |         218 |        2026 |            0.857 |
 | ThinkInAIXYZ/deepchat                           |   677 |         0.096 |     1825.261 |           221 |               0.337 |        0.615 |        0.307 |          65 |         612 |            0.121 |
+| Comfy-Org/ComfyUI_frontend                      |  4247 |         0.094 |     1675.006 |          1119 |               0.209 |        0.239 |        0.206 |         398 |        3849 |            0.668 |
 | web-infra-dev/rsbuild                           |  1518 |         0.093 |      143.247 |           342 |               0.122 |        0.043 |        0.130 |         141 |        1377 |            2.387 |
 | mabel-dev/opteryx                               |   212 |         0.090 |      580.958 |            42 |               0.406 |        0.474 |        0.399 |          19 |         193 |            0.072 |
 | browser-use/browser-use                         |  1199 |         0.088 |      257.066 |           368 |               0.171 |        0.124 |        0.176 |         105 |        1094 |            1.432 |
@@ -238,27 +249,36 @@ Repos (>= 10 agent and human PRs) where agent PRs have a higher rate: 65 / 196
 | PriorLabs/TabPFN                                |   278 |         0.079 |      138.228 |            58 |               0.126 |        0.045 |        0.133 |          22 |         256 |            0.420 |
 | crestalnetwork/intentkit                        |   370 |         0.076 |      109.822 |           310 |               0.446 |        0.571 |        0.436 |          28 |         342 |            2.823 |
 | zapier/zapier-platform                          |   178 |         0.073 |       78.517 |            64 |               0.090 |        0.077 |        0.091 |          13 |         165 |            0.815 |
+| polarsource/polar                               |  3038 |         0.070 |      711.674 |           865 |               0.151 |        0.255 |        0.143 |         212 |        2826 |            1.215 |
 | Azure/azure-sdk-for-js                          |  1506 |         0.068 |     3527.017 |           173 |               0.039 |        0.010 |        0.041 |         103 |        1403 |            0.049 |
+| mastra-ai/mastra                                |  4447 |         0.067 |     4369.004 |          2048 |               0.274 |        0.365 |        0.268 |         296 |        4151 |            0.469 |
 | openai/openai-agents-js                         |   470 |         0.066 |      231.938 |           244 |               0.264 |        0.258 |        0.264 |          31 |         439 |            1.052 |
 | microsoft/onnxscript                            |   285 |         0.063 |       37.863 |            62 |               0.133 |        0.111 |        0.135 |          18 |         267 |            1.637 |
 | labring/sealos                                  |   748 |         0.063 |      633.766 |           312 |               0.174 |        0.085 |        0.180 |          47 |         701 |            0.492 |
 | nrwl/nx                                         |  2253 |         0.058 |      831.277 |          1138 |               0.217 |        0.269 |        0.214 |         130 |        2123 |            1.369 |
+| tldraw/tldraw                                   |  1202 |         0.057 |      662.602 |           465 |               0.143 |        0.188 |        0.140 |          69 |        1133 |            0.702 |
+| valkey-io/valkey-glide                          |   747 |         0.056 |     1696.627 |           169 |               0.095 |        0.024 |        0.099 |          42 |         705 |            0.100 |
 | vitejs/vite                                     |   720 |         0.056 |       83.154 |           269 |               0.103 |        0.100 |        0.103 |          40 |         680 |            3.235 |
 | actualbudget/actual                             |  1003 |         0.054 |      197.654 |           324 |               0.152 |        0.037 |        0.158 |          54 |         949 |            1.639 |
+| appwrite/appwrite                               |   979 |         0.053 |     3058.356 |            25 |               0.029 |        0.000 |        0.030 |          52 |         927 |            0.008 |
 | Azure/azure-sdk-for-go                          |   905 |         0.053 |     1662.921 |            50 |               0.014 |        0.083 |        0.011 |          48 |         857 |            0.030 |
 | cloudflare/workers-sdk                          |  1378 |         0.052 |      442.360 |           321 |               0.116 |        0.141 |        0.115 |          71 |        1307 |            0.726 |
 | aipotheosis-labs/aci                            |   200 |         0.050 |       60.586 |            35 |               0.070 |        0.000 |        0.074 |          10 |         190 |            0.578 |
+| thirdweb-dev/js                                 |  1341 |         0.050 |      514.078 |           213 |               0.128 |        0.179 |        0.125 |          67 |        1274 |            0.414 |
 | invoke-ai/InvokeAI                              |   566 |         0.041 |      302.891 |           481 |               0.094 |        0.043 |        0.096 |          23 |         543 |            1.588 |
 | vltpkg/vltpkg                                   |   543 |         0.041 |      338.229 |           179 |               0.186 |        0.409 |        0.177 |          22 |         521 |            0.529 |
 | ohcnetwork/care_fe                              |  1460 |         0.039 |      484.833 |           522 |               0.193 |        0.088 |        0.197 |          57 |        1403 |            1.077 |
 | TanStack/router                                 |  1247 |         0.038 |      725.150 |           562 |               0.237 |        0.146 |        0.241 |          48 |        1199 |            0.775 |
 | TykTechnologies/tyk                             |   530 |         0.038 |      235.379 |           122 |               0.087 |        0.050 |        0.088 |          20 |         510 |            0.518 |
 | colinhacks/zod                                  |   369 |         0.035 |      139.751 |           148 |               0.089 |        0.154 |        0.087 |          13 |         356 |            1.059 |
+| OfficeDev/microsoft-365-agents-toolkit          |  1128 |         0.035 |      848.392 |           315 |               0.048 |        0.051 |        0.048 |          39 |        1089 |            0.371 |
 | getsentry/sentry-javascript                     |  1557 |         0.031 |      728.441 |           473 |               0.185 |        0.082 |        0.188 |          49 |        1508 |            0.649 |
 | Kiln-AI/Kiln                                    |   612 |         0.031 |      701.196 |           129 |               0.077 |        0.053 |        0.078 |          19 |         593 |            0.184 |
 | lynx-family/lynx-stack                          |   872 |         0.029 |      243.754 |           368 |               0.149 |        0.040 |        0.152 |          25 |         847 |            1.510 |
 | microsoft/vscode-mssql                          |  1339 |         0.028 |     1438.771 |           287 |               0.143 |        0.105 |        0.145 |          38 |        1301 |            0.199 |
 | crewAIInc/crewAI                                |   773 |         0.025 |      998.609 |           249 |               0.263 |        0.421 |        0.259 |          19 |         754 |            0.249 |
+| strapi/documentation                            |   418 |         0.024 |       72.708 |            99 |               0.007 |        0.000 |        0.007 |          10 |         408 |            1.362 |
 | BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot    |  2346 |         0.017 |     1331.518 |            42 |               0.049 |        0.000 |        0.049 |          39 |        2307 |            0.032 |
 | firebase/firebase-tools                         |   819 |         0.016 |      135.315 |           131 |               0.099 |        0.000 |        0.100 |          13 |         806 |            0.968 |
 | NangoHQ/nango                                   |  1506 |         0.012 |      267.608 |           682 |               0.228 |        0.000 |        0.231 |          18 |        1488 |            2.549 |
+| masslight/ottehr                                |  2089 |         0.010 |     4273.905 |            22 |               0.031 |        0.000 |        0.031 |          21 |        2068 |            0.005 |

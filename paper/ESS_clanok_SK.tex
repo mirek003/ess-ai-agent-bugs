@@ -1,0 +1,243 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage[slovak,main=slovak]{babel}
+\usepackage{xcolor}
+\usepackage{placeins}
+\settopmatter{printacmref=false,printccs=false,printfolios=true}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\newenvironment{answerbox}{\par\smallskip\noindent\begin{lrbox}{0}\begin{minipage}{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}\small}{\end{minipage}\end{lrbox}\fcolorbox{black!40}{blue!5}{\usebox{0}}\par\smallskip}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\AtBeginDocument{\setlength{\bibsep}{1pt plus 1pt}}
+\renewcommand\figurename{Obrázok}
+\renewcommand\tablename{Tabuľka}
+\renewcommand\refname{Literatúra}
+\renewcommand\abstractname{Abstrakt}
+\renewcommand\keywordsname{Kľúčové slová}
+\begin{document}
+\title{Zavádzajú pull requesty od AI agentov viac chýb? Vznik, závažnosť a odhalenie chýb v kóde generovanom AI agentmi v open-source repozitároch}
+\author{Bc. Miroslav Moravčík}
+\affiliation{\institution{ESS – Empirické softvérové inžinierstvo, výskumná štúdia (variant B: MSR)}\country{Slovakia}}
+\begin{abstract}Autonómni AI agenti na programovanie, napríklad GitHub Copilot, OpenAI Codex, Claude Code, Cursor a Devin, dnes otvárajú pull requesty (PR) v open-source projektoch pod rozpoznateľnými účtami. Využívame to ako spoľahlivý údaj o tom, že kód vytvorila AI, a skúmame, či takýto kód zavádza viac chýb, aké chyby to sú a či ich odhalí code review. Z 4 033 repozitárov s agent PR v dátovej sade AIDev sme získali 118 711 zlúčených PR (28 030 od agentov, 90 681 od ľudí) z 216 repozitárov, algoritmom SZZ sme dohľadali zmeny, ktoré chyby zaviedli, a porovnali sme agent a ľudské PR \emph{v rámci tých istých repozitárov}. Do 180 dní sa ako chybových prejavilo 17,3 \% agent PR a 18,1 \% ľudských PR; po zohľadnení veľkosti PR a skúseností autora bol pomer šancí 0,95 (p = 0,323). Efekt sa medzi agentmi výrazne líšil: najvyššiu šancu mali PR od Claude Code (OR = 1,13) a bez Claude Code bol rozdiel OR = 0,84 (p < 0,001). Na úrovni repozitárov podiel agent PR nesúvisel s hustotou opráv chýb (Spearman ρ = 0,11, p = 0,093). Typy chýb sa líšili so zanedbateľným efektom (Cramérovo V = 0,06) a závažnosť sa významne nelíšila (Cliffova δ = 0,00). Agent PR boli zlúčené bez akéhokoľvek review v 45,5 \% prípadov (ľudské 23,4 \%). Ak bola chyba pozorovateľná, v oboch skupinách sa väčšinou zachytila v review, uniknuté chyby sa však zvyčajne dostali do vydanej verzie. Dáta a skripty sú dostupné v repozitári projektu.\end{abstract}
+\keywords{AI agenti na programovanie, pull requesty, SZZ, zmeny zavádzajúce chyby, code review, dolovanie softvérových repozitárov}
+\maketitle
+\FloatBarrier\section{Úvod}
+AI nástroje na generovanie kódu sa posunuli od dopĺňania kódu k \emph{autonómnym agentom}. Agent dostane issue, napíše zmenu, spustí testy a otvorí pull request. Od roku 2025 prispievajú takíto agenti (GitHub Copilot coding agent, OpenAI Codex, Devin, Cursor, Claude Code, Google Jules) do tisícov verejných repozitárov. Správcovia projektov musia rozhodnúť, či takéto príspevky prijmú a ako dôkladne ich budú kontrolovať. Doterajšie poznatky o kvalite AI kódu však pochádzajú najmä z benchmarkov a kontrolovaných úloh {[}1–4{]} alebo z nepriamych ukazovateľov, ako sú varovania statickej analýzy a zložitosť {[}8{]}. Oveľa menej sa vie o \emph{skutočných chybách}, ktoré AI zmeny zavádzajú v reálnych projektoch.
+
+Staršie štúdie nevedeli spoľahlivo určiť, ktorý kód vytvorila AI. Opierali sa o zmienky o ChatGPT alebo o odkazy na konverzácie {[}6, 7{]}. Pri agent PR je to inak: otvárajú ich botí účty, z typických vetiev alebo so strojovo čitateľným podpisom. Spolu s dátovou sadou AIDev {[}9{]} to po prvý raz umožňuje určiť autorstvo AI na úrovni jednotlivých zmien.
+
+Zadanie sa pýta, či repozitáre s vysokým podielom AI PR majú vyššiu hustotu chýb po vydaní, ako sa líši typ a závažnosť chýb a či sa chyby v AI kóde odhalia v code review alebo až po nasadení. Porovnanie celých repozitárov však skresľuje veľkosť, vek, doména a testovacia kultúra projektu. Preto odpovedáme hlavne \emph{v rámci repozitárov} (agent vs. ľudské PR v tom istom projekte) a porovnanie repozitárov ponechávame ako doplnkovú analýzu:
+
+\begin{itemize}\item \textbf{RQ1 (hustota chýb):} Zavádzajú zlúčené agent PR chyby častejšie ako ľudské PR v tých istých repozitároch? Majú repozitáre s vyšším podielom agent PR vyššiu hustotu opráv chýb?\item \textbf{RQ2 (typ a závažnosť):} Líšia sa chyby z agent PR typom a závažnosťou od chýb z ľudských PR?\item \textbf{RQ3 (odhalenie):} Odhalí sa chyba v agent PR už počas code review, alebo unikne po zlúčení až do vydanej verzie?\end{itemize}
+\textbf{Prínosy.} (i) Reprodukovateľný postup, ktorý algoritmom SZZ prepojí agent PR s neskoršími opravami chýb; (ii) porovnanie v rámci repozitárov s kontrolou veľkosti a skúseností a s viacerými testami robustnosti; (iii) porovnanie typu a závažnosti zavedených chýb; (iv) analýza intenzity review, chýb zachytených v review a chýb po vydaní. Skripty, konfigurácia a testy sú verziované v git repozitári.
+
+\FloatBarrier\section{Súvisiace práce}
+\textbf{Kvalita AI kódu.} Pearce a kol. {[}1{]} ukázali, že približne 40 \% návrhov Copilota v bezpečnostne citlivých scenároch bolo zraniteľných. Nguyen a Nadi {[}2{]} hodnotili správnosť návrhov Copilota na úlohách z LeetCode. Tambon a kol. {[}3{]} zostavili taxonómiu desiatich vzorov chýb v kóde z LLM (napr. nepochopenie zadania, chýbajúci hraničný prípad, vymyslený objekt) a Liu a kol. {[}4{]} opísali problémy kvality kódu z ChatGPT. Tieto štúdie používajú kontrolované úlohy, nie udržiavané projekty.
+
+\textbf{AI kód v reálnych repozitároch.} Fu a kol. {[}5{]} našli bezpečnostné slabiny v štvrtine až tretine úryvkov kódu od Copilota v projektoch na GitHube. Grewal a kol. {[}6{]} a Tufano a kol. {[}7{]} skúmali používanie ChatGPT podľa odkazov a zmienok. He a kol. {[}8{]} metódou difference-in-differences zistili, že zavedenie Cursora prinesie dočasné zrýchlenie vývoja, ale trvalý nárast varovaní statickej analýzy a zložitosti. Li a kol. {[}9{]} zverejnili AIDev, dátovú sadu stoviek tisíc agent PR, a ukázali, že agent PR sa prijímajú menej často ako ľudské. Watanabe a kol. {[}10{]} skúmali PR od Claude Code a zistili, že veľká časť z nich potrebuje pred zlúčením úpravy od človeka. Žiadna z týchto štúdií nesleduje, aké chyby agent PR neskôr spôsobia.
+
+\textbf{Zmeny zavádzajúce chyby.} Algoritmus SZZ {[}11, 12{]} nájde commit, ktorý zaviedol chybu, pomocou \texttt{git blame} na riadkoch zmenených pri oprave. Jeho presnosť závisí od varianty a od šumu pri hľadaní opráv {[}13, 15{]}, preto vzorku overujeme ručne. Metriky zmien, ako veľkosť a skúsenosti autora, dobre predpovedajú chyby {[}14{]} a slúžia nám ako kontrolné premenné. Typy chýb vychádzajú z taxonómií Tana a kol. {[}16{]} a Catolina a kol. {[}17{]}, doplnených o {[}3{]}.
+
+\FloatBarrier\section{Návrh štúdie}
+\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/pipeline.png}\caption{Prehľad spracovania dát.}\end{figure*}
+\subsection{Agent PR a výber repozitárov}
+Agent PR pochádzajú z dátovej sady AIDev {[}9{]} (verzia v4, podmnožina AIDev-pop, teda repozitáre s viac ako 100 hviezdami). Ponechali sme PR zlúčené od 2025-05-01 do 2026-03-31. Históriu a opravy sme sledovali do 2026-10-01, takže každý PR má presne 180 dní na prejavenie chyby (bez skreslenia novších PR). Tabuľka 1 ukazuje postup výberu. Z 287 vhodných repozitárov sme zobrali 215 repozitárov menších ako 500 MB a s menej ako 5 000 zlúčenými PR (zber a klonovanie všetkých neboli realizovateľné), pridali 5 pilotných repozitárov a 42 väčších repozitárov (nad limitom, vybrané pre veľký počet PR; do 1 680 MB a 16 413 zlúčených PR). Vyradili sme repozitáre s menej ako 10 agent alebo 10 ľudskými PR v okne. Zostalo \textbf{216 repozitárov}.
+
+\begin{table}[!htbp]\caption{Postup výberu repozitárov.}\centering\small
+\begin{tabular}{p{0.50\columnwidth}r}\toprule
+\textbf{Krok výberu} & \textbf{Repozitáre} \\ \midrule
+Repozitáre so zlúčenými agent PR v okne (AIDev v4) & 4 033 \\
+Nie je fork & 3 992 \\
+Hlavný jazyk Python, TypeScript, JavaScript, Java alebo Go & 2 304 \\
+≥ 10 zlúčených agent PR & 348 \\
+Dostupný, nearchivovaný, ≥ 100 hviezd, zapnuté issues & 314 \\
+Má release alebo tag & 287 \\
+Pod 500 MB a 5 000 PR (+ 5 pilotných a väčšie repozitáre) & 262 \\
+≥ 10 agent a ≥ 10 ľudských PR v okne (finálne) & 216 \\
+\bottomrule\end{tabular}
+\end{table}
+\textbf{Klasifikácia PR.} Každý zlúčený PR vybraných repozitárov (nielen tie z AIDev) sme zaradili podľa vlastných signálov v súbore \texttt{config/agents.yaml}. Autor je účet agenta (napr. \emph{Copilot}, \emph{devin-ai-integration}), vetva začína \emph{codex/} alebo \emph{cursor/}, alebo popis PR či commit obsahuje podpis nástroja (napr. \emph{Generated with Claude Code}, \emph{Co-Authored-By: Claude}). Inú automatizáciu (Dependabot, Renovate, …) sme vyradili. Vyradili sme aj ľudské PR, ktoré spomínajú AI nástroj (8,7 \% ľudských PR), lebo môžu obsahovať AI kód. Pre PR v období pokrytom AIDev naše signály našli 3 270 z 3 279 PR označených v AIDev (99,7 \%) a 1 097 ďalších agent PR. Novšie PR rozpoznávajú už len naše signály.
+
+\subsection{Opravy chýb a PR, ktoré chybu zaviedli (SZZ)}
+Commit na hlavnej vetve považujeme za \emph{opravu chyby}, ak PR, ktorý ho zlúčil, má štítok bug alebo uzatvára issue so štítkom bug (vyššia presnosť), alebo ak názov commitu či PR obsahuje kľúčové slovo opravy (fix, bug, defect, crash, regression, …) a nejde o opravu preklepu, lintra, dokumentácie či testov. Algoritmus B-SZZ {[}11{]} sme implementovali priamo nad gitom. Pre každú opravu sa zmazané alebo zmenené riadky zdrojového kódu (bez bielych znakov, prázdnych riadkov a komentárov, bez testov, dokumentácie a cudzieho kódu, najviac 50 súborov) dohľadajú cez \texttt{git blame} v predchádzajúcej revízii. Nájdený commit priradíme k PR, ktorý ho zlúčil. Prepojenie platí, ak oprava prišla po zlúčení a do 180 dní a ak súvisiace issue nebolo nahlásené už pred zlúčením. Našli sme 79 907 opravných commitov a 87 367 platných dvojíc (oprava, PR so chybou).
+
+\textbf{Ručná validácia.} Na náhodnej vzorke 60 prepojení (30 v každej skupine) sme posúdili, či označený riadok naozaj prispel k opravenej chybe. Presnosť bola 69 \% pre agent PR a 63 \% pre ľudské PR (rozdiel p = 0,779). Chybovosť SZZ sa teda medzi skupinami významne nelíši, čo je pre porovnanie podstatné.
+
+\subsection{Analýza}
+\textbf{RQ1.} Jednotkou je zlúčený PR a sledujeme, či je \emph{chybový} (má aspoň jedno platné SZZ prepojenie). Používame logistický model GEE zoskupený podľa repozitára (porovnanie v rámci repozitára), s kontrolou logaritmu pridaných riadkov, zmenených súborov a počtu predchádzajúcich PR autora {[}14{]}. Uvádzame pomery šancí (OR) s 95 \% intervalmi spoľahlivosti, modely pre jednotlivých agentov s Holmovou korekciou, opravy na 1000 pridaných riadkov (Mann-Whitney U, Cliffova δ) a testy robustnosti: len opravy podľa štítku, len \emph{čisté} agent PR bez ľudských commitov, PR bez Claude Code, Cochranov-Mantelov-Haenszelov (CMH) odhad cez vrstvy repozitár × kvartil veľkosti a vynechanie vždy jedného repozitára. Na úrovni repozitárov používame Spearmanovu koreláciu medzi podielom agent PR a počtom opravných commitov na 1000 pridaných riadkov.
+
+\textbf{RQ2.} Jednotkou je chyba, teda dvojica (opravný commit, PR so chybou). Správu commitu, názov a popis opravného PR a názvy a štítky uzatvorených issues kódujeme transparentnými pravidlami (\texttt{config/bug\_taxonomy.yaml}) do desiatich typov podľa {[}3, 16, 17{]} a štyroch úrovní závažnosti: S1 kritická (pád, strata dát, bezpečnosť, blokuje používateľov), S2 závažná (nesprávne správanie, predvolená), S3 menšia (existuje obchádzka, zriedkavý prípad) a S4 triviálna (kozmetika, text správy). Štítky priority a závažnosti majú prednosť pred kľúčovými slovami. Na zaslepenej stratifikovanej vzorke sme kódovali ručne a merali zhodu s pravidlami (Cohenovo κ). Typy porovnávame testom χ² s Cramérovým V a závažnosť testom Mann-Whitney U s Cliffovou δ.
+
+\textbf{RQ3.} Pre PR s aktivitou v review sme stiahli review, komentáre k riadkom aj bežné komentáre. Komentár od niekoho iného ako autor PR (bez CI botov, AI review boty počítame zvlášť) \emph{hlási chybu}, ak zodpovedá pravidlu v \texttt{config/review.yaml}, overenému na ručne kódovanej vzorke. Chyba je \emph{zachytená}, ak po takom komentári prišiel do PR nový commit. Chyba \emph{unikla}, ak je PR chybový (RQ1), a je \emph{po vydaní}, ak niektorý git tag obsahuje chybový PR a je predkom opravy, teda chyba bola vydaná v release skôr, než sa opravila. Podiel únikov = uniknuté / (zachytené + uniknuté).
+
+\FloatBarrier\section{Výsledky}
+Výsledný dataset obsahuje 118 711 zlúčených PR v 216 repozitároch: 28 030 agent PR a 90 681 ľudských PR (tabuľka 2). Agent PR vytvorili hlavne Codex (12 645), Claude Code (8 012), Copilot (4 180), Devin (1 903), Cursor (1 259), Jules (31).
+
+V sledovanom období mali repozitáre 160 628 commitov na hlavnej vetve, 79 907 opravných commitov a 4 780 bug reportov (issues so štítkom bug uzavreté zlúčeným PR; medián času od nahlásenia po uzavretie 5,5 dňa v repozitári). Tabuľka po repozitároch (názov, jazyk, commity, PR, agent PR, bug reporty, čas do uzavretia) je súčasťou replikačného balíka (\texttt{results/repo\_table.csv}).
+
+\begin{table*}[tbp]\caption{Zlúčené PR v sledovanom období a podiel chybových PR (180-dňové sledovanie).}\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Skupina} & \textbf{PR} & \textbf{Repo} & \textbf{Chybové} & \textbf{Podiel} & \textbf{Medián pridaných riadkov} & \textbf{Medián dní do opravy} \\ \midrule
+Claude Code & 8 012 & 116 & 2 307 & 28,8 \% & 128 & 19,1 \\
+Codex & 12 645 & 122 & 1 367 & 10,8 \% & 28 & 6,7 \\
+Copilot & 4 180 & 119 & 563 & 13,5 \% & 57 & 24,0 \\
+Cursor & 1 259 & 48 & 261 & 20,7 \% & 34 & 16,5 \\
+Devin & 1 903 & 24 & 347 & 18,2 \% & 47 & 15,9 \\
+Jules & 31 & 4 & 1 & 3,2 \% & 88 & 49,6 \\
+\textbf{Všetci agenti} & 28 030 & 216 & 4 846 & 17,3 \% & 46 & 15,1 \\
+\textbf{Človek} & 90 681 & 216 & 16 424 & 18,1 \% & 41 & 20,8 \\
+\bottomrule\end{tabular}
+\end{table*}
+Tabuľka 3 sumarizuje repozitáre podľa hlavného jazyka.
+
+\begin{table*}[tbp]\caption{Repozitáre a zlúčené PR v sledovanom období podľa hlavného jazyka.}\centering\small
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Jazyk} & \textbf{Repozitáre} & \textbf{Zlúčené PR} & \textbf{Agent PR} & \textbf{Ľudské PR} & \textbf{Bug reporty} \\ \midrule
+TypeScript & 106 & 84 565 & 11 558 & 57 041 & 3 113 \\
+Python & 61 & 37 168 & 12 458 & 20 777 & 802 \\
+Go & 29 & 13 494 & 2 018 & 7 622 & 545 \\
+Java & 14 & 6 967 & 1 653 & 3 397 & 295 \\
+JavaScript & 6 & 2 621 & 343 & 1 844 & 25 \\
+\bottomrule\end{tabular}
+\end{table*}
+Tabuľka 4 uvádza 12 repozitárov s najviac zlúčenými PR v sledovanom období spolu s údajmi o projekte, ktoré vyžaduje návrh štúdie (jazyk, commity, PR, agent PR, bug reporty a opravné commity).
+
+\begin{table*}[tbp]\caption{12 repozitárov s najviac zlúčenými PR v sledovanom období (všetkých 216 repozitárov je v \texttt{results/repo\_table.csv}).}\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Repozitár} & \textbf{Jazyk} & \textbf{Commity} & \textbf{PR} & \textbf{Agent PR} & \textbf{Bug reporty} & \textbf{Opravy} \\ \midrule
+mastra-ai/mastra & TypeScript & 6 176 & 6 026 & 296 & 531 & 2 048 \\
+Comfy-Org/ComfyUI\_frontend & TypeScript & 3 120 & 4 456 & 398 & 135 & 1 119 \\
+MontrealAI/AGI-Alpha-Agent-v0 & Python & 4 566 & 4 185 & 4 078 & 0 & 630 \\
+swarmauri/swarmauri-sdk & Python & 1 170 & 3 790 & 3 480 & 0 & 734 \\
+promptfoo/promptfoo & TypeScript & 3 570 & 3 655 & 823 & 8 & 1 118 \\
+polarsource/polar & Python & 4 951 & 3 462 & 212 & 0 & 865 \\
+calcom/cal.diy & TypeScript & 3 473 & 3 343 & 822 & 315 & 1 632 \\
+langfuse/langfuse & TypeScript & 2 608 & 2 505 & 280 & 69 & 951 \\
+BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot & Python & 1 973 & 2 432 & 39 & 5 & 42 \\
+Skyvern-AI/skyvern & Python & 2 397 & 2 393 & 218 & 0 & 536 \\
+nrwl/nx & TypeScript & 2 320 & 2 348 & 130 & 323 & 1 138 \\
+masslight/ottehr & TypeScript & 61 & 2 154 & 21 & 5 & 22 \\
+\bottomrule\end{tabular}
+\end{table*}
+\subsection{RQ1: Zavádzajú agent PR viac chýb?}
+Bez kontrolných premenných bolo chybových 17,3 \% agent PR a 18,1 \% ľudských PR (Fisherov exaktný test OR = 0,95, p = 0,002). Veľkosť PR najsilnejšie predpovedá chyby {[}14{]} a projekty sa líšia, preto je dôležitý model v rámci repozitárov s kontrolou veľkosti: OR = 0,95 {[}95 \% IS 0,87; 1,05{]}, p = 0,323 (obrázok 2). Rozdiel medzi agent a ľudskými PR nie je štatisticky významný. Modely pre jednotlivých agentov ukazujú veľké rozdiely: Claude Code OR = 1,13 {[}95 \% IS 0,99; 1,29{]}, po Holmovej korekcii p = 0,150; Codex OR = 0,95 {[}95 \% IS 0,83; 1,09{]}, po Holmovej korekcii p = 0,439; Copilot OR = 0,82 {[}95 \% IS 0,73; 0,92{]}, po Holmovej korekcii p = 0,004; Cursor OR = 0,72 {[}95 \% IS 0,58; 0,91{]}, po Holmovej korekcii p = 0,024; Devin OR = 0,77 {[}95 \% IS 0,64; 0,93{]}, po Holmovej korekcii p = 0,024; Jules OR = 0,32 {[}95 \% IS 0,24; 0,44{]}, po Holmovej korekcii p < 0,001.
+
+\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/rq1_forest.png}\caption{Pomery šancí, že PR je chybový (agent vs. ľudské PR v tom istom repozitári), s 95 \% IS: hlavný model GEE, jednotliví agenti a testy robustnosti. Hodnoty nad 1 znamenajú, že agent PR sú chybové častejšie.}\end{figure*}
+\textbf{Robustnosť.} Len s opravami podľa štítku OR = 0,89 {[}95 \% IS 0,78; 1,03{]} (p = 0,118). Pre čisté agent PR bez ľudského commitu (3 009 PR) OR = 0,71 {[}95 \% IS 0,62; 0,82{]} (p < 0,001). Bez PR od Claude Code OR = 0,84 {[}95 \% IS 0,76; 0,91{]} (p < 0,001). Stratifikovaný odhad CMH je OR = 0,88 {[}95 \% IS 0,84; 0,92{]} (p < 0,001). Pri vynechaní vždy jedného repozitára je OR v rozmedzí 0,93 až 0,97. Chyby v agent PR sa opravili s mediánom 15 dní, v ľudských PR 21 dní. Počet opráv na 1000 pridaných riadkov sa líšil len zanedbateľne (Cliffova δ = -0,01, p < 0,001).
+
+\begin{table*}[tbp]\caption{Hlavný model a testy robustnosti pre RQ1 (pomer šancí, že PR je chybový, agent vs. ľudské PR).}\centering\small
+\begin{tabular}{lrrrr}\toprule
+\textbf{Analýza} & \textbf{Agent PR} & \textbf{OR} & \textbf{95 \% IS} & \textbf{p} \\ \midrule
+Hlavný model (GEE, všetky opravy) & 28 030 & 0,95 & 0,87; 1,05 & 0,323 \\
+Len opravy podľa štítku & 28 030 & 0,89 & 0,78; 1,03 & 0,118 \\
+Len čisté agent PR (bez ľudských commitov) & 3 009 & 0,71 & 0,62; 0,82 & < 0,001 \\
+Bez PR od Claude Code & 20 018 & 0,84 & 0,76; 0,91 & < 0,001 \\
+CMH, vrstvy repozitár × kvartil veľkosti (n=840) & 28 030 & 0,88 & 0,84; 0,92 & < 0,001 \\
+\bottomrule\end{tabular}
+\end{table*}
+\textbf{Úroveň repozitárov.} V 216 repozitároch podiel agent PR významne nekoreloval s počtom opravných commitov na 1000 pridaných riadkov (ρ = 0,11, p = 0,093; obrázok 3) ani s podielom chybových PR (ρ = -0,08, p = 0,227). Rozdiel ukázalo len rozdelenie podľa mediánu: repozitáre nad mediánom podielu agent PR (medián 23,6 \%) mali vyššiu hustotu opráv (0,85 vs. 0,64, p = 0,019, Cliffova δ = 0,18), súvislosť na úrovni repozitárov je teda nanajvýš slabá. V repozitároch s aspoň 10 agent a 10 ľudskými PR mali agent PR vyšší podiel chybových PR v 76 z 216 repozitárov.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq1_repo_level.png}\caption{Úroveň repozitárov: podiel agent PR vs. opravné commity na 1000 pridaných riadkov (veľkosť bodu = počet PR).}\end{figure}
+\begin{answerbox}\textbf{Odpoveď na RQ1.} V rámci tých istých repozitárov a po zohľadnení veľkosti a skúseností autora sa agent PR v miere zavádzania chýb významne nelíšili od ľudských PR (OR = 0,95 {[}95 \% IS 0,87; 1,05{]}, p = 0,323). Výsledok závisí od agenta: najvyššiu šancu má Claude Code (OR = 1,13), bez PR od Claude Code je OR 0,84 (p < 0,001); v 3 testoch robustnosti (CMH, bez Claude Code, čisté agent PR) boli agent PR významne menej chybové. Na úrovni repozitárov podiel agent PR významne nekoreluje s hustotou opráv chýb (ρ = 0,11, p = 0,093).\end{answerbox}
+\subsection{RQ2: Typ a závažnosť zavedených chýb}
+Analyzovali sme 18 338 chýb zavedených agent PR a 51 958 chýb zavedených ľudskými PR. Najčastejším typom bol konfigurácia/build u agentov a funkčná/logická u ľudí (obrázok 4). Rozdelenie typov sa líši významne (χ² = 289,4, df = 9, p < 0,001, Cramérovo V = 0,06, teda zanedbateľný efekt). Po Holmovej korekcii sa líšia typy: zlé použitie API / typová chyba (9,9 \% vs. 9,2 \%); UI/UX (11,0 \% vs. 12,5 \%); súbežnosť (8,8 \% vs. 10,5 \%); konfigurácia/build (17,6 \% vs. 14,8 \%); závislosti (4,4 \% vs. 3,9 \%); hraničný prípad / validácia (10,6 \% vs. 9,4 \%); funkčná/logická (14,9 \% vs. 17,7 \%); pamäť/zdroje (10,5 \% vs. 10,0 \%); výkon (5,8 \% vs. 6,7 \%); bezpečnosť (6,5 \% vs. 5,2 \%).
+
+\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/rq2_types.png}\caption{Typy chýb zavedených agent a ľudskými PR (kódovanie pravidlami, všetky chyby; názvy typov podľa taxonómie v angličtine).}\end{figure*}
+Tabuľka 6 uvádza počty všetkých desiatich typov s Fisherovým testom pre každý typ a p-hodnotou po Holmovej korekcii.
+
+\begin{table*}[tbp]\caption{Typy zavedených chýb (kódovanie pravidlami, všetky chyby).}\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Typ chyby} & \textbf{Agent} & \textbf{Človek} & \textbf{Podiel agent} & \textbf{Podiel človek} & \textbf{OR} & \textbf{p (Holm)} \\ \midrule
+konfigurácia/build & 3 223 & 7 686 & 17,6 \% & 14,8 \% & 1,23 & < 0,001 \\
+funkčná/logická & 2 734 & 9 196 & 14,9 \% & 17,7 \% & 0,81 & < 0,001 \\
+UI/UX & 2 016 & 6 491 & 11,0 \% & 12,5 \% & 0,87 & < 0,001 \\
+hraničný prípad / validácia & 1 935 & 4 895 & 10,6 \% & 9,4 \% & 1,13 & < 0,001 \\
+pamäť/zdroje & 1 930 & 5 196 & 10,5 \% & 10,0 \% & 1,06 & 0,045 \\
+zlé použitie API / typová chyba & 1 818 & 4 802 & 9,9 \% & 9,2 \% & 1,08 & 0,017 \\
+súbežnosť & 1 613 & 5 457 & 8,8 \% & 10,5 \% & 0,82 & < 0,001 \\
+bezpečnosť & 1 201 & 2 717 & 6,5 \% & 5,2 \% & 1,27 & < 0,001 \\
+výkon & 1 059 & 3 472 & 5,8 \% & 6,7 \% & 0,86 & < 0,001 \\
+závislosti & 809 & 2 046 & 4,4 \% & 3,9 \% & 1,13 & 0,017 \\
+\bottomrule\end{tabular}
+\end{table*}
+Závažnosť: kritických alebo závažných (S1–S2) bolo 81,6 \% chýb z agent PR a 82,7 \% chýb z ľudských PR (obrázok 5; Mann-Whitney p = 0,197, Cliffova δ = 0,00, zanedbateľný efekt; záporná δ by znamenala závažnejšie chyby agentov). Na ručne kódovanej vzorke (n = 80) sa pravidlá zhodli s ručným kódovaním v 41 \% typov (κ = 0,32) a v 60 \% závažností (vážené κ = 0,26). Na ručnej vzorke sa nelíšia významne ani typy (p = 0,648), ani závažnosť (p = 0,591). Pre len miernu zhodu treba rozdiely v typoch podľa pravidiel brať ako orientačné a overiť na väčšej ručne kódovanej vzorke.
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq2_severity.png}\caption{Závažnosť chýb zavedených agent a ľudskými PR.}\end{figure}
+Obrázky 6 a 7 ukazujú rovnaké porovnanie na ručne kódovanej vzorke (n = 80).
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq2_types_manual.png}\caption{Typy chýb na ručne kódovanej vzorke.}\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq2_severity_manual.png}\caption{Závažnosť na ručne kódovanej vzorke.}\end{figure}
+\begin{answerbox}\textbf{Odpoveď na RQ2.} Chyby z agent a ľudských PR sú podobného druhu. Rozdelenie typov sa líši so zanedbateľným efektom (V = 0,06, p < 0,001) (po Holmovej korekcii sa líšia: zlé použitie API / typová chyba, UI/UX, súbežnosť, konfigurácia/build, závislosti, hraničný prípad / validácia, funkčná/logická, pamäť/zdroje, výkon, bezpečnosť), závažnosť sa významne nelíši (δ = 0,00, p = 0,197). Kritických alebo závažných je 81,6 \% vs. 82,7 \% chýb.\end{answerbox}
+\subsection{RQ3: Zachytené v review, alebo uniknuté?}
+\begin{table}[!htbp]\caption{Intenzita review a výsledky odhalenia (Mann-Whitney U pre počty, Fisherov test pre podiely).}\centering\small
+\begin{tabular}{p{0.30\columnwidth}rrr}\toprule
+\textbf{Ukazovateľ (priemer, medián alebo podiel)} & \textbf{Agent PR} & \textbf{Ľudské PR} & \textbf{Test} \\ \midrule
+Komentáre recenzentov na PR & 2,4 & 3,0 & p < 0,001 \\
+Komentáre ľudských recenzentov na PR & 0,9 & 1,0 & p < 0,001 \\
+Komentáre AI review botov na PR & 1,6 & 1,9 & p < 0,001 \\
+Počet ľudských recenzentov & 0,5 & 0,7 & p < 0,001 \\
+Hodiny od otvorenia po merge & 0,4 (medián) & 1,9 (medián) & p < 0,001 \\
+Zlúčené bez akéhokoľvek review & 45,5 \% & 23,4 \% & p < 0,001 \\
+PR s chybou zachytenou v review & 15,0 \% & 17,7 \% & p < 0,001 \\
+... zachytenou človekom & 5,5 \% & 5,3 \% & p = 0,535 \\
+PR s chybou, ktorá unikla & 17,3 \% & 20,4 \% & p < 0,001 \\
+PR s chybou po vydaní (release) & 11,3 \% & 15,6 \% & p < 0,001 \\
+\bottomrule\end{tabular}
+\end{table}
+Agent PR boli zlúčené bez komentára recenzenta aj bez schválenia v 45,5 \% prípadov, ľudské PR v 23,4 \% (p < 0,001). Chyba bola zachytená v review (komentár hlásiaci chybu a po ňom nový commit) v 15,0 \% agent PR a 17,7 \% ľudských PR (p < 0,001). Podiel únikov bol 46,2 \% pri agent PR a 47,1 \% pri ľudských PR, takže v oboch skupinách sa väčšina pozorovateľných chýb zachytila ešte pred zlúčením. Veľkú časť týchto chýb však nahlásili AI review boty; chybu zachytenú človekom malo len 5,5 \% agent PR a 5,3 \% ľudských PR. Chybu, ktorá sa pred opravou dostala do vydanej verzie, zaviedlo 11,3 \% agent PR a 15,6 \% ľudských PR; spomedzi chybových PR je to 65,4 \% vs. 76,1 \% (GEE OR = 0,90 {[}95 \% IS 0,81; 1,00{]}, p = 0,040). Po zohľadnení počtu komentárov recenzentov bola šanca uniknutej chyby pri agent PR OR = 0,94 {[}95 \% IS 0,82; 1,07{]} (p = 0,352). Pravidlo na komentáre hlásiace chybu dosiahlo presnosť 48 \% a úplnosť 74 \% na 80 ručne kódovaných komentároch.
+
+\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/rq3_detection.png}\caption{Výsledky review a odhalenia chýb pre agent a ľudské PR.}\end{figure*}
+Tabuľka 8 rozdeľuje výsledky odhalenia chýb podľa agentov.
+
+\begin{table}[!htbp]\caption{Zachytené a uniknuté chyby podľa skupiny (po vydaní = podiel uniknutých chýb, ktoré sa pred opravou dostali do vydanej verzie).}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}\toprule
+\textbf{Skupina} & \textbf{Zachytené} & \textbf{Uniknuté} & \textbf{Podiel únikov} & \textbf{Po vydaní} \\ \midrule
+Agenti spolu & 12 085 & 10 357 & 46,2 \% & 65,4 \% \\
+Človek & 8 953 & 7 958 & 47,1 \% & 76,1 \% \\
+Claude Code & 6 883 & 5 993 & 46,5 \% & 79,1 \% \\
+Codex & 1 368 & 2 403 & 63,7 \% & 35,9 \% \\
+Copilot & 2 480 & 954 & 27,8 \% & 75,5 \% \\
+Cursor & 522 & 425 & 44,9 \% & 62,1 \% \\
+Devin & 808 & 581 & 41,8 \% & 77,5 \% \\
+Jules & 24 & 1 & 4,0 \% & 0,0 \% \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{answerbox}\textbf{Odpoveď na RQ3.} Agent PR sú častejšie zlúčené bez akéhokoľvek review (45,5 \% vs. 23,4 \%) a rýchlejšie a dostanú menej komentárov od ľudských reviewerov (priemer 0,9 vs. 1,0). Chyba bola zachytená v review v 15,0 \% agent PR vs. 17,7 \% ľudských PR. Podiel únikov bol podobný (46,2 \% vs. 47,1 \%), väčšina pozorovateľných chýb sa teda zachytila pred zlúčením, najmä vďaka AI review botom, a približne 65 \% (agent) a 76 \% (človek) uniknutých chýb sa pred opravou dostalo do vydanej verzie.\end{answerbox}
+\FloatBarrier\section{Diskusia}
+\textbf{Agenti nie sú jedna skupina.} Žiadny agent nebol významne chybovejší ako ľudskí vývojári; najvyššiu šancu mal Claude Code (OR = 1,13, po Holmovej korekcii p = 0,150) a spomedzi agentov s aspoň 100 PR najnižšiu Cursor (OR = 0,72, po Holmovej korekcii p = 0,024). PR od Claude Code otvárajú vývojári, ktorí agenta spúšťajú lokálne. Sú väčšie a menia viac súborov ako PR od Copilota alebo Codexu, ktoré často riešia malé, dobre zadané úlohy. Štúdie a pravidlá, ktoré berú „AI kód“ ako jednu kategóriu, tieto rozdiely skrývajú. Záleží na konkrétnom agentovi aj na spôsobe použitia (autonómny agent od issue po PR vs. vývojár, ktorý agenta riadi).
+
+\textbf{Dôsledky pre správcov a recenzentov.} Agent PR boli zlúčené bez akéhokoľvek review v 45,5 \% prípadov oproti 23,4 \% pri ľudských PR a dostali v priemere 0,9 komentárov od ľudských recenzentov (ľudské PR 1,0). Review funguje, keď prebehne: v oboch skupinách sa väčšina pozorovateľných chýb zachytila pred zlúčením, uniknuté chyby sa však zvyčajne dostali do vydanej verzie. Lacnou poistkou je kontrolovať agent PR rovnako dôkladne ako ľudské namiesto rýchleho zlúčenia a vyžadovať testy pre zmenené správanie.
+
+\textbf{Dôsledky pre tvorcov nástrojov a výskum.} Agent PR so strojovo čitateľným podpisom umožňujú rozsiahle štúdie dopadov. Jednotný podpis pre všetky nástroje by pomohol aj správcom. Pre výskum naše výsledky ukazujú, že kontrola veľkosti a porovnanie v rámci repozitárov sú nevyhnutné: jednoduché porovnania skresľujú rozdiely vo veľkosti PR a v projektoch, ktoré agentov používajú.
+
+\FloatBarrier\section{Ohrozenia validity}
+\textbf{Konštruktová validita.} Kontrolná skupina znamená „nie je rozpoznateľne od agenta“, nie „bez AI“. Vývojári môžu používať dopĺňanie kódu alebo chat bez stopy v repozitári. Ľudské PR so zmienkou o AI sme vyradili a zvyšné skreslenie by rozdiel skôr zmenšovalo. Agent PR často upravuje aj človek (zmiešané autorstvo), čo rieši test robustnosti s čistými agent PR. SZZ a hľadanie opráv podľa kľúčových slov obsahujú šum {[}13, 15{]}. SZZ sme preto overili ručne pre každú skupinu a analýzu sme zopakovali len s opravami podľa štítku. Typ a závažnosť chýb sme kódovali pravidlami a overili ručným kódovaním. Ručné kódovanie robil jeden autor s pomocou LLM a malo by sa doplniť o druhého nezávislého hodnotiteľa. To isté platí pre ručnú validáciu SZZ.
+
+\textbf{Vnútorná validita.} Agenti môžu dostávať iné (menšie, jednoduchšie) úlohy. Kontrolujeme veľkosť a skúsenosti autora, nie však typ úlohy. Skresleniu novších PR predchádza pevné 180-dňové okno. Nezlúčené agent PR neskúmame, výsledky teda platia pre kód, ktorý správcovia prijali. Meranie zachytených a uniknutých chýb v RQ3 pokrýva len chyby viditeľné v komentároch review alebo v neskorších opravách. Chyby opravené potichu pred review nevidíme. Pravidlo na komentáre hlásiace chybu má len strednú presnosť, absolútne počty chýb zachytených v review sú preto nadhodnotené. Keďže sa rovnaké pravidlo používa pre obe skupiny, porovnanie agent a ľudských PR je ovplyvnené menej. Podiel únikov kombinuje dve rôzne jednotky (komentáre hlásiace chybu a commity s opravou), preto ho treba čítať ako relatívne porovnanie skupín, nie ako absolútny podiel chýb.
+
+\textbf{Vonkajšia validita a validita záverov.} Skúmame verejné projekty na GitHube v piatich jazykoch, 216 repozitárov vybraných podľa veľkosti (nie náhodnú vzorku všetkých projektov) a konkrétne obdobie (2025–2026). Nástroje sa rýchlo menia, výsledky sú teda snímkou stavu. Niektorí agenti majú málo PR, preto výsledky pre jednotlivých agentov uvádzame s intervalmi spoľahlivosti a Holmovou korekciou; odhad pre Jules stojí na 31 PR v 4 repozitároch a nie je interpretovateľný. V RQ2 môže byť jeden chybový PR spojený s viacerými opravami, chyby teda nie sú úplne nezávislé a p-hodnoty testu χ² sú optimistické, preto interpretujeme najmä veľkosti efektu. Zhoda pravidiel s ručným kódovaním bola len slabá (κ ≈ 0,3), rozdiely v jednotlivých typoch sú preto orientačné. Korelácie na úrovni repozitárov stoja na menšom počte repozitárov.
+
+\FloatBarrier\section{Záver}
+Prepojili sme pull requesty od AI agentov s neskoršími opravami chýb v 216 open-source repozitároch. Agent PR nezavádzali chyby významne častejšie ani zriedkavejšie ako ľudské PR v tých istých repozitároch (OR = 0,95 {[}95 \% IS 0,87; 1,05{]}), s veľkými rozdielmi medzi agentmi (najvyššiu šancu mal Claude Code). Podiel agent PR v repozitári významne nekoreloval s hustotou opráv chýb. Typy a závažnosť zavedených chýb boli podobné (zanedbateľný efekt). Agent PR boli častejšie zlúčené bez review, no v review sa zachytil podobný podiel ich pozorovateľných chýb a uniknuté chyby sa často dostali do vydanej verzie. Ďalšia práca by mala rozšíriť vzorku o viac repozitárov a o obdobie po konci pokrytia AIDev, doplniť druhého nezávislého hodnotiteľa ručného kódovania a skúmať aj nezlúčené agent PR a úlohy, ktoré agenti dostávajú.
+
+\textbf{Dostupnosť dát.} Skripty, konfigurácia, testy, súbory s ručným kódovaním a agregované výsledky sú v repozitári projektu https://github.com/mirek003/ess-ai-agent-bugs (\texttt{scripts/}, \texttt{config/}, \texttt{tests/}, \texttt{data/coding/}, \texttt{results/}) spolu so spracovanými dátami (\texttt{data/processed/}), z ktorých sa dajú všetky analýzy zopakovať bez GitHub API; surové odpovede API sú priložené k vydaniu (release) repozitára. Postup je krok za krokom opísaný v \texttt{README.md} a beží s pevným seedom.
+
+\begin{thebibliography}{99}
+\bibitem{r1} H. Pearce, B. Ahmad, B. Tan, B. Dolan-Gavitt, R. Karri. Asleep at the Keyboard? Assessing the Security of GitHub Copilot’s Code Contributions. \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2022.
+\bibitem{r2} N. Nguyen, S. Nadi. An Empirical Evaluation of GitHub Copilot’s Code Suggestions. \emph{MSR}, 2022.
+\bibitem{r3} F. Tambon, A. Moradi Dakhel, A. Nikanjam, F. Khomh, M. C. Desmarais, G. Antoniol. Bugs in Large Language Models Generated Code: An Empirical Study. \emph{Empirical Software Engineering} 30(3), 2025.
+\bibitem{r4} Y. Liu, T. Le-Cong, R. Widyasari, C. Tantithamthavorn, L. Li, X.-B. D. Le, D. Lo. Refining ChatGPT-Generated Code: Characterizing and Mitigating Code Quality Issues. \emph{ACM TOSEM} 33(5), 2024.
+\bibitem{r5} Y. Fu, P. Liang, A. Tahir, Z. Li, M. Shahin, J. Yu, J. Chen. Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study. \emph{ACM TOSEM} 34(8), 2025.
+\bibitem{r6} B. Grewal, W. Lu, S. Nadi, C.-P. Bezemer. Analyzing Developer Use of ChatGPT Generated Code in Open Source GitHub Projects. \emph{MSR Mining Challenge}, 2024.
+\bibitem{r7} R. Tufano, A. Mastropaolo, F. Pepe, O. Dabić, M. Di Penta, G. Bavota. Unveiling ChatGPT’s Usage in Open Source Projects: A Mining-based Study. \emph{MSR}, 2024.
+\bibitem{r8} H. He, C. Miller, S. Agarwal, C. Kästner, B. Vasilescu. Does AI-Assisted Coding Deliver? A Difference-in-Differences Study of Cursor’s Impact on Software Projects. arXiv:2511.04427, 2025.
+\bibitem{r9} H. Li, H. Zhang, A. E. Hassan. The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering. arXiv:2507.15003, 2025 (AIDev dataset).
+\bibitem{r10} M. Watanabe, H. Li, Y. Kashiwa, B. Reid, H. Iida, A. E. Hassan. On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub. arXiv:2509.14745, 2025.
+\bibitem{r11} J. Śliwerski, T. Zimmermann, A. Zeller. When Do Changes Induce Fixes? \emph{MSR}, 2005.
+\bibitem{r12} S. Kim, T. Zimmermann, K. Pan, E. J. Whitehead. Automatic Identification of Bug-Introducing Changes. \emph{ASE}, 2006.
+\bibitem{r13} G. Rosa, L. Pascarella, S. Scalabrino, R. Tufano, G. Bavota, M. Lanza, R. Oliveto. Evaluating SZZ Implementations Through a Developer-informed Oracle. \emph{ICSE}, 2021.
+\bibitem{r14} Y. Kamei, E. Shihab, B. Adams, A. E. Hassan, A. Mockus, A. Sinha, N. Ubayashi. A Large-Scale Empirical Study of Just-in-Time Quality Assurance. \emph{IEEE TSE} 39(6), 2013.
+\bibitem{r15} K. Herzig, S. Just, A. Zeller. It’s Not a Bug, It’s a Feature: How Misclassification Impacts Bug Prediction. \emph{ICSE}, 2013.
+\bibitem{r16} L. Tan, C. Liu, Z. Li, X. Wang, Y. Zhou, C. Zhai. Bug Characteristics in Open Source Software. \emph{Empirical Software Engineering} 19(6), 2014.
+\bibitem{r17} G. Catolino, F. Palomba, A. Zaidman, F. Ferrucci. Not All Bugs Are the Same: Understanding, Characterizing, and Classifying Bug Types. \emph{Journal of Systems and Software} 152, 2019.
+\end{thebibliography}
+\end{document}

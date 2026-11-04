@@ -77,16 +77,19 @@ def to_ranges(numbers):
     return ranges
 
 
-def blame(repo_dir, parent, path, lines):
-    args = ["blame", "-w", "--porcelain"]
-    for a, b in to_ranges(lines):
-        args += ["-L", f"{a},{b}"]
-    out = git(repo_dir, *args, parent, "--", path)
+def blame(repo_dir, parent, path, lines, max_ranges=500):
+    # Windows limits a command line to 32k characters, so many -L ranges are blamed in chunks
+    ranges = to_ranges(lines)
     result = {}
-    for line in out.splitlines():
-        m = BLAME_HEADER.match(line)
-        if m:
-            result[int(m.group(2))] = m.group(1)
+    for i in range(0, len(ranges), max_ranges):
+        args = ["blame", "-w", "--porcelain"]
+        for a, b in ranges[i:i + max_ranges]:
+            args += ["-L", f"{a},{b}"]
+        out = git(repo_dir, *args, parent, "--", path)
+        for line in out.splitlines():
+            m = BLAME_HEADER.match(line)
+            if m:
+                result[int(m.group(2))] = m.group(1)
     return result
 
 
