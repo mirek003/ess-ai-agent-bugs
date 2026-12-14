@@ -1,0 +1,49 @@
+# Signals used to identify AI-agent-authored pull requests.
+# Every signal must be VERIFIED in the pilot (inspect a sample of matched PRs
+# manually and record precision in the paper). Logins are compared
+# case-insensitively and without the "[bot]" suffix.
+
+agents:
+  copilot:            # GitHub Copilot coding agent
+    author_logins: ["Copilot", "copilot-swe-agent"]
+    branch_prefixes: ["copilot/"]
+    search_queries: ["author:app/copilot-swe-agent"]
+  codex:              # OpenAI Codex (cloud agent)
+    author_logins: ["chatgpt-codex-connector"]
+    branch_prefixes: ["codex/"]
+    body_patterns: ["chatgpt\\.com/codex"]
+    search_queries: ["head:codex"]
+  devin:              # Cognition Devin
+    author_logins: ["devin-ai-integration"]
+    branch_prefixes: ["devin/"]
+    search_queries: ["author:app/devin-ai-integration"]
+  claude_code:        # Anthropic Claude Code
+    body_patterns: ["Generated with \\[?Claude Code"]
+    commit_patterns: ["(?i)Co-Authored-By: Claude <noreply@anthropic\\.com>"]
+    search_queries: ["\"Generated with Claude Code\" in:body"]
+  cursor:             # Cursor background agent
+    author_logins: ["cursor"]
+    branch_prefixes: ["cursor/"]
+    search_queries: ["head:cursor"]
+  jules:              # Google Jules
+    author_logins: ["google-labs-jules"]
+    search_queries: ["author:app/google-labs-jules"]
+
+# Agent names used by the AIDev dataset -> names used here
+aidev_agent_names:
+  OpenAI_Codex: codex
+  Copilot: copilot
+  Devin: devin
+  Cursor: cursor
+  Claude_Code: claude_code
+  Google_Jules: jules
+
+# Non-AI automation, excluded from both groups.
+other_bots: [dependabot, renovate, github-actions, pre-commit-ci, mergify,
+             greenkeeper, snyk-bot, allcontributors, release-please,
+             changeset-bot, imgbot, codecov, deepsource-autofix, sourcery-ai]
+
+# Human PRs that mention AI tools are excluded from the control group
+# (they may contain AI-generated code). "cursor" alone is not used because it
+# is a common programming term.
+ai_mention_pattern: "(?i)\\b(copilot|chatgpt|gpt-?[345]|openai codex|claude|cursor (ai|agent|ide)|devin|llm-generated|ai-generated|generated (by|with) ai)\\b"

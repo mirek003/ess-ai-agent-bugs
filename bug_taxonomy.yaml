@@ -1,0 +1,49 @@
+# RQ2: rule-based bug type and severity coding (09_rq2_bug_types.py).
+# Taxonomy adapted from Tan et al. (2014), Catolino et al. (2019) and the LLM
+# bug taxonomy of Tambon et al. (2025). Types are tried in this order; the
+# first matching pattern wins (specific root causes before generic ones).
+# The text matched is: fix commit message + fix PR title + titles of the issues
+# closed by the fix PR + start of the fix PR description.
+
+types:
+  - name: security
+    pattern: "(?i)\\b(security|vulnerab\\w*|cve-\\d|xss|csrf|injection|sanitiz\\w*|escap(e|ing) (html|user)|auth(entication|orization)? bypass|permission check|privilege|secret|credential|token leak|ssrf|path traversal)\\b"
+  - name: memory/resource
+    pattern: "(?i)\\b(memory|leak\\w*|oom|out of memory|resource|file handle|descriptor|dispose\\w*|cleanup|clean up|unsubscribe|close (the )?(connection|stream|file|socket)|garbage|heap)\\b"
+  - name: concurrency
+    pattern: "(?i)\\b(race( condition)?|deadlock|concurren\\w*|thread\\w*|mutex|lock(ing)?|missing await|not awaited|unawaited|unhandled (promise|rejection)|parallel|atomic\\w*|synchroni[sz]\\w*|order of (execution|events)|timing)\\b"
+  - name: performance
+    pattern: "(?i)\\b(perf(ormance)?|slow\\w*|latency|speed ?up|optimi[sz]\\w*|too many (requests|calls|renders)|re-?render\\w*|n\\+1|timeout\\w*|cpu|hang\\w*|freez\\w*|infinite loop)\\b"
+  - name: dependency
+    pattern: "(?i)\\b(dependenc(y|ies)|upgrade|downgrade|bump|pin (the )?version|incompatib\\w*|peer dep\\w*|package version|lockfile|requirements\\.txt|node_modules)\\b"
+  - name: configuration/build
+    pattern: "(?i)\\b(config\\w*|build\\w*|compil\\w*|bundl\\w*|webpack|vite|tsconfig|eslint|docker\\w*|env(ironment)? var\\w*|\\.env|ci pipeline|deploy\\w*|feature flag|import path|module resolution|esm|cjs|packag(e|ing))\\b"
+  - name: API misuse / type error
+    pattern: "(?i)\\b(type ?error|typing|type(s)? (mismatch|check)|wrong type|typescript|mypy|attributeerror|keyerror|undefined is not|is not a function|not defined|signature|argument\\w*|parameter\\w*|api (call|usage|misuse)|deprecat\\w*|wrong (method|function|endpoint)|schema|serializ\\w*|deserializ\\w*|parse|parsing|json)\\b"
+  - name: edge case / validation
+    pattern: "(?i)\\b(edge case|corner case|null\\w*|none|undefined|empty|missing|nil|zero|negative|overflow|off[- ]by[- ]one|boundary|bounds|index out|validat\\w*|unhandled|handle (the )?(case|error)|exception|error handling|fallback|default value|when no|if no)\\b"
+  - name: UI/UX
+    pattern: "(?i)\\b(ui|ux|css|style\\w*|layout|display\\w*|render\\w*|button|modal|dialog|tooltip|icon|alignment|align\\w*|padding|margin|spacing|color|colour|font|dark mode|theme|responsive|scroll\\w*|overflow-|visual\\w*|text (wrap|overflow)|label|placeholder|screen|page|view)\\b"
+
+default_type: functional/logic
+
+# Used only when no text pattern matched.
+ui_extensions: [.css, .scss, .sass, .less, .html, .vue, .svelte]
+config_file_pattern: "(?i)(package\\.json|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml|tsconfig.*\\.json|\\.ya?ml$|dockerfile|\\.toml$|\\.ini$|\\.cfg$|requirements.*\\.txt|go\\.mod|go\\.sum|pom\\.xml|build\\.gradle|webpack|vite\\.config|\\.env)"
+
+# Severity scale (protocol, section 5.4):
+#   S1 critical - crash, data loss, security, blocks users
+#   S2 major    - wrong behaviour, no workaround (default)
+#   S3 minor    - wrong behaviour with a workaround / rare edge case
+#   S4 trivial  - cosmetic, UI glitch, message text
+# Priority/severity labels (issue or fix PR) take precedence over keywords.
+severity_labels:
+  S1: "(?i)(^|[^a-z])(p0|sev(erity)?[-: ]?(0|1)|critical|blocker|urgent|security|crash|data[- ]loss)([^a-z]|$)"
+  S2: "(?i)(^|[^a-z])(p1|sev(erity)?[-: ]?2|high|major|important|regression)([^a-z]|$)"
+  S3: "(?i)(^|[^a-z])(p2|p3|sev(erity)?[-: ]?3|medium|minor|low|normal)([^a-z]|$)"
+  S4: "(?i)(^|[^a-z])(p4|trivial|cosmetic|typo|ui[- ]polish|nit)([^a-z]|$)"
+severity_keywords:
+  S1: "(?i)\\b(crash\\w*|segfault|panic\\w*|data loss|lose data|corrupt\\w*|security|vulnerab\\w*|deadlock|hang\\w*|freez\\w*|infinite loop|unusable|cannot (start|load|open|login|log in)|can't (start|load|open|login|log in)|fails? to (start|load|boot)|blank (page|screen)|white screen|500 error|outage|exploit)\\b"
+  S4: "(?i)\\b(typo\\w*|cosmetic|alignment|align\\w*|padding|margin|spacing|colou?r|font|icon|wording|tooltip|placeholder|log (message|level)|warning message|console (warning|error)|misleading message|label text|visual glitch|flicker\\w*)\\b"
+  S3: "(?i)\\b(edge case|corner case|minor|rare\\w*|occasional\\w*|sometimes|in some cases|flaky|warning|deprecation|small|slight\\w*)\\b"
+default_severity: S2
