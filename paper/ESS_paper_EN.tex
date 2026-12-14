@@ -1,76 +1,300 @@
-\documentclass[sigconf,nonacm]{acmart}
+\documentclass[conference]{IEEEtran}
+% IEEE conference template (version 6/27/2024)
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
 \usepackage{xcolor}
-\usepackage{placeins}
-\settopmatter{printacmref=false,printccs=false,printfolios=true}
-\setcopyright{none}
-\renewcommand\footnotetextcopyrightpermission[1]{}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figures/}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+% Highlighted answer to a research question
 \newenvironment{answerbox}{\par\smallskip\noindent\begin{lrbox}{0}\begin{minipage}{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}\small}{\end{minipage}\end{lrbox}\fcolorbox{black!40}{blue!5}{\usebox{0}}\par\smallskip}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\AtBeginDocument{\setlength{\bibsep}{1pt plus 1pt}}
+
 \begin{document}
+
 \title{Do AI-Authored Pull Requests Break More? Bug Introduction, Severity and Detection of Agent-Generated Code in Open-Source Repositories}
-\author{Bc. Miroslav Moravčík}
-\affiliation{\institution{ESS – Empirical Software Engineering, research study (variant B: MSR)}\country{Slovakia}}
-\begin{abstract}Autonomous AI coding agents such as GitHub Copilot, OpenAI Codex, Claude Code, Cursor and Devin now open pull requests (PRs) in open-source projects under identifiable accounts. We use this as a ground truth of AI authorship and study whether agent-authored code introduces more bugs, what kind of bugs, and whether they are caught in code review. Starting from 4,033 repositories with agent PRs in the AIDev dataset, we mined 118,711 merged PRs (28,030 agent, 90,681 human) from 216 repositories, traced bug-introducing changes with the SZZ algorithm and compared agent and human PRs \emph{within the same repositories}. 17.3\% of agent PRs and 18.1\% of human PRs were bug-inducing within 180 days; after controlling for PR size and author experience the odds ratio was 0.95 (p = 0.323). The effect differed strongly by agent: Claude Code PRs had the highest odds (OR = 1.13), and without Claude Code the difference was OR = 0.84 (p < 0.001). At repository level, the share of agent PRs was not associated with bug-fix density (Spearman ρ = 0.11, p = 0.093). Bug types differed with a negligible effect (Cramér’s V = 0.06) and severity did not differ significantly (Cliff’s δ = 0.00). Agent PRs were merged without any review in 45.5\% of cases (human: 23.4\%); when a defect was observable, it was caught in review in most cases in both groups, but escaped bugs usually reached a release. Data and scripts are available in the project repository.\end{abstract}
-\keywords{AI coding agents, pull requests, SZZ, bug-inducing changes, code review, mining software repositories}
+
+\author{\IEEEauthorblockN{Bc. Miroslav Moravčík}
+\IEEEauthorblockA{\textit{Empirical Software Engineering (ESS)} \\
+\textit{Research study, variant B: Mining Software Repositories}\\
+Slovakia}
+}
+
 \maketitle
-\FloatBarrier\section{Introduction}
-AI assistants for code generation have moved from autocompletion to \emph{autonomous agents} that take an issue, write the change, run tests and open a pull request. Since 2025 such agents (GitHub Copilot coding agent, OpenAI Codex, Devin, Cursor background agents, Claude Code, Google Jules) contribute to thousands of public repositories. Maintainers must decide whether to accept these contributions and how carefully to review them, yet the evidence about the quality of AI-generated code comes mostly from benchmarks and controlled prompts {[}1–4{]} or from static-analysis proxies such as warnings and complexity {[}8{]}. Much less is known about \emph{real bugs} that AI-generated changes introduce in production projects.
 
-Earlier mining studies could not tell reliably which code was AI-generated: they relied on self-reported mentions of ChatGPT or on links to conversations {[}6, 7{]}. Agent PRs change this, because they are opened by bot accounts, from characteristic branches or with machine-readable trailers. Together with the AIDev dataset of agent-authored PRs {[}9{]}, this gives, for the first time, a ground truth of AI authorship at the level of individual changes.
+\begin{abstract}
+Autonomous AI coding agents such as GitHub Copilot, OpenAI Codex, Claude Code, Cursor and Devin now open pull requests (PRs) in open-source projects under identifiable accounts. This makes it possible to tell which changes were written by an agent, and we study whether agent-authored code introduces more bugs, what kind of bugs, and whether they are caught in code review. Starting from 4,033 repositories with agent PRs in the AIDev dataset, we mined 118,711 merged PRs (28,030 agent, 90,681 human) from 216 repositories, traced bug-introducing changes with the SZZ algorithm and compared agent and human PRs within the same repositories. Of the agent PRs, 17.3\% were bug-inducing within 180 days, compared with 18.1\% of human PRs; after controlling for PR size and author experience the odds ratio was 0.95 (p = 0.323). The effect differed strongly by agent: Claude Code PRs had the highest odds (odds ratio 1.13), and without Claude Code the odds ratio was 0.84 (p below 0.001). At repository level, the share of agent PRs was not associated with bug-fix density (Spearman rho 0.11, p = 0.093). Bug types differed with a negligible effect (Cramér's V 0.06) and severity did not differ significantly (Cliff's delta 0.00). Agent PRs were merged without any review in 45.5\% of cases (human: 23.4\%); when a defect was observable, it was caught in review in most cases in both groups, but escaped bugs usually reached a release. Data and scripts are available in the project repository.
+\end{abstract}
 
-The original assignment asks whether repositories with a high share of AI-assisted PRs have a higher post-release bug density, how the type and severity of bugs differ and whether bugs in AI-generated code are found in code review or only after deployment. Comparing whole repositories is, however, confounded by project size, age, domain and testing culture. We therefore answer the questions primarily \emph{within repositories} (agent vs. human PRs in the same project) and keep the repository-level comparison as a secondary analysis:
+\begin{IEEEkeywords}
+AI coding agents, pull requests, SZZ, bug-inducing changes, code review, mining software repositories
+\end{IEEEkeywords}
 
-\begin{itemize}\item \textbf{RQ1 (bug density):} Are merged agent PRs more often bug-inducing than human PRs in the same repositories, and do repositories with a higher share of agent PRs show a higher bug-fix density?\item \textbf{RQ2 (type and severity):} Do bugs introduced by agent PRs differ in type and severity from bugs introduced by human PRs?\item \textbf{RQ3 (detection):} Are defects in agent PRs caught during code review, or do they escape past the merge and into a release?\end{itemize}
+\section{Introduction}
+AI assistants for code generation have moved from autocompletion to \emph{autonomous agents} that take an issue, write the change, run tests and open a pull request. Since 2025 such agents (GitHub Copilot coding agent, OpenAI Codex, Devin, Cursor background agents, Claude Code, Google Jules) contribute to thousands of public repositories. Maintainers must decide whether to accept these contributions and how carefully to review them, yet the evidence about the quality of AI-generated code comes mostly from benchmarks and controlled prompts \cite{r1,r2,r3,r4} or from static-analysis proxies such as warnings and complexity \cite{r8}. Much less is known about \emph{real bugs} that AI-generated changes introduce in production projects.
+
+Earlier mining studies could not tell reliably which code was AI-generated: they relied on self-reported mentions of ChatGPT or on links to conversations \cite{r6,r7}. Agent PRs change this, because they are opened by bot accounts, from characteristic branches or with machine-readable trailers. Together with the AIDev dataset of agent-authored PRs \cite{r9}, AI-authored code can now be identified at the level of individual PRs.
+
+The original assignment asks whether repositories with a high share of AI-assisted PRs have a higher post-release bug density, how the type and severity of bugs differ and whether bugs in AI-generated code are found in code review or only after deployment. Comparing whole repositories is, however, confounded by project size, age, domain and testing culture. We therefore answer the questions primarily \emph{within repositories} (agent vs.\ human PRs in the same project) and keep the repository-level comparison as a secondary analysis:
+
+\begin{itemize}
+\item \textbf{RQ1 (bug density):} Are merged agent PRs more often bug-inducing than human PRs in the same repositories, and do repositories with a higher share of agent PRs show a higher bug-fix density?
+\item \textbf{RQ2 (type and severity):} Do bugs introduced by agent PRs differ in type and severity from bugs introduced by human PRs?
+\item \textbf{RQ3 (detection):} Are defects in agent PRs caught during code review, or do they escape past the merge and into a release?
+\end{itemize}
+
 \textbf{Contributions.} (i) A reproducible pipeline that links agent-authored PRs to later bug fixes with SZZ; (ii) a within-repository comparison of bug introduction with size and experience controls and several robustness checks; (iii) a type/severity comparison of the introduced bugs; (iv) an analysis of review intensity, review-caught defects and post-release bugs. All scripts, configuration and tests are versioned in a git repository.
 
-\FloatBarrier\section{Background and Related Work}
-\textbf{Quality of AI-generated code.} Pearce et al. {[}1{]} showed that about 40\% of Copilot completions in security-relevant scenarios were vulnerable; Nguyen and Nadi {[}2{]} evaluated the correctness of Copilot suggestions on LeetCode problems. Tambon et al. {[}3{]} derived a taxonomy of ten bug patterns in LLM-generated code (e.g. misinterpretation, missing corner case, hallucinated object), and Liu et al. {[}4{]} characterised quality issues of ChatGPT code. These studies use controlled tasks, not maintained projects.
+\textbf{Main findings.} When PR size is taken into account, agent PRs are not more often bug-inducing than human PRs in the same repositories, but the individual agents differ. The bugs they introduce are of similar type and severity. Agent PRs are reviewed less, although review catches a similar share of their observable defects.
 
-\textbf{AI-generated code in real repositories.} Fu et al. {[}5{]} found security weaknesses in about a quarter to a third of Copilot-generated snippets in GitHub projects. Grewal et al. {[}6{]} and Tufano et al. {[}7{]} mined ChatGPT usage from links and mentions. He et al. {[}8{]} used a difference-in-differences design and found that Cursor adoption brings a temporary increase in velocity but a lasting increase in static-analysis warnings and complexity. Li et al. {[}9{]} published AIDev, a dataset of hundreds of thousands of agent PRs, and showed that agent PRs are accepted less often than human PRs; Watanabe et al. {[}10{]} studied Claude Code PRs and reported that a large share needs human revisions before merge. None of these studies traces agent PRs to the bugs they later cause.
+\textbf{Paper structure.} Section~\ref{sec:related} covers related work, Section~\ref{sec:design} the study design, Section~\ref{sec:results} the results, Section~\ref{sec:discussion} the discussion and Section~\ref{sec:threats} the threats to validity; Section~\ref{sec:conclusion} concludes.
 
-\textbf{Bug-introducing changes.} The SZZ algorithm {[}11, 12{]} identifies bug-introducing commits by blaming the lines changed in a bug fix. Its precision depends on the variant and on noise in the fix identification {[}13, 15{]}; we therefore validate a sample manually. Change-level metrics such as size and author experience are strong predictors of defects {[}14{]} and serve as controls. Bug types and root causes follow the taxonomies of Tan et al. {[}16{]} and Catolino et al. {[}17{]}, adapted with {[}3{]}.
+\section{Background and Related Work}\label{sec:related}
+\textbf{Quality of AI-generated code.} Pearce et al.\ \cite{r1} showed that about 40\% of Copilot completions in security-relevant scenarios were vulnerable; Nguyen and Nadi \cite{r2} evaluated the correctness of Copilot suggestions on LeetCode problems. Tambon et al.\ \cite{r3} derived a taxonomy of ten bug patterns in LLM-generated code (e.g., misinterpretation, missing corner case, hallucinated object), and Liu et al.\ \cite{r4} characterised quality issues of ChatGPT code. These studies use controlled tasks, not maintained projects.
 
-\FloatBarrier\section{Study Design}
-\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/pipeline.png}\caption{Overview of the data pipeline.}\end{figure*}
-\subsection{Agent PRs and repository selection}
-Agent PRs come from the AIDev dataset {[}9{]} (version v4, subset AIDev-pop: repositories with more than 100 stars). We kept PRs merged between 2025-05-01 and 2026-03-31; history and fixes were observed until 2026-10-01, so that every PR has exactly 180 days of follow-up (no right-censoring). Table 1 shows the selection funnel. From the 287 eligible repositories we took the 215 repositories below 500 MB and 5,000 merged PRs (collecting and cloning all of them was not feasible), added the five pilot repositories and 42 larger repositories (above the cap, chosen to add many PRs; up to 1,680 MB and 16,413 merged PRs). Repositories with fewer than 10 agent or 10 human PRs in the window were excluded, leaving \textbf{216 repositories}.
+\textbf{AI-generated code in real repositories.} Fu et al.\ \cite{r5} found security weaknesses in about a quarter to a third of Copilot-generated snippets in GitHub projects. Grewal et al.\ \cite{r6} and Tufano et al.\ \cite{r7} mined ChatGPT usage from links and mentions. He et al.\ \cite{r8} used a difference-in-differences design and found that Cursor adoption brings a temporary increase in velocity but a lasting increase in static-analysis warnings and complexity. Li et al.\ \cite{r9} published AIDev, a dataset of hundreds of thousands of agent PRs, and showed that agent PRs are accepted less often than human PRs; Watanabe et al.\ \cite{r10} studied Claude Code PRs and reported that a large share needs human revisions before merge. None of these studies traces agent PRs to the bugs they later cause.
 
-\begin{table}[!htbp]\caption{Repository selection funnel.}\centering\small
-\begin{tabular}{p{0.50\columnwidth}r}\toprule
-\textbf{Selection step} & \textbf{Repositories} \\ \midrule
+\textbf{Bug-introducing changes.} The SZZ algorithm \cite{r11,r12} identifies bug-introducing commits by blaming the lines changed in a bug fix. Its precision depends on the variant and on noise in the fix identification \cite{r13,r15}; we therefore validate a sample manually. Change-level metrics such as size and author experience are strong predictors of defects \cite{r14} and serve as controls. Bug types and root causes follow the taxonomies of Tan et al.\ \cite{r16} and Catolino et al.\ \cite{r17}, adapted with \cite{r3}.
+
+\textbf{Positioning of this study.} Table~\ref{tab:related} contrasts the related studies along three dimensions: the data they use, how they decide that code was AI-generated, and the outcome they measure. In controlled studies the author of the code is known, but the code is not maintained in a real project. Mining studies use real projects, but they rely on self-reported mentions or on project-level adoption. The recent agent-PR studies measure whether a PR was accepted, not the defects that accepted changes cause later. In our study, AI authorship is known for each PR, the outcome is observed after the merge (later bug fixes traced with SZZ), and we also look at the review before the merge.
+
+\begin{table}[htbp]
+\caption{Comparison of Related Studies and This Study}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{p{0.17\columnwidth}p{0.22\columnwidth}p{0.25\columnwidth}p{0.27\columnwidth}}
+\toprule
+\textbf{Study} & \textbf{Data} & \textbf{AI authorship} & \textbf{Outcome} \\
+\midrule
+\cite{r1} & Copilot, security scenarios & By construction & Vulnerabilities \\
+\cite{r2} & Copilot, LeetCode & By construction & Correctness \\
+\cite{r3} & LLMs, benchmark tasks & By construction & Bug patterns \\
+\cite{r4} & ChatGPT, programming tasks & By construction & Quality issues \\
+\cite{r5} & GitHub projects & Self-reported mentions & Security weaknesses \\
+\cite{r6,r7} & GitHub projects & Links / mentions of ChatGPT & Usage of generated code \\
+\cite{r8} & GitHub projects & Project-level Cursor adoption & Velocity, warnings, complexity \\
+\cite{r9,r10} & Agent PRs on GitHub & Agent accounts and signatures & Acceptance, revisions \\
+\midrule
+This study & 118,711 merged PRs, 216 repos & Agent accounts, branches, signatures & Bug-inducing PRs (SZZ), type, severity, review detection \\
+\bottomrule
+\end{tabular}
+\label{tab:related}
+\end{center}
+\end{table}
+
+\section{Study Design}\label{sec:design}
+Fig.~\ref{fig:pipeline} gives an overview of the data pipeline. All study parameters are stored in a single configuration file (\texttt{config/selection.yaml}) and are summarised in Table~\ref{tab:params}; no parameter is hard-coded in the scripts.
+
+\begin{table}[htbp]
+\caption{Study Parameters}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.50\columnwidth}p{0.42\columnwidth}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+PR merge window & 2025-05-01 -- 2026-03-31 \\
+History observed until (cutoff) & 2026-10-01 \\
+Follow-up per PR & 180 days \\
+Languages & Python, TypeScript, JavaScript, Java, Go \\
+Minimum stars & 100 \\
+Minimum merged agent / human PRs & 10 / 10 \\
+Release or tag required & yes \\
+Forks and archived repositories & excluded \\
+Max.\ source files per fix (SZZ) & 50 \\
+Random seed & 42 \\
+Median stars of the selected repositories & 1,905.5 \\
+\bottomrule
+\end{tabular}
+\label{tab:params}
+\end{center}
+\end{table}
+
+\begin{figure*}[tbp]
+\centerline{\includegraphics[width=0.85\textwidth]{pipeline.png}}
+\caption{Overview of the data pipeline.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Agent PRs and Repository Selection}
+Agent PRs come from the AIDev dataset \cite{r9} (version v4, subset AIDev-pop: repositories with more than 100 stars). We kept PRs merged between 2025-05-01 and 2026-03-31; history and fixes were observed until 2026-10-01, so that every PR has exactly 180 days of follow-up (no right-censoring). Table~\ref{tab:funnel} shows the selection funnel. From the 287 eligible repositories we took the 215 repositories below 500\,MB and 5,000 merged PRs (collecting and cloning all of them was not feasible), added five repositories from the first version of the study and 42 larger repositories (above the cap, chosen to add many PRs; up to 1,680\,MB and 16,413 merged PRs). Repositories with fewer than 10 agent or 10 human PRs in the window were excluded, leaving \textbf{216 repositories}.
+
+\begin{table}[htbp]
+\caption{Repository Selection Funnel}
+\begin{center}
+\small
+\begin{tabular}{p{0.68\columnwidth}r}
+\toprule
+\textbf{Selection step} & \textbf{Repos} \\
+\midrule
 Repositories with merged agent PRs in the window (AIDev v4) & 4,033 \\
 Not a fork & 3,992 \\
 Main language Python, TypeScript, JavaScript, Java or Go & 2,304 \\
-≥ 10 merged agent PRs & 348 \\
-Accessible, not archived, ≥ 100 stars, issues enabled & 314 \\
+$\geq$ 10 merged agent PRs & 348 \\
+Accessible, not archived, $\geq$ 100 stars, issues enabled & 314 \\
 Has a release or tag & 287 \\
-Below 500 MB and 5,000 PRs (+ 5 pilot and larger repositories) & 262 \\
-≥ 10 agent and ≥ 10 human PRs in the window (final) & 216 \\
-\bottomrule\end{tabular}
+Below 500\,MB and 5,000 PRs, plus 47 added repositories & 262 \\
+$\geq$ 10 agent and $\geq$ 10 human PRs in the window (final) & 216 \\
+\bottomrule
+\end{tabular}
+\label{tab:funnel}
+\end{center}
 \end{table}
-\textbf{Classification of PRs.} Every merged PR of the selected repositories (not only the AIDev ones) was classified with our own signals stored in \texttt{config/agents.yaml}: the author is an agent account (e.g. \emph{Copilot}, \emph{devin-ai-integration}), the head branch starts with \emph{codex/} or \emph{cursor/}, or the PR body or a commit contains the tool’s signature (e.g. \emph{Generated with Claude Code}, \emph{Co-Authored-By: Claude}). Other automation (Dependabot, Renovate, …) was excluded. Human PRs that mention an AI tool in the title, body or commits (8.7\% of human PRs) were also excluded, because they may contain AI-generated code. For the PRs within the AIDev coverage, our signals found 3,270 of the 3,279 PRs labelled by AIDev (99.7\%) and 1,097 additional agent PRs; PRs created after the AIDev coverage ends are identified only by our signals.
 
-\subsection{Bug fixes and bug-introducing PRs (SZZ)}
-A commit on the default branch is a \emph{bug fix} if the PR that merged it has a bug label or closes a bug-labelled issue (higher precision), or if the commit subject or PR title contains a fix keyword (fix, bug, defect, crash, regression, …) and is not a typo/lint/docs/test fix. We implemented B-SZZ {[}11{]} on plain git: for every fix, the deleted or modified source lines (whitespace-insensitive, without blank and comment lines, without tests, docs and vendored code, at most 50 files) are blamed on the parent revision. The blamed commit is mapped to the PR that merged it (merge or squash commit, or one of the PR’s commits). A link is valid if the fix happened after the merge and within 180 days, and if the linked bug issue was not reported before the merge. We found 79,907 fix commits and 87,367 valid (fix, inducing PR) pairs.
+\textbf{Classification of PRs.} Every merged PR of the selected repositories (not only the AIDev ones) was classified with our own signals stored in \texttt{config/agents.yaml}: the author is an agent account (e.g., \emph{Copilot}, \emph{devin-ai-integration}), the head branch starts with \emph{codex/} or \emph{cursor/}, or the PR body or a commit contains the tool's signature (e.g., \emph{Generated with Claude Code}, \emph{Co-Authored-By: Claude}). Other automation (Dependabot, Renovate, \ldots) was excluded. Human PRs that mention an AI tool in the title, body or commits (8.7\% of human PRs) were also excluded, because they may contain AI-generated code. For the PRs within the AIDev coverage, our signals found 3,270 of the 3,279 PRs labelled by AIDev (99.7\%) and 1,097 additional agent PRs; PRs created after the AIDev coverage ends are identified only by our signals.
 
-\textbf{Manual validation.} We inspected a random sample of 60 links (30 per group) and judged whether the blamed line really contributed to the fixed bug. The precision was 69\% for agent PRs and 63\% for human PRs (difference p = 0.779), i.e. SZZ noise does not differ significantly between the groups, which is the property the comparison needs.
+Table~\ref{tab:signals} lists the signals per agent. Claude Code has no dedicated bot account, because the developer runs the agent locally and opens the PR under their own account; Claude Code PRs are therefore recognised only by the signature that the tool adds to the PR description or to the commit trailers. Counting the first signal that matched, the 28,030 agent PRs were identified by the head branch (10,744), the PR body (10,123), the author account (5,398), a commit trailer (1,762) or only by a reference in AIDev (3). Of all merged PRs in the selected repositories, 90,681 were human PRs, 28,030 agent PRs, 17,431 PRs of other automation that were excluded, and 8,673 human PRs that mention an AI tool and were excluded from the control group.
+
+\begin{table}[htbp]
+\caption{Signals Used to Identify Agent PRs (\texttt{config/agents.yaml})}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{p{0.15\columnwidth}p{0.29\columnwidth}p{0.14\columnwidth}p{0.34\columnwidth}}
+\toprule
+\textbf{Agent} & \textbf{Author account} & \textbf{Branch} & \textbf{Body / commit signature} \\
+\midrule
+Copilot & Copilot, copilot-swe-agent & copilot/ & -- \\
+Codex & chatgpt-codex-connector & codex/ & link to chatgpt.com/codex \\
+Devin & devin-ai-integration & devin/ & -- \\
+Claude Code & -- & -- & ``Generated with Claude Code'', ``Co-Authored-By: Claude'' \\
+Cursor & cursor & cursor/ & -- \\
+Jules & google-labs-jules & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:signals}
+\end{center}
+\end{table}
+
+\subsection{Bug Fixes and Bug-Introducing PRs (SZZ)}
+A commit on the default branch is a \emph{bug fix} if the PR that merged it has a bug label or closes a bug-labelled issue (higher precision), or if the commit subject or PR title contains a fix keyword (fix, bug, defect, crash, regression, \ldots) and is not a typo/lint/docs/test fix. We implemented B-SZZ \cite{r11} on plain git: for every fix, the deleted or modified source lines (whitespace-insensitive, without blank and comment lines, without tests, docs and vendored code, at most 50 files) are blamed on the parent revision. The blamed commit is mapped to the PR that merged it (merge or squash commit, or one of the PR's commits). A link is valid if the fix happened after the merge and within 180 days, and if the linked bug issue was not reported before the merge. We found 79,907 fix commits and 87,367 valid (fix, inducing PR) pairs.
+
+Table~\ref{tab:szz} shows how the fix commits were reduced to valid links. Most fix commits were identified by keywords (68,682), and 11,225 by labels. Almost a third of the fix commits (23,933) only add code and do not delete or modify any source line; SZZ cannot blame such fixes, which is a known limitation of all line-based SZZ variants \cite{r13}. Tangled fixes that touch more than 50 source files (176) were skipped. The remaining 55,798 fixes produced 1.5 million blamed lines, of which 903,088 satisfied the temporal constraints; aggregated per fix and PR, they form 87,367 valid pairs.
+
+\begin{table}[htbp]
+\caption{From Bug-Fix Commits to Valid SZZ Links}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.70\columnwidth}r}
+\toprule
+\textbf{Step} & \textbf{Count} \\
+\midrule
+Bug-fix commits on the default branch & 79,907 \\
+\quad identified by a bug label / bug issue & 11,225 \\
+\quad identified by a fix keyword only & 68,682 \\
+Fixes without deleted or modified source lines & 23,933 \\
+Fixes touching more than 50 source files (skipped) & 176 \\
+Fixes analysed by SZZ & 55,798 \\
+Blamed line links & 1,510,142 \\
+Valid line links (after merge, within 180 days, issue not older than PR) & 903,088 \\
+Valid (fix commit, inducing PR) pairs & 87,367 \\
+\bottomrule
+\end{tabular}
+\label{tab:szz}
+\end{center}
+\end{table}
+
+\textbf{Manual validation.} We inspected a random sample of 60 links (30 per group) and judged whether the blamed line really contributed to the fixed bug. The precision was 69\% for agent PRs and 63\% for human PRs (difference $p = 0.779$), so the SZZ noise does not differ significantly between the groups. For the comparison, similar noise in both groups is more important than its absolute level. Table~\ref{tab:szzval} gives the detailed counts; links where the relation between the blamed line and the fix could not be decided from the diff were marked as unclear and excluded from the precision. The precision is in the range reported for B-SZZ in earlier evaluations \cite{r13}.
+
+\begin{table}[htbp]
+\caption{Manual Validation of SZZ Links}
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Group} & \textbf{n} & \textbf{TP} & \textbf{FP} & \textbf{Unclear} & \textbf{Precision} \\
+\midrule
+Agent PRs & 30 & 20 & 9 & 1 & 69.0\% \\
+Human PRs & 30 & 17 & 10 & 3 & 63.0\% \\
+\midrule
+\multicolumn{6}{l}{Difference in precision: $p = 0.779$} \\
+\bottomrule
+\end{tabular}
+\label{tab:szzval}
+\end{center}
+\end{table}
 
 \subsection{Analysis}
-\textbf{RQ1.} The unit is a merged PR and the outcome is \emph{bug-inducing} (at least one valid SZZ link). We use a logistic generalised estimating equation (GEE) model clustered by repository with exchangeable correlation, i.e. a within-repository comparison, controlling for log lines added, log changed files and log number of earlier PRs by the same author {[}14{]}. We report odds ratios (OR) with 95\% confidence intervals, per-agent models with Holm correction, fixes per KLOC added (Mann-Whitney U, Cliff’s δ) and robustness checks: label-based fixes only, \emph{pure} agent PRs without human commits, PRs without Claude Code, a Cochran-Mantel-Haenszel (CMH) estimate over repository × size-quartile strata, and leave-one-repository-out. The repository-level question is answered with Spearman’s correlation between the share of agent PRs and the number of bug-fix commits per KLOC added in the window.
+\textbf{RQ1.} The unit is a merged PR and the outcome is \emph{bug-inducing} (at least one valid SZZ link). We use a logistic generalised estimating equation (GEE) model clustered by repository with exchangeable correlation, i.e., a within-repository comparison, controlling for log lines added, log changed files and log number of earlier PRs by the same author \cite{r14}. For PR $i$ in repository $j$, the model is
+\begin{equation}
+\begin{split}
+\operatorname{logit} P(Y_{ij} = 1) &= \beta_0 + \beta_1\, \mathit{Agent}_{ij} + \beta_2 \log(1 + \mathit{Add}_{ij}) \\
+&\quad + \beta_3 \log(1 + \mathit{Files}_{ij}) \\
+&\quad + \beta_4 \log(1 + \mathit{Prior}_{ij}),
+\end{split}
+\label{eq:gee}
+\end{equation}
+where $Y_{ij}$ indicates a bug-inducing PR, $\mathit{Agent}_{ij}$ an agent PR, $\mathit{Add}_{ij}$ the lines added, $\mathit{Files}_{ij}$ the changed files and $\mathit{Prior}_{ij}$ the number of earlier merged PRs by the same author. The odds ratio of interest is $\mathrm{OR} = e^{\beta_1}$; values above 1 mean that agent PRs are more often bug-inducing. The per-agent model replaces $\mathit{Agent}_{ij}$ with one indicator per agent (human PRs as the reference). The bug-fix density of a PR is
+\begin{equation}
+\mathit{FixDensity}_i = \frac{\text{number of fixes linked to PR } i}{\mathit{Add}_i / 1000},
+\label{eq:kloc}
+\end{equation}
+i.e., fixes per KLOC added; the repository-level variant divides all fix commits in the window by all KLOC added. As effect size for ordinal and count variables we use Cliff's delta,
+\begin{equation}
+\delta = \frac{\#\{(a,h): a > h\} - \#\{(a,h): a < h\}}{n_A\, n_H},
+\label{eq:cliff}
+\end{equation}
+over all pairs of an agent value $a$ and a human value $h$, interpreted as negligible ($|\delta| < 0.147$), small ($< 0.33$), medium ($< 0.474$) or large. We report odds ratios (OR) with 95\% confidence intervals, per-agent models with Holm correction, fixes per KLOC added (Mann-Whitney U, Cliff's $\delta$) and robustness checks: label-based fixes only, \emph{pure} agent PRs without human commits, PRs without Claude Code, a Cochran-Mantel-Haenszel (CMH) estimate over repository $\times$ size-quartile strata, and leave-one-repository-out. The repository-level question is answered with Spearman's correlation between the share of agent PRs and the number of bug-fix commits per KLOC added in the window.
 
-\textbf{RQ2.} The unit is a bug, i.e. one (fix commit, inducing PR) pair. The fix commit message, fix PR title and description and the titles and labels of closed issues are coded with transparent rules (\texttt{config/bug\_taxonomy.yaml}) into ten types adapted from {[}3, 16, 17{]} and four severity levels: S1 critical (crash, data loss, security, blocks users), S2 major (wrong behaviour, default), S3 minor (workaround, rare edge case) and S4 trivial (cosmetic, message text). Priority/severity labels take precedence over keywords. A blinded stratified sample was coded manually to measure the agreement with the rules (Cohen’s κ). We use χ² with Cramér’s V for types and Mann-Whitney U with Cliff’s δ for the ordinal severity.
+\textbf{RQ2.} The unit is a bug, i.e., one (fix commit, inducing PR) pair. The fix commit message, fix PR title and description and the titles and labels of closed issues are coded with transparent rules (\texttt{config/bug\_taxonomy.yaml}) into ten types adapted from \cite{r3,r16,r17} and four severity levels: S1 critical (crash, data loss, security, blocks users), S2 major (wrong behaviour, default), S3 minor (workaround, rare edge case) and S4 trivial (cosmetic, message text). Priority/severity labels take precedence over keywords. A blinded stratified sample was coded manually to measure the agreement with the rules (Cohen's $\kappa$). We use $\chi^2$ with Cramér's $V$ for types and Mann-Whitney U with Cliff's $\delta$ for the ordinal severity.
 
-\textbf{RQ3.} For PRs with review activity we downloaded reviews, inline review comments and conversation comments. A comment by someone other than the PR author (CI bots excluded, AI review bots counted separately) is \emph{defect-reporting} if it matches a defect rule (\texttt{config/review.yaml}), validated on a manually coded sample. A defect is \emph{caught} if such a comment is followed by a new commit in the PR. A bug \emph{escaped} if the PR is bug-inducing (RQ1), and it is \emph{post-release} if a git tag contains the inducing PR and is an ancestor of the fix, i.e. the bug was shipped in a release before it was fixed. The escape ratio is escaped / (caught + escaped).
+Table~\ref{tab:taxonomy} lists the ten types with examples of the keywords that assign them. The types are tried in a fixed order, from specific root causes (security, memory/resource, concurrency) to generic ones, and the first matching rule wins; a bug that matches no rule is classified as functional/logic. When no keyword matches, file extensions of the fix are used as a fallback for the UI and configuration types. Severity is taken from priority or severity labels if present, otherwise from keywords (e.g., \emph{crash}, \emph{data loss} for S1; \emph{typo}, \emph{alignment} for S4), and defaults to S2.
 
-\FloatBarrier\section{Results}
-The final dataset contains 118,711 merged PRs in 216 repositories: 28,030 agent PRs and 90,681 human PRs (Table 2). Agent PRs were opened mainly by Codex (12,645), Claude Code (8,012), Copilot (4,180), Devin (1,903), Cursor (1,259), Jules (31).
+\begin{table}[htbp]
+\caption{Bug Types and Example Keywords of the Coding Rules (\texttt{config/bug\_taxonomy.yaml})}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.30\columnwidth}p{0.62\columnwidth}}
+\toprule
+\textbf{Type} & \textbf{Example keywords} \\
+\midrule
+security & vulnerability, CVE, XSS, injection, sanitize, privilege, credential \\
+memory/resource & memory, leak, OOM, dispose, cleanup, close connection \\
+concurrency & race condition, deadlock, missing await, unhandled promise \\
+performance & slow, latency, re-render, N+1, timeout, infinite loop \\
+dependency & dependency, upgrade, incompatible, lockfile \\
+configuration/build & config, build, bundler, Docker, env variable, deploy \\
+API misuse / type error & TypeError, wrong type, signature, schema, parsing \\
+edge case / validation & null, undefined, empty, off-by-one, validation \\
+UI/UX & CSS, layout, button, modal, dark mode, responsive \\
+functional/logic & default when no other rule matches \\
+\bottomrule
+\end{tabular}
+\label{tab:taxonomy}
+\end{center}
+\end{table}
+
+\textbf{RQ3.} For PRs with review activity we downloaded reviews, inline review comments and conversation comments. A comment by someone other than the PR author (CI bots excluded, AI review bots counted separately) is \emph{defect-reporting} if it matches a defect rule (\texttt{config/review.yaml}), validated on a manually coded sample. A defect is \emph{caught} if such a comment is followed by a new commit in the PR. A bug \emph{escaped} if the PR is bug-inducing (RQ1), and it is \emph{post-release} if a git tag contains the inducing PR and is an ancestor of the fix, i.e., the bug was shipped in a release before it was fixed. The escape ratio is
+\begin{equation}
+\mathit{EscapeRatio} = \frac{\mathit{escaped}}{\mathit{caught} + \mathit{escaped}}.
+\label{eq:escape}
+\end{equation}
+Downloading the review data is the most expensive step in terms of API requests. We therefore collected it for all agent PRs and for a random sample of human PRs from the same repositories; the RQ3 dataset contains 45,265 PRs (28,030 agent and 17,235 human), of which 31,859 had any review activity. Comment authors that are CI or deployment bots (e.g., GitHub Actions, Codecov, Vercel) are ignored; comments of AI review bots (e.g., Copilot reviewer, CodeRabbit, Gemini Code Assist) are kept but counted separately from human reviewers. Summaries generated by AI review bots, praise and nitpicks are excluded from the defect rule.
+
+\section{Results}\label{sec:results}
+The final dataset contains 118,711 merged PRs in 216 repositories: 28,030 agent PRs and 90,681 human PRs (Table~\ref{tab:prs}). Agent PRs were opened mainly by Codex (12,645), Claude Code (8,012), Copilot (4,180), Devin (1,903), Cursor (1,259) and Jules (31).
 
 In the observation window, the repositories had 160,628 commits on the default branch, 79,907 bug-fix commits and 4,780 bug reports (bug-labelled issues closed by a merged PR; median time from report to closing 5.5 days per repository). The per-repository table (name, language, commits, PRs, agent PRs, bug reports, time to close) is part of the replication package (\texttt{results/repo\_table.csv}).
 
-\begin{table*}[tbp]\caption{Merged PRs in the observation window and their bug-inducing rate (180-day follow-up).}\centering\small
-\begin{tabular}{lrrrrrr}\toprule
-\textbf{Group} & \textbf{PRs} & \textbf{Repos} & \textbf{Bug-inducing} & \textbf{Rate} & \textbf{Median lines added} & \textbf{Median days to fix} \\ \midrule
+\begin{table*}[tbp]
+\caption{Merged PRs in the Observation Window and Their Bug-Inducing Rate (180-Day Follow-Up)}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Group} & \textbf{PRs} & \textbf{Repos} & \textbf{Bug-inducing} & \textbf{Rate} & \textbf{Median lines added} & \textbf{Median days to fix} \\
+\midrule
 Claude Code & 8,012 & 116 & 2,307 & 28.8\% & 128 & 19.1 \\
 Codex & 12,645 & 122 & 1,367 & 10.8\% & 28 & 6.7 \\
 Copilot & 4,180 & 119 & 563 & 13.5\% & 57 & 24.0 \\
@@ -79,25 +303,42 @@ Devin & 1,903 & 24 & 347 & 18.2\% & 47 & 15.9 \\
 Jules & 31 & 4 & 1 & 3.2\% & 88 & 49.6 \\
 \textbf{All agents} & 28,030 & 216 & 4,846 & 17.3\% & 46 & 15.1 \\
 \textbf{Human} & 90,681 & 216 & 16,424 & 18.1\% & 41 & 20.8 \\
-\bottomrule\end{tabular}
+\bottomrule
+\end{tabular}
+\label{tab:prs}
+\end{center}
 \end{table*}
-Table 3 summarises the repositories by primary language.
 
-\begin{table*}[tbp]\caption{Repositories and merged PRs in the observation window by primary language.}\centering\small
-\begin{tabular}{lrrrrr}\toprule
-\textbf{Language} & \textbf{Repositories} & \textbf{Merged PRs} & \textbf{Agent PRs} & \textbf{Human PRs} & \textbf{Bug reports} \\ \midrule
+Table~\ref{tab:lang} summarises the repositories by primary language, and Table~\ref{tab:top} lists the 12 repositories with the most merged PRs in the window, with the per-project data required by the study design (language, commits, PRs, agent PRs, bug reports and bug-fix commits).
+
+\begin{table}[htbp]
+\caption{Repositories and Merged PRs in the Observation Window by Primary Language}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Language} & \textbf{Repos} & \textbf{Merged PRs} & \textbf{Agent} & \textbf{Human} & \textbf{Bug rep.} \\
+\midrule
 TypeScript & 106 & 84,565 & 11,558 & 57,041 & 3,113 \\
 Python & 61 & 37,168 & 12,458 & 20,777 & 802 \\
 Go & 29 & 13,494 & 2,018 & 7,622 & 545 \\
 Java & 14 & 6,967 & 1,653 & 3,397 & 295 \\
 JavaScript & 6 & 2,621 & 343 & 1,844 & 25 \\
-\bottomrule\end{tabular}
-\end{table*}
-Table 4 lists the 12 repositories with the most merged PRs in the window, with the per-project data required by the study design (language, commits, PRs, agent PRs, bug reports and bug-fix commits).
+\bottomrule
+\end{tabular}
+\label{tab:lang}
+\end{center}
+\end{table}
 
-\begin{table*}[tbp]\caption{The 12 repositories with the most merged PRs in the observation window (all 216 repositories are in \texttt{results/repo\_table.csv}).}\centering\small
-\begin{tabular}{lrrrrrr}\toprule
-\textbf{Repository} & \textbf{Language} & \textbf{Commits} & \textbf{PRs} & \textbf{Agent PRs} & \textbf{Bug reports} & \textbf{Fix commits} \\ \midrule
+\begin{table*}[tbp]
+\caption{The 12 Repositories With the Most Merged PRs in the Observation Window (All 216 Repositories Are in \texttt{results/repo\_table.csv})}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Repository} & \textbf{Language} & \textbf{Commits} & \textbf{PRs} & \textbf{Agent PRs} & \textbf{Bug reports} & \textbf{Fix commits} \\
+\midrule
 mastra-ai/mastra & TypeScript & 6,176 & 6,026 & 296 & 531 & 2,048 \\
 Comfy-Org/ComfyUI\_frontend & TypeScript & 3,120 & 4,456 & 398 & 135 & 1,119 \\
 MontrealAI/AGI-Alpha-Agent-v0 & Python & 4,566 & 4,185 & 4,078 & 0 & 630 \\
@@ -110,81 +351,253 @@ BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot & Python & 1,973 & 2,432 & 39 & 5 &
 Skyvern-AI/skyvern & Python & 2,397 & 2,393 & 218 & 0 & 536 \\
 nrwl/nx & TypeScript & 2,320 & 2,348 & 130 & 323 & 1,138 \\
 masslight/ottehr & TypeScript & 61 & 2,154 & 21 & 5 & 22 \\
-\bottomrule\end{tabular}
+\bottomrule
+\end{tabular}
+\label{tab:top}
+\end{center}
 \end{table*}
-\subsection{RQ1: Do agent PRs introduce more bugs?}
-Without controls, 17.3\% of agent PRs and 18.1\% of human PRs were bug-inducing (Fisher’s exact test OR = 0.95, p = 0.002). PR size is the strongest predictor of defects {[}14{]} and the projects differ, so the size-adjusted within-repository model matters: it gives OR = 0.95 {[}95\% CI 0.87, 1.05{]}, p = 0.323 (Figure 2). The difference between agent and human PRs is not statistically significant. The per-agent models show that the agents differ considerably: Claude Code OR = 1.13 {[}95\% CI 0.99, 1.29{]}, Holm-adjusted p = 0.150; Codex OR = 0.95 {[}95\% CI 0.83, 1.09{]}, Holm-adjusted p = 0.439; Copilot OR = 0.82 {[}95\% CI 0.73, 0.92{]}, Holm-adjusted p = 0.004; Cursor OR = 0.72 {[}95\% CI 0.58, 0.91{]}, Holm-adjusted p = 0.024; Devin OR = 0.77 {[}95\% CI 0.64, 0.93{]}, Holm-adjusted p = 0.024; Jules OR = 0.32 {[}95\% CI 0.24, 0.44{]}, Holm-adjusted p < 0.001.
 
-\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/rq1_forest.png}\caption{Odds ratios of being bug-inducing (agent vs. human PRs in the same repository) with 95\% CI: main GEE model, per agent and robustness checks. Values above 1 mean that agent PRs are more often bug-inducing.}\end{figure*}
-\textbf{Robustness.} With label-based fixes only, OR = 0.89 {[}95\% CI 0.78, 1.03{]} (p = 0.118). For pure agent PRs without any human commit (3,009 PRs), OR = 0.71 {[}95\% CI 0.62, 0.82{]} (p < 0.001). Without Claude Code PRs, OR = 0.84 {[}95\% CI 0.76, 0.91{]} (p < 0.001). The stratified CMH estimate is OR = 0.88 {[}95\% CI 0.84, 0.92{]} (p < 0.001). Leaving out one repository at a time gives ORs between 0.93 and 0.97. Bugs in agent PRs were fixed after a median of 15 days, compared with 21 days for human PRs. Fixes per KLOC added differed only negligibly (Cliff’s δ = -0.01, p < 0.001).
+\subsection{RQ1: Do Agent PRs Introduce More Bugs?}
+Without controls, 17.3\% of agent PRs and 18.1\% of human PRs were bug-inducing (Fisher's exact test OR = 0.95, $p = 0.002$). PR size is the strongest predictor of defects \cite{r14} and the projects differ, so we base the answer on the within-repository model with size controls. It gives OR = 0.95 [95\% CI 0.87, 1.05], $p = 0.323$ (Fig.~\ref{fig:forest}). The difference between agent and human PRs is not statistically significant. In the per-agent models, the agents differ: Claude Code OR = 1.13 [95\% CI 0.99, 1.29], Holm-adjusted $p = 0.150$; Codex OR = 0.95 [95\% CI 0.83, 1.09], Holm-adjusted $p = 0.439$; Copilot OR = 0.82 [95\% CI 0.73, 0.92], Holm-adjusted $p = 0.004$; Cursor OR = 0.72 [95\% CI 0.58, 0.91], Holm-adjusted $p = 0.024$; Devin OR = 0.77 [95\% CI 0.64, 0.93], Holm-adjusted $p = 0.024$; Jules OR = 0.32 [95\% CI 0.24, 0.44], Holm-adjusted $p < 0.001$. Table~\ref{tab:peragent} summarises the per-agent estimates together with the mean number of fixes per KLOC added (Eq.~\eqref{eq:kloc}).
 
-\begin{table*}[tbp]\caption{Main model and robustness checks for RQ1 (odds ratio of being bug-inducing, agent vs. human PRs).}\centering\small
-\begin{tabular}{lrrrr}\toprule
-\textbf{Analysis} & \textbf{Agent PRs} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} \\ \midrule
-Main model (GEE, all fixes) & 28,030 & 0.95 & 0.87–1.05 & 0.323 \\
-Only label-based bug fixes & 28,030 & 0.89 & 0.78–1.03 & 0.118 \\
-Only pure agent PRs (no human commits) & 3,009 & 0.71 & 0.62–0.82 & < 0.001 \\
-Without Claude Code PRs & 20,018 & 0.84 & 0.76–0.91 & < 0.001 \\
-CMH, repo x size-quartile strata (n=840) & 28,030 & 0.88 & 0.84–0.92 & < 0.001 \\
-\bottomrule\end{tabular}
-\end{table*}
-\textbf{Repository level.} Across the 216 repositories, the share of agent PRs was not significantly correlated with the number of bug-fix commits per KLOC added (ρ = 0.11, p = 0.093; Figure 3) nor with the bug-inducing rate of PRs (ρ = -0.08, p = 0.227). Only a median split showed a difference: repositories above the median agent share (median 23.6\%) had a higher fix density (0.85 vs. 0.64, p = 0.019, Cliff’s δ = 0.18, small effect), so the repository-level association is weak at most. Within the repositories that have at least 10 agent and 10 human PRs, agent PRs had a higher bug-inducing rate in 76 of 216 repositories.
+\begin{table}[htbp]
+\caption{Per-Agent GEE Model (Reference: Human PRs) and Mean Fixes per KLOC Added}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrcrr}
+\toprule
+\textbf{Group} & \textbf{OR} & \textbf{95\% CI} & \textbf{p (Holm)} & \textbf{Fixes/KLOC} \\
+\midrule
+Claude Code & 1.13 & 0.99--1.29 & 0.150 & 6.28 \\
+Codex & 0.95 & 0.83--1.09 & 0.439 & 5.78 \\
+Copilot & 0.82 & 0.73--0.92 & 0.004 & 3.84 \\
+Cursor & 0.72 & 0.58--0.91 & 0.024 & 20.57 \\
+Devin & 0.77 & 0.64--0.93 & 0.024 & 6.78 \\
+Jules & 0.32 & 0.24--0.44 & $<$\,0.001 & 0.04 \\
+\midrule
+All agents & 0.95 & 0.87--1.05 & 0.323$^{\mathrm{a}}$ & 6.36 \\
+Human & 1 (ref.) & -- & -- & 8.51 \\
+\bottomrule
+\multicolumn{5}{l}{$^{\mathrm{a}}$Main model, no correction needed.}
+\end{tabular}
+\label{tab:peragent}
+\end{center}
+\end{table}
 
-\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq1_repo_level.png}\caption{Repository level: share of agent PRs vs. bug-fix commits per KLOC added (marker size = number of PRs).}\end{figure}
-\begin{answerbox}\textbf{Answer to RQ1.} Within the same repositories and after controlling for size and author experience, agent PRs did not differ significantly from human PRs in how often they were bug-inducing (OR = 0.95 {[}95\% CI 0.87, 1.05{]}, p = 0.323). The result depends on the agent: Claude Code has the highest odds (OR = 1.13), while without Claude Code PRs the OR is 0.84 (p < 0.001); in 3 robustness checks (pure agent PRs, without Claude Code, CMH) agent PRs were significantly less often bug-inducing. At repository level, a higher share of agent PRs is not associated with a higher bug-fix density (ρ = 0.11, p = 0.093).\end{answerbox}
-\subsection{RQ2: Type and severity of the introduced bugs}
-We analysed 18,338 bugs introduced by agent PRs and 51,958 bugs introduced by human PRs. The most frequent type was configuration/build for agent PRs and functional/logic for human PRs (Figure 4). The type distributions differ significantly (χ² = 289.4, df = 9, p < 0.001, Cramér’s V = 0.06, i.e. a negligible effect). After Holm correction, the types that differ are: configuration/build (17.6\% vs. 14.8\%); functional/logic (14.9\% vs. 17.7\%); UI/UX (11.0\% vs. 12.5\%); edge case / validation (10.6\% vs. 9.4\%); memory/resource (10.5\% vs. 10.0\%); API misuse / type error (9.9\% vs. 9.2\%); concurrency (8.8\% vs. 10.5\%); security (6.5\% vs. 5.2\%); performance (5.8\% vs. 6.7\%); dependency (4.4\% vs. 3.9\%).
+\textbf{Control variables.} The covariates behave as expected from the defect-prediction literature \cite{r14}: each unit increase of log lines added multiplies the odds of being bug-inducing by 1.30 [95\% CI 1.26, 1.33] and each unit increase of log changed files by 1.28 [95\% CI 1.21, 1.35] (both $p < 0.001$), whereas the experience of the author (log number of earlier PRs) has no effect (OR = 1.00 [95\% CI 0.97, 1.02], $p = 0.872$). The size controls change the picture for Claude Code: its PRs have a median of 128 added lines, three times more than human PRs (41) and more than four times more than Codex PRs (28), and their raw bug-inducing rate (28.8\%) is correspondingly the highest. Once size is controlled, the Claude Code estimate shrinks to OR = 1.13 and is no longer significant.
 
-\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/rq2_types.png}\caption{Bug types of bugs introduced by agent and human PRs (rule-based coding of all bugs).}\end{figure*}
-Table 6 gives the counts of all ten types with the per-type Fisher test and the Holm-adjusted p-value.
+\begin{figure*}[tbp]
+\centerline{\includegraphics[width=0.85\textwidth]{rq1_forest.png}}
+\caption{Odds ratios of being bug-inducing (agent vs.\ human PRs in the same repository) with 95\% CI: main GEE model, per agent and robustness checks. Values above 1 mean that agent PRs are more often bug-inducing.}
+\label{fig:forest}
+\end{figure*}
 
-\begin{table*}[tbp]\caption{Bug types of the introduced bugs (rule-based coding of all bugs).}\centering\small
-\begin{tabular}{lrrrrrr}\toprule
-\textbf{Bug type} & \textbf{Agent} & \textbf{Human} & \textbf{Agent share} & \textbf{Human share} & \textbf{OR} & \textbf{p (Holm)} \\ \midrule
-configuration/build & 3,223 & 7,686 & 17.6\% & 14.8\% & 1.23 & < 0.001 \\
-functional/logic & 2,734 & 9,196 & 14.9\% & 17.7\% & 0.81 & < 0.001 \\
-UI/UX & 2,016 & 6,491 & 11.0\% & 12.5\% & 0.87 & < 0.001 \\
-edge case / validation & 1,935 & 4,895 & 10.6\% & 9.4\% & 1.13 & < 0.001 \\
+\textbf{Robustness.} With label-based fixes only, OR = 0.89 [95\% CI 0.78, 1.03] ($p = 0.118$). For pure agent PRs without any human commit (3,009 PRs), OR = 0.71 [95\% CI 0.62, 0.82] ($p < 0.001$). Without Claude Code PRs, OR = 0.84 [95\% CI 0.76, 0.91] ($p < 0.001$). The stratified CMH estimate is OR = 0.88 [95\% CI 0.84, 0.92] ($p < 0.001$). Leaving out one repository at a time gives ORs between 0.93 and 0.97 (Table~\ref{tab:robust}). Bugs in agent PRs were fixed after a median of 15 days, compared with 21 days for human PRs. Fixes per KLOC added differed only negligibly (Cliff's $\delta = -0.01$, $p < 0.001$).
+
+\begin{table}[htbp]
+\caption{Main Model and Robustness Checks for RQ1 (Odds Ratio of Being Bug-Inducing, Agent vs.\ Human PRs)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.36\columnwidth}rrcr}
+\toprule
+\textbf{Analysis} & \textbf{Agent PRs} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} \\
+\midrule
+Main model (GEE, all fixes) & 28,030 & 0.95 & 0.87--1.05 & 0.323 \\
+Only label-based bug fixes & 28,030 & 0.89 & 0.78--1.03 & 0.118 \\
+Only pure agent PRs (no human commits) & 3,009 & 0.71 & 0.62--0.82 & $<$\,0.001 \\
+Without Claude Code PRs & 20,018 & 0.84 & 0.76--0.91 & $<$\,0.001 \\
+CMH, repo $\times$ size-quartile strata ($n = 840$) & 28,030 & 0.88 & 0.84--0.92 & $<$\,0.001 \\
+\bottomrule
+\end{tabular}
+\label{tab:robust}
+\end{center}
+\end{table}
+
+\textbf{Stability with growing sample.} We extended the sample of repositories in several steps, starting from five repositories. Table~\ref{tab:stability} shows how the main estimate changed. With five repositories, agent PRs looked worse (OR = 1.32), but this did not hold in larger samples; between 66 and 216 repositories the estimate stayed between 0.90 and 0.97, and its significance changed around the 0.05 threshold. With the last two extensions (207 and 216 repositories), the estimate stabilised at a non-significant OR of about 0.95. A sample of a few repositories is therefore not enough for this kind of comparison.
+
+\begin{table}[htbp]
+\caption{Main GEE Estimate (Agent vs.\ Human PRs) With a Growing Number of Repositories}
+\begin{center}
+\footnotesize
+\begin{tabular}{rrl}
+\toprule
+\textbf{Repositories} & \textbf{OR} & \textbf{Significance} \\
+\midrule
+5 & 1.32 & -- \\
+66 & 0.95 & not significant \\
+88 & 0.97 & not significant \\
+169 & 0.90 & $p = 0.035$ \\
+183 & 0.91 & $p = 0.054$ \\
+196 & 0.90 & $p = 0.033$ \\
+207 & 0.96 & $p = 0.39$ \\
+216 (final) & 0.95 & $p = 0.32$ \\
+\bottomrule
+\end{tabular}
+\label{tab:stability}
+\end{center}
+\end{table}
+
+\textbf{Repository level.} Across the 216 repositories, the share of agent PRs was not significantly correlated with the number of bug-fix commits per KLOC added ($\rho = 0.11$, $p = 0.093$; Fig.~\ref{fig:repo}) nor with the bug-inducing rate of PRs ($\rho = -0.08$, $p = 0.227$). Only a median split showed a difference: repositories above the median agent share (median 23.6\%) had a higher fix density (0.85 vs.\ 0.64, $p = 0.019$, Cliff's $\delta = 0.18$, small effect), so the repository-level association is weak at most. Within the repositories that have at least 10 agent and 10 human PRs, agent PRs had a higher bug-inducing rate in 76 of 216 repositories.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{rq1_repo_level.png}}
+\caption{Repository level: share of agent PRs vs.\ bug-fix commits per KLOC added (marker size = number of PRs).}
+\label{fig:repo}
+\end{figure}
+
+\begin{answerbox}\textbf{Answer to RQ1.} Within the same repositories and after controlling for size and author experience, agent PRs did not differ significantly from human PRs in how often they were bug-inducing (OR = 0.95 [95\% CI 0.87, 1.05], $p = 0.323$). The result depends on the agent: Claude Code has the highest odds (OR = 1.13), while without Claude Code PRs the OR is 0.84 ($p < 0.001$); in 3 robustness checks (pure agent PRs, without Claude Code, CMH) agent PRs were significantly less often bug-inducing. At repository level, a higher share of agent PRs is not associated with a higher bug-fix density ($\rho = 0.11$, $p = 0.093$).\end{answerbox}
+
+\subsection{RQ2: Type and Severity of the Introduced Bugs}
+We analysed 18,338 bugs introduced by agent PRs and 51,958 bugs introduced by human PRs. The most frequent type was configuration/build for agent PRs and functional/logic for human PRs (Fig.~\ref{fig:types}). The type distributions differ significantly ($\chi^2 = 289.4$, df $= 9$, $p < 0.001$, Cramér's $V = 0.06$, i.e., a negligible effect). After Holm correction, the types that differ are: configuration/build (17.6\% vs.\ 14.8\%); functional/logic (14.9\% vs.\ 17.7\%); UI/UX (11.0\% vs.\ 12.5\%); edge case / validation (10.6\% vs.\ 9.4\%); memory/resource (10.5\% vs.\ 10.0\%); API misuse / type error (9.9\% vs.\ 9.2\%); concurrency (8.8\% vs.\ 10.5\%); security (6.5\% vs.\ 5.2\%); performance (5.8\% vs.\ 6.7\%); dependency (4.4\% vs.\ 3.9\%). Table~\ref{tab:types} gives the counts of all ten types with the per-type Fisher test and the Holm-adjusted p-value.
+
+\begin{figure}[tbp]
+\centerline{\includegraphics[width=\columnwidth]{rq2_types.png}}
+\caption{Bug types of bugs introduced by agent and human PRs (rule-based coding of all bugs).}
+\label{fig:types}
+\end{figure}
+
+\begin{table*}[tbp]
+\caption{Bug Types of the Introduced Bugs (Rule-Based Coding of All Bugs)}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Bug type} & \textbf{Agent} & \textbf{Human} & \textbf{Agent share} & \textbf{Human share} & \textbf{OR} & \textbf{p (Holm)} \\
+\midrule
+configuration/build & 3,223 & 7,686 & 17.6\% & 14.8\% & 1.23 & $<$\,0.001 \\
+functional/logic & 2,734 & 9,196 & 14.9\% & 17.7\% & 0.81 & $<$\,0.001 \\
+UI/UX & 2,016 & 6,491 & 11.0\% & 12.5\% & 0.87 & $<$\,0.001 \\
+edge case / validation & 1,935 & 4,895 & 10.6\% & 9.4\% & 1.13 & $<$\,0.001 \\
 memory/resource & 1,930 & 5,196 & 10.5\% & 10.0\% & 1.06 & 0.045 \\
 API misuse / type error & 1,818 & 4,802 & 9.9\% & 9.2\% & 1.08 & 0.017 \\
-concurrency & 1,613 & 5,457 & 8.8\% & 10.5\% & 0.82 & < 0.001 \\
-security & 1,201 & 2,717 & 6.5\% & 5.2\% & 1.27 & < 0.001 \\
-performance & 1,059 & 3,472 & 5.8\% & 6.7\% & 0.86 & < 0.001 \\
+concurrency & 1,613 & 5,457 & 8.8\% & 10.5\% & 0.82 & $<$\,0.001 \\
+security & 1,201 & 2,717 & 6.5\% & 5.2\% & 1.27 & $<$\,0.001 \\
+performance & 1,059 & 3,472 & 5.8\% & 6.7\% & 0.86 & $<$\,0.001 \\
 dependency & 809 & 2,046 & 4.4\% & 3.9\% & 1.13 & 0.017 \\
-\bottomrule\end{tabular}
+\bottomrule
+\end{tabular}
+\label{tab:types}
+\end{center}
 \end{table*}
-Severity: 81.6\% of agent bugs and 82.7\% of human bugs were critical or major (S1–S2) (Figure 5; Mann-Whitney p = 0.197, Cliff’s δ = 0.00, negligible effect; a negative δ would mean more severe agent bugs). On the manually coded sample (n = 80), the rules agreed with the manual coding in 41\% of types (κ = 0.32) and 60\% of severities (weighted κ = 0.26); on the manual sample, neither the types (p = 0.648) nor the severity (p = 0.591) differ significantly. Given the only fair agreement, the rule-based type differences are indicative and should be confirmed with a larger manually coded sample.
 
-\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq2_severity.png}\caption{Severity of bugs introduced by agent and human PRs.}\end{figure}
-Figures 6 and 7 show the same comparison on the manually coded sample (n = 80).
+Severity: 81.6\% of agent bugs and 82.7\% of human bugs were critical or major (S1--S2) (Fig.~\ref{fig:severity}; Mann-Whitney $p = 0.197$, Cliff's $\delta = 0.00$, negligible effect; a negative $\delta$ would mean more severe agent bugs). On the manually coded sample ($n = 80$), the rules agreed with the manual coding in 41\% of types ($\kappa = 0.32$) and 60\% of severities (weighted $\kappa = 0.26$); on the manual sample, neither the types ($p = 0.648$) nor the severity ($p = 0.591$) differ significantly. Given the only fair agreement, the rule-based type differences are indicative and should be confirmed with a larger manually coded sample.
 
-\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq2_types_manual.png}\caption{Bug types on the manually coded sample.}\end{figure}
-\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{../results/figures/rq2_severity_manual.png}\caption{Severity on the manually coded sample.}\end{figure}
-\begin{answerbox}\textbf{Answer to RQ2.} The bugs introduced by agent and human PRs are of similar kinds: the type distributions differ with a negligible effect (V = 0.06, p < 0.001) (configuration/build, functional/logic, UI/UX, edge case / validation, memory/resource, API misuse / type error, concurrency, security, performance, dependency differ after Holm correction), and severity does not differ significantly (δ = 0.00, p = 0.197); 81.6\% vs. 82.7\% of the bugs are critical or major.\end{answerbox}
-\subsection{RQ3: Caught in review or escaped?}
-\begin{table}[!htbp]\caption{Review intensity and detection outcomes (Mann-Whitney U for counts, Fisher’s exact test for shares).}\centering\small
-\begin{tabular}{p{0.30\columnwidth}rrr}\toprule
-\textbf{Metric (mean, median or share)} & \textbf{Agent PRs} & \textbf{Human PRs} & \textbf{Test} \\ \midrule
-Reviewer comments per PR & 2.4 & 3.0 & p < 0.001 \\
-Human reviewer comments per PR & 0.9 & 1.0 & p < 0.001 \\
-AI review-bot comments per PR & 1.6 & 1.9 & p < 0.001 \\
-Distinct human reviewers & 0.5 & 0.7 & p < 0.001 \\
-Hours from opening to merge & 0.4 (median) & 1.9 (median) & p < 0.001 \\
-Merged without any review & 45.5\% & 23.4\% & p < 0.001 \\
-PRs with a review-caught defect & 15.0\% & 17.7\% & p < 0.001 \\
-... caught by a human reviewer & 5.5\% & 5.3\% & p = 0.535 \\
-PRs with an escaped bug & 17.3\% & 20.4\% & p < 0.001 \\
-PRs with a post-release bug & 11.3\% & 15.6\% & p < 0.001 \\
-\bottomrule\end{tabular}
+Table~\ref{tab:severity} gives the full severity distribution. The rule-based coding assigns most bugs to S2, because S2 is the default level: of the 70,296 coded bugs, 50,396 received the default, 15,557 were assigned by a keyword and only 4,343 by a priority or severity label. In both groups, critical bugs (S1) form less than a tenth of the bugs (8.2\% vs.\ 7.4\%). On the manually coded sample, no agent bug was judged critical, whereas 10\% of the human bugs were, but the sample is small and the difference is not significant.
+
+\begin{table}[htbp]
+\caption{Severity Distribution of the Introduced Bugs (Share per Group)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Rule-based (all bugs)}} & \multicolumn{2}{c}{\textbf{Manual ($n = 80$)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Severity} & \textbf{Agent} & \textbf{Human} & \textbf{Agent} & \textbf{Human} \\
+\midrule
+S1 critical & 8.2\% & 7.4\% & 0.0\% & 10.0\% \\
+S2 major & 73.4\% & 75.3\% & 65.0\% & 52.5\% \\
+S3 minor & 6.6\% & 6.4\% & 15.0\% & 22.5\% \\
+S4 trivial & 11.8\% & 10.9\% & 20.0\% & 15.0\% \\
+\midrule
+Mann-Whitney $p$ & \multicolumn{2}{c}{0.197} & \multicolumn{2}{c}{0.591} \\
+Cliff's $\delta$ & \multicolumn{2}{c}{0.005} & \multicolumn{2}{c}{0.062} \\
+\bottomrule
+\end{tabular}
+\label{tab:severity}
+\end{center}
 \end{table}
-Agent PRs were merged without any review comment or approval in 45.5\% of cases, human PRs in 23.4\% (p < 0.001). A defect was caught in review (defect-reporting comment followed by a new commit) in 15.0\% of agent PRs and 17.7\% of human PRs (p < 0.001). The escape ratio was 46.2\% for agent PRs and 47.1\% for human PRs, i.e. in both groups most observable defects were caught in review rather than after the merge; note that a large part of the review-caught defects were reported by AI review bots, and only 5.5\% of agent PRs and 5.3\% of human PRs had a defect caught by a human reviewer. 11.3\% of agent PRs and 15.6\% of human PRs introduced a bug that was shipped in a release before it was fixed; among bug-inducing PRs this is 65.4\% vs. 76.1\% (GEE OR = 0.90 {[}95\% CI 0.81, 1.00{]}, p = 0.040). Controlling for the number of reviewer comments, the odds of an escaped bug for agent PRs were OR = 0.94 {[}95\% CI 0.82, 1.07{]} (p = 0.352). The defect-comment rule reached a precision of 48\% and a recall of 74\% on 80 manually coded comments.
 
-\begin{figure*}[tbp]\centering\includegraphics[width=0.85\textwidth]{../results/figures/rq3_detection.png}\caption{Review and detection outcomes of agent and human PRs.}\end{figure*}
-Table 8 breaks the detection outcomes down by agent.
+In the manual sample, the most frequent type in both groups was functional/logic (42.5\% of agent and 30.0\% of human bugs), followed by UI/UX (20.0\% vs.\ 17.5\%); configuration/build bugs were less frequent among agent bugs than among human bugs (5.0\% vs.\ 17.5\%), which is the opposite of the rule-based result. None of these differences is significant after Holm correction ($\chi^2$ $p = 0.648$, Cramér's $V = 0.27$), which again shows that the per-type differences of the rule-based coding should not be over-interpreted. Figs.~\ref{fig:types_manual} and~\ref{fig:severity_manual} show the same comparison on the manually coded sample ($n = 80$).
 
-\begin{table}[!htbp]\caption{Caught and escaped defects by group (post-release share = share of escaped bugs that reached a release before the fix).}\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrr}\toprule
-\textbf{Group} & \textbf{Caught} & \textbf{Escaped} & \textbf{Escape ratio} & \textbf{Post-release} \\ \midrule
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{rq2_severity.png}}
+\caption{Severity of bugs introduced by agent and human PRs.}
+\label{fig:severity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{rq2_types_manual.png}}
+\caption{Bug types on the manually coded sample.}
+\label{fig:types_manual}
+\end{figure}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{rq2_severity_manual.png}}
+\caption{Severity on the manually coded sample.}
+\label{fig:severity_manual}
+\end{figure}
+
+\begin{answerbox}\textbf{Answer to RQ2.} The bugs introduced by agent and human PRs are of similar kinds: the type distributions differ with a negligible effect ($V = 0.06$, $p < 0.001$) (configuration/build, functional/logic, UI/UX, edge case / validation, memory/resource, API misuse / type error, concurrency, security, performance, dependency differ after Holm correction), and severity does not differ significantly ($\delta = 0.00$, $p = 0.197$); 81.6\% vs.\ 82.7\% of the bugs are critical or major.\end{answerbox}
+
+\subsection{RQ3: Caught in Review or Escaped?}
+Table~\ref{tab:review} summarises review intensity and detection outcomes. Agent PRs were merged without any review comment or approval in 45.5\% of cases, human PRs in 23.4\% ($p < 0.001$). A defect was caught in review (defect-reporting comment followed by a new commit) in 15.0\% of agent PRs and 17.7\% of human PRs ($p < 0.001$). The escape ratio was 46.2\% for agent PRs and 47.1\% for human PRs, i.e., in both groups most observable defects were caught in review rather than after the merge; note that a large part of the review-caught defects were reported by AI review bots, and only 5.5\% of agent PRs and 5.3\% of human PRs had a defect caught by a human reviewer. Of the agent PRs, 11.3\% (human: 15.6\%) introduced a bug that was shipped in a release before it was fixed; among bug-inducing PRs this is 65.4\% vs.\ 76.1\% (GEE OR = 0.90 [95\% CI 0.81, 1.00], $p = 0.040$). Controlling for the number of reviewer comments, the odds of an escaped bug for agent PRs were OR = 0.94 [95\% CI 0.82, 1.07] ($p = 0.352$). The defect-comment rule reached a precision of 48\% and a recall of 74\% on 80 manually coded comments (Cohen's $\kappa = 0.42$ with the manual coding).
+
+\textbf{Effect sizes and within-repository models.} The differences in review intensity are statistically significant but small: Cliff's $\delta$ is $-0.13$ for reviewer comments, $-0.07$ for human reviewer comments, $-0.18$ for distinct human reviewers and $-0.24$ for the time from opening to merge (the only small, non-negligible effect). Agent PRs are merged in a median of 25 minutes (mean 42 hours), human PRs in a median of 1.9 hours (mean 75 hours), and the odds of being merged without any review are 2.7 times higher for agent PRs. Table~\ref{tab:rq3gee} gives the GEE models clustered by repository. Within repositories, agent PRs had higher odds of a review-caught defect than human PRs (OR = 1.17), although their raw share is lower; this indicates that agent PRs are concentrated in repositories with less review activity. Among PRs with an observable defect, the defect of an agent PR was less likely to escape (OR = 0.84, $p = 0.015$), and an escaped defect of an agent PR was slightly less likely to reach a release (OR = 0.90, $p = 0.040$).
+
+\begin{table}[htbp]
+\caption{GEE Models for RQ3 (Clustered by Repository), Odds Ratio of Agent vs.\ Human PRs}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.40\columnwidth}rcr}
+\toprule
+\textbf{Outcome (population)} & \textbf{OR} & \textbf{95\% CI} & \textbf{p} \\
+\midrule
+Review-caught defect (all PRs) & 1.17 & 1.06--1.30 & 0.002 \\
+Escaped bug, controlling for review comments & 0.94 & 0.82--1.07 & 0.352 \\
+Escaped (PRs with an observable defect) & 0.84 & 0.73--0.97 & 0.015 \\
+Post-release (PRs with an escaped bug) & 0.90 & 0.81--1.00 & 0.040 \\
+\bottomrule
+\end{tabular}
+\label{tab:rq3gee}
+\end{center}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Review Intensity and Detection Outcomes (Mann-Whitney U for Counts, Fisher's Exact Test for Shares)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.50\columnwidth}rrr}
+\toprule
+\textbf{Metric (mean, median or share)} & \textbf{Agent} & \textbf{Human} & \textbf{Test} \\
+\midrule
+Reviewer comments per PR & 2.4 & 3.0 & $p < 0.001$ \\
+Human reviewer comments per PR & 0.9 & 1.0 & $p < 0.001$ \\
+AI review-bot comments per PR & 1.6 & 1.9 & $p < 0.001$ \\
+Distinct human reviewers & 0.5 & 0.7 & $p < 0.001$ \\
+Hours from opening to merge (median) & 0.4 & 1.9 & $p < 0.001$ \\
+Merged without any review & 45.5\% & 23.4\% & $p < 0.001$ \\
+PRs with a review-caught defect & 15.0\% & 17.7\% & $p < 0.001$ \\
+\quad \ldots\ caught by a human reviewer & 5.5\% & 5.3\% & $p = 0.535$ \\
+PRs with an escaped bug & 17.3\% & 20.4\% & $p < 0.001$ \\
+PRs with a post-release bug & 11.3\% & 15.6\% & $p < 0.001$ \\
+\bottomrule
+\end{tabular}
+\label{tab:review}
+\end{center}
+\end{table}
+
+\begin{figure*}[tbp]
+\centerline{\includegraphics[width=0.85\textwidth]{rq3_detection.png}}
+\caption{Review and detection outcomes of agent and human PRs.}
+\label{fig:detection}
+\end{figure*}
+
+Fig.~\ref{fig:detection} visualises the detection outcomes, and Table~\ref{tab:escape} breaks them down by agent. The agents differ also here. Codex has the highest escape ratio (63.7\%): few defects are reported in the review of its PRs, but only 35.9\% of its escaped bugs reach a release, which is consistent with its small PRs that are fixed quickly (median 6.7 days to the first fix, Table~\ref{tab:prs}). Copilot has the lowest escape ratio among the larger agents (27.8\%); a possible explanation is its workflow, in which the PR is created from a GitHub issue and review comments can be addressed to the agent, which then pushes new commits to the same PR. Claude Code PRs have the most review-caught defects (6,883) and the highest post-release share (79.1\%).
+
+\begin{table}[htbp]
+\caption{Caught and Escaped Defects by Group (Post-Release = Share of Escaped Bugs That Reached a Release Before the Fix)}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Group} & \textbf{Caught} & \textbf{Escaped} & \textbf{Escape ratio} & \textbf{Post-release} \\
+\midrule
 All agents & 12,085 & 10,357 & 46.2\% & 65.4\% \\
 Human & 8,953 & 7,958 & 47.1\% & 76.1\% \\
 Claude Code & 6,883 & 5,993 & 46.5\% & 79.1\% \\
@@ -193,45 +606,60 @@ Copilot & 2,480 & 954 & 27.8\% & 75.5\% \\
 Cursor & 522 & 425 & 44.9\% & 62.1\% \\
 Devin & 808 & 581 & 41.8\% & 77.5\% \\
 Jules & 24 & 1 & 4.0\% & 0.0\% \\
-\bottomrule\end{tabular}
+\bottomrule
+\end{tabular}
+\label{tab:escape}
+\end{center}
 \end{table}
-\begin{answerbox}\textbf{Answer to RQ3.} Agent PRs are more often merged without any review (45.5\% vs. 23.4\%) and merged faster, and they receive fewer human reviewer comments (mean 0.9 vs. 1.0). Defects were caught in review in 15.0\% of agent PRs vs. 17.7\% of human PRs. The escape ratio was similar (46.2\% vs. 47.1\%), i.e. most observable defects were caught before the merge, mostly with the help of AI review bots, and about 65\% (agent) and 76\% (human) of the escaped bugs reached a release before they were fixed.\end{answerbox}
-\FloatBarrier\section{Discussion}
-\textbf{Agents are not one population.} No agent was significantly more bug-inducing than human developers; Claude Code had the highest odds (OR = 1.13, Holm-adjusted p = 0.150) and Cursor the lowest among agents with at least 100 PRs (OR = 0.72, Holm-adjusted p = 0.024). Claude Code PRs are opened by developers who run the agent locally; they are larger and touch more files than Copilot or Codex PRs, which often solve small, well-specified issues. Studies and policies that treat "AI-generated code" as a single category hide these differences; the agent and the way it is used (autonomous issue-to-PR agents vs. a developer driving an agent locally) matter.
 
-\textbf{Implications for maintainers and reviewers.} Agent PRs were merged without any review in 45.5\% of cases compared with 23.4\% for human PRs, and they received a mean of 0.9 human reviewer comments (human PRs 1.0). Review works when it happens: in both groups most observable defects were caught before the merge, but escaped bugs usually reached a release before they were fixed. Reviewing agent PRs with the same care as human PRs instead of merging them quickly, and requiring tests for the changed behaviour, are cheap safeguards.
+\begin{answerbox}\textbf{Answer to RQ3.} Agent PRs are more often merged without any review (45.5\% vs.\ 23.4\%) and merged faster, and they receive fewer human reviewer comments (mean 0.9 vs.\ 1.0). Defects were caught in review in 15.0\% of agent PRs vs.\ 17.7\% of human PRs. The escape ratio was similar (46.2\% vs.\ 47.1\%), i.e., most observable defects were caught before the merge, mostly with the help of AI review bots, and about 65\% (agent) and 76\% (human) of the escaped bugs reached a release before they were fixed.\end{answerbox}
 
-\textbf{Implications for tool builders and researchers.} Agent PRs with machine-readable signatures make large-scale outcome studies possible; consistent trailers for all tools would also help maintainers. For research, our results show that size controls and within-repository designs are essential: naive comparisons are dominated by differences in PR size and in the projects that adopt agents.
+\section{Discussion}\label{sec:discussion}
+\textbf{Differences between agents.} No agent was significantly more bug-inducing than human developers; Claude Code had the highest odds (OR = 1.13, Holm-adjusted $p = 0.150$) and Cursor the lowest among agents with at least 100 PRs (OR = 0.72, Holm-adjusted $p = 0.024$). Claude Code PRs are opened by developers who run the agent locally; they are larger and touch more files than Copilot or Codex PRs, which often solve small, well-specified issues. If ``AI-generated code'' is treated as one category, these differences are lost. The result depends on the agent and on how it is used (an autonomous agent that turns an issue into a PR vs.\ a developer who runs an agent locally).
 
-\FloatBarrier\section{Threats to Validity}
-\textbf{Construct validity.} The control group is "not identifiably agent-authored", not "AI-free": developers may use autocompletion or chat assistants without leaving a trace; we excluded human PRs that mention AI tools, and the remaining contamination would bias the comparison towards zero. Agent PRs are often edited by humans (mixed authorship); the pure-agent robustness check addresses this. SZZ and keyword-based fix identification are noisy {[}13, 15{]}; we validated SZZ manually per group and repeated the analysis with label-based fixes only. Bug type and severity were coded with rules and checked against manual coding; the manual coding and the SZZ validation were done by a single author with LLM assistance (blind to the group in RQ2) and should be repeated by a second independent rater.
+\textbf{Implications for maintainers and reviewers.} Agent PRs were merged without any review in 45.5\% of cases compared with 23.4\% for human PRs, and they received a mean of 0.9 human reviewer comments (human PRs 1.0). When a review took place, most observable defects were caught before the merge in both groups, but escaped bugs usually reached a release before they were fixed. Maintainers can therefore review agent PRs with the same care as human PRs instead of merging them quickly, and require tests for the changed behaviour.
+
+\textbf{Implications for tool builders and researchers.} Agent PRs with machine-readable signatures make large-scale outcome studies possible; consistent trailers for all tools would also help maintainers. For research, our results show that the comparison needs size controls and a within-repository design; without them, the result mostly reflects differences in PR size and in the projects that use agents.
+
+\textbf{Comparison with related work.} Controlled studies report high shares of vulnerable or incorrect AI-generated code \cite{r1,r2,r3}, and He et al.\ \cite{r8} observed a lasting increase in static-analysis warnings after Cursor adoption. Our results do not contradict these findings. In maintained projects, AI-generated code passes through task selection, human editing and review before it is merged, and after these filters the merged agent PRs are not more often bug-inducing than comparable human PRs. Security bugs were slightly more frequent among agent bugs in the rule-based coding (6.5\% vs.\ 5.2\%, OR = 1.27), which is in line with the security concerns raised in \cite{r1,r5}, but the effect is small and was not confirmed on the manual sample. The finding of Watanabe et al.\ \cite{r10} that many Claude Code PRs need human revisions before merge is consistent with our observation that Claude Code PRs have the most review-caught defects.
+
+\textbf{Size is the main confounder.} The raw bug-inducing rates range from 10.8\% (Codex) to 28.8\% (Claude Code), but most of this range is explained by PR size: larger changes touch more lines that can later be blamed by SZZ and contain more opportunities for defects \cite{r14}. Any comparison of AI-generated and human code that does not control for size therefore mostly compares the size of the changes. The same holds for the repository level: repositories with many agent PRs differ from those with few agent PRs in domain, age and development practice, which is why we treat the repository-level correlation only as a secondary analysis.
+
+\textbf{AI review bots.} In RQ3, a large part of the review-caught defects were reported by AI review bots, in both groups. Human reviewers caught a defect in only about 5\% of the PRs, and this share did not differ between agent and human PRs ($p = 0.535$). In the studied projects, code review is thus done by human maintainers together with AI review bots and, for agent PRs, the agent that fixes the reported problem. Our data cannot show whether this catches the same defects as a careful human review, because defects that nobody reported are only visible later as escaped bugs.
+
+\section{Threats to Validity}\label{sec:threats}
+\textbf{Construct validity.} The control group is ``not identifiably agent-authored'', not ``AI-free'': developers may use autocompletion or chat assistants without leaving a trace; we excluded human PRs that mention AI tools, and the remaining contamination would bias the comparison towards zero. Agent PRs are often edited by humans (mixed authorship); the pure-agent robustness check addresses this. SZZ and keyword-based fix identification are noisy \cite{r13,r15}; we validated SZZ manually per group and repeated the analysis with label-based fixes only. Bug type and severity were coded with rules and checked against manual coding; the manual coding and the SZZ validation were done by a single author with LLM assistance (blind to the group in RQ2) and should be repeated by a second independent rater.
 
 \textbf{Internal validity.} Agents may receive different (smaller, simpler) tasks; we control for size and author experience but not for task type. Right-censoring is avoided by the fixed 180-day window. Unmerged agent PRs are not studied (survivorship), so the results apply to code that maintainers accepted. The RQ3 caught/escaped measure only covers defects that are visible in review comments or later fixes; defects fixed silently before review are not observed. The defect-comment rule has moderate precision, so absolute numbers of review-caught defects are overestimated; because the same rule is applied to both groups, the comparison between agent and human PRs is less affected. The escape ratio combines two different units (review-caught defect comments and bug-fix commits), so it should be read as a relative comparison between the groups, not as an absolute share of defects.
 
-\textbf{External and conclusion validity.} We study public GitHub projects in five languages, 216 repositories selected by size (not a random sample of all projects) and a specific period (2025–2026); agent tools change quickly, so the results are a snapshot. Some agents have few PRs, so per-agent results are reported with confidence intervals and Holm correction; the Jules estimate rests on 31 PRs in 4 repositories and is not interpretable. In RQ2 one bug-inducing PR can be linked to several fixes, so the bugs are not fully independent and the χ² p-values are optimistic; we therefore interpret the effect sizes rather than the p-values. The rule-based coding agreed only fairly with the manual coding (κ ≈ 0.3), so the per-type differences are indicative. Repository-level correlations rest on a modest number of repositories.
+\textbf{External and conclusion validity.} We study public GitHub projects in five languages, 216 repositories selected by size (not a random sample of all projects) and a specific period (2025--2026); agent tools change quickly, so the results describe only this period. Some agents have few PRs, so per-agent results are reported with confidence intervals and Holm correction; the Jules estimate rests on 31 PRs in 4 repositories and is not interpretable. In RQ2 one bug-inducing PR can be linked to several fixes, so the bugs are not fully independent and the $\chi^2$ p-values are optimistic; we therefore interpret the effect sizes rather than the p-values. The rule-based coding agreed only fairly with the manual coding ($\kappa \approx 0.3$), so the per-type differences are indicative. Repository-level correlations rest on a modest number of repositories.
 
-\FloatBarrier\section{Conclusion}
-We linked agent-authored pull requests to later bug fixes in 216 open-source repositories. Agent PRs were not significantly more or less often bug-inducing than human PRs in the same repositories (OR = 0.95 {[}95\% CI 0.87, 1.05{]}), with large differences between agents (Claude Code with the highest odds), and the share of agent PRs in a repository was not significantly correlated with its bug-fix density. The types and severity of the introduced bugs were similar (negligible effects). Agent PRs were more often merged without any review, but a similar share of their observable defects was caught in review, and escaped bugs often reached a release before they were fixed. Future work should extend the sample to more repositories and the period after AIDev coverage, add a second independent rater for the manual coding and study unmerged agent PRs and the tasks that agents receive.
+\textbf{Reliability.} All steps of the pipeline are scripted, the parameters are stored in configuration files and random sampling uses a fixed seed, so the analysis can be re-run from the processed datasets without access to the GitHub API. The manually coded samples (SZZ validation, bug types and severity, review comments) were drawn from the first 66 repositories of the sample, before it was extended to 216 repositories; they are therefore not fully representative of the final sample. The defect-comment rule was tightened once during the study (AI-bot summaries were excluded) after the first validation round; the earlier sample is kept in the replication package. The main estimate changed with the size of the sample before it stabilised (Table~\ref{tab:stability}), so results based on substantially smaller samples should be interpreted with care.
 
-\textbf{Data availability.} The scripts, configuration, tests, coding files and aggregated results are in the project repository https://github.com/mirek003/ess-ai-agent-bugs (\texttt{scripts/}, \texttt{config/}, \texttt{tests/}, \texttt{data/coding/}, \texttt{results/}), together with the processed datasets (\texttt{data/processed/}) needed to re-run all analyses without the GitHub API; the raw API responses are attached to the repository release. The pipeline is described step by step in \texttt{README.md} and runs with a fixed random seed.
+\section{Conclusion}\label{sec:conclusion}
+We linked agent-authored pull requests to later bug fixes in 216 open-source repositories. Agent PRs were not significantly more or less often bug-inducing than human PRs in the same repositories (OR = 0.95 [95\% CI 0.87, 1.05]), with large differences between agents (Claude Code with the highest odds), and the share of agent PRs in a repository was not significantly correlated with its bug-fix density. The types and severity of the introduced bugs were similar (negligible effects). Agent PRs were more often merged without any review, but a similar share of their observable defects was caught in review, and escaped bugs often reached a release before they were fixed. Future work should extend the sample to more repositories and the period after AIDev coverage, add a second independent rater for the manual coding and study unmerged agent PRs and the tasks that agents receive.
 
-\begin{thebibliography}{99}
-\bibitem{r1} H. Pearce, B. Ahmad, B. Tan, B. Dolan-Gavitt, R. Karri. Asleep at the Keyboard? Assessing the Security of GitHub Copilot’s Code Contributions. \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2022.
-\bibitem{r2} N. Nguyen, S. Nadi. An Empirical Evaluation of GitHub Copilot’s Code Suggestions. \emph{MSR}, 2022.
-\bibitem{r3} F. Tambon, A. Moradi Dakhel, A. Nikanjam, F. Khomh, M. C. Desmarais, G. Antoniol. Bugs in Large Language Models Generated Code: An Empirical Study. \emph{Empirical Software Engineering} 30(3), 2025.
-\bibitem{r4} Y. Liu, T. Le-Cong, R. Widyasari, C. Tantithamthavorn, L. Li, X.-B. D. Le, D. Lo. Refining ChatGPT-Generated Code: Characterizing and Mitigating Code Quality Issues. \emph{ACM TOSEM} 33(5), 2024.
-\bibitem{r5} Y. Fu, P. Liang, A. Tahir, Z. Li, M. Shahin, J. Yu, J. Chen. Security Weaknesses of Copilot-Generated Code in GitHub Projects: An Empirical Study. \emph{ACM TOSEM} 34(8), 2025.
-\bibitem{r6} B. Grewal, W. Lu, S. Nadi, C.-P. Bezemer. Analyzing Developer Use of ChatGPT Generated Code in Open Source GitHub Projects. \emph{MSR Mining Challenge}, 2024.
-\bibitem{r7} R. Tufano, A. Mastropaolo, F. Pepe, O. Dabić, M. Di Penta, G. Bavota. Unveiling ChatGPT’s Usage in Open Source Projects: A Mining-based Study. \emph{MSR}, 2024.
-\bibitem{r8} H. He, C. Miller, S. Agarwal, C. Kästner, B. Vasilescu. Does AI-Assisted Coding Deliver? A Difference-in-Differences Study of Cursor’s Impact on Software Projects. arXiv:2511.04427, 2025.
-\bibitem{r9} H. Li, H. Zhang, A. E. Hassan. The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering. arXiv:2507.15003, 2025 (AIDev dataset).
-\bibitem{r10} M. Watanabe, H. Li, Y. Kashiwa, B. Reid, H. Iida, A. E. Hassan. On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub. arXiv:2509.14745, 2025.
-\bibitem{r11} J. Śliwerski, T. Zimmermann, A. Zeller. When Do Changes Induce Fixes? \emph{MSR}, 2005.
-\bibitem{r12} S. Kim, T. Zimmermann, K. Pan, E. J. Whitehead. Automatic Identification of Bug-Introducing Changes. \emph{ASE}, 2006.
-\bibitem{r13} G. Rosa, L. Pascarella, S. Scalabrino, R. Tufano, G. Bavota, M. Lanza, R. Oliveto. Evaluating SZZ Implementations Through a Developer-informed Oracle. \emph{ICSE}, 2021.
-\bibitem{r14} Y. Kamei, E. Shihab, B. Adams, A. E. Hassan, A. Mockus, A. Sinha, N. Ubayashi. A Large-Scale Empirical Study of Just-in-Time Quality Assurance. \emph{IEEE TSE} 39(6), 2013.
-\bibitem{r15} K. Herzig, S. Just, A. Zeller. It’s Not a Bug, It’s a Feature: How Misclassification Impacts Bug Prediction. \emph{ICSE}, 2013.
-\bibitem{r16} L. Tan, C. Liu, Z. Li, X. Wang, Y. Zhou, C. Zhai. Bug Characteristics in Open Source Software. \emph{Empirical Software Engineering} 19(6), 2014.
-\bibitem{r17} G. Catolino, F. Palomba, A. Zaidman, F. Ferrucci. Not All Bugs Are the Same: Understanding, Characterizing, and Classifying Bug Types. \emph{Journal of Systems and Software} 152, 2019.
+\section*{Data Availability}
+The scripts, configuration, tests, coding files and aggregated results are in the project repository \url{https://github.com/mirek003/ess-ai-agent-bugs} (\texttt{scripts/}, \texttt{config/}, \texttt{tests/}, \texttt{data/coding/}, \texttt{results/}), together with the processed datasets (\texttt{data/processed/}) needed to re-run all analyses without the GitHub API; the raw API responses are attached to the repository release. The pipeline is described step by step in \texttt{README.md} and runs with a fixed random seed.
+
+\begin{thebibliography}{00}
+\bibitem{r1} H. Pearce, B. Ahmad, B. Tan, B. Dolan-Gavitt, and R. Karri, ``Asleep at the keyboard? Assessing the security of GitHub Copilot's code contributions,'' in \emph{Proc. IEEE Symp. Security and Privacy (S\&P)}, 2022.
+\bibitem{r2} N. Nguyen and S. Nadi, ``An empirical evaluation of GitHub Copilot's code suggestions,'' in \emph{Proc. Int. Conf. Mining Software Repositories (MSR)}, 2022.
+\bibitem{r3} F. Tambon, A. Moradi Dakhel, A. Nikanjam, F. Khomh, M. C. Desmarais, and G. Antoniol, ``Bugs in large language models generated code: An empirical study,'' \emph{Empirical Software Engineering}, vol. 30, no. 3, 2025.
+\bibitem{r4} Y. Liu, T. Le-Cong, R. Widyasari, C. Tantithamthavorn, L. Li, X.-B. D. Le, and D. Lo, ``Refining ChatGPT-generated code: Characterizing and mitigating code quality issues,'' \emph{ACM Trans. Softw. Eng. Methodol.}, vol. 33, no. 5, 2024.
+\bibitem{r5} Y. Fu, P. Liang, A. Tahir, Z. Li, M. Shahin, J. Yu, and J. Chen, ``Security weaknesses of Copilot-generated code in GitHub projects: An empirical study,'' \emph{ACM Trans. Softw. Eng. Methodol.}, vol. 34, no. 8, 2025.
+\bibitem{r6} B. Grewal, W. Lu, S. Nadi, and C.-P. Bezemer, ``Analyzing developer use of ChatGPT generated code in open source GitHub projects,'' in \emph{Proc. MSR Mining Challenge}, 2024.
+\bibitem{r7} R. Tufano, A. Mastropaolo, F. Pepe, O. Dabić, M. Di Penta, and G. Bavota, ``Unveiling ChatGPT's usage in open source projects: A mining-based study,'' in \emph{Proc. Int. Conf. Mining Software Repositories (MSR)}, 2024.
+\bibitem{r8} H. He, C. Miller, S. Agarwal, C. Kästner, and B. Vasilescu, ``Does AI-assisted coding deliver? A difference-in-differences study of Cursor's impact on software projects,'' 2025, arXiv:2511.04427.
+\bibitem{r9} H. Li, H. Zhang, and A. E. Hassan, ``The rise of AI teammates in software engineering (SE) 3.0: How autonomous coding agents are reshaping software engineering,'' 2025, arXiv:2507.15003 (AIDev dataset).
+\bibitem{r10} M. Watanabe, H. Li, Y. Kashiwa, B. Reid, H. Iida, and A. E. Hassan, ``On the use of agentic coding: An empirical study of pull requests on GitHub,'' 2025, arXiv:2509.14745.
+\bibitem{r11} J. Śliwerski, T. Zimmermann, and A. Zeller, ``When do changes induce fixes?'' in \emph{Proc. Int. Workshop Mining Software Repositories (MSR)}, 2005.
+\bibitem{r12} S. Kim, T. Zimmermann, K. Pan, and E. J. Whitehead, ``Automatic identification of bug-introducing changes,'' in \emph{Proc. IEEE/ACM Int. Conf. Automated Software Engineering (ASE)}, 2006.
+\bibitem{r13} G. Rosa, L. Pascarella, S. Scalabrino, R. Tufano, G. Bavota, M. Lanza, and R. Oliveto, ``Evaluating SZZ implementations through a developer-informed oracle,'' in \emph{Proc. IEEE/ACM Int. Conf. Software Engineering (ICSE)}, 2021.
+\bibitem{r14} Y. Kamei, E. Shihab, B. Adams, A. E. Hassan, A. Mockus, A. Sinha, and N. Ubayashi, ``A large-scale empirical study of just-in-time quality assurance,'' \emph{IEEE Trans. Softw. Eng.}, vol. 39, no. 6, 2013.
+\bibitem{r15} K. Herzig, S. Just, and A. Zeller, ``It's not a bug, it's a feature: How misclassification impacts bug prediction,'' in \emph{Proc. IEEE/ACM Int. Conf. Software Engineering (ICSE)}, 2013.
+\bibitem{r16} L. Tan, C. Liu, Z. Li, X. Wang, Y. Zhou, and C. Zhai, ``Bug characteristics in open source software,'' \emph{Empirical Software Engineering}, vol. 19, no. 6, 2014.
+\bibitem{r17} G. Catolino, F. Palomba, A. Zaidman, and F. Ferrucci, ``Not all bugs are the same: Understanding, characterizing, and classifying bug types,'' \emph{J. Systems and Software}, vol. 152, 2019.
 \end{thebibliography}
+
 \end{document}
